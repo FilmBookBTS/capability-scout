@@ -35,9 +35,10 @@ This repository includes `.agents/plugins/marketplace.json` pointing to `./chatg
 
 ```bash
 codex plugin marketplace add FilmBookBTS/capability-scout
+codex plugin add capability-scout@capability-scout
 ```
 
-Then enable `capability-scout@capability-scout` in Codex or in the ChatGPT desktop app's Plugins Directory.
+Then restart Codex or the ChatGPT desktop app if open and confirm `Capability Scout` is enabled in **Plugins**.
 
 ### ChatGPT personal plugin (`@plugin-creator`)
 

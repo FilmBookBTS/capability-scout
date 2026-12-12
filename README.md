@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/readme/hero.svg" alt="Capability Scout. A radar sweeps over the capabilities in a session: a skill, a built-in tool and a plugin that work, a connector that needs sign-in, and one worth adding. Beside it, Claude answers a security-review request with a short capability plan before doing the work." width="100%">
+  <img src="docs/images/readme/hero.svg" alt="Capability Scout for Claude Code, claude.ai chat, and ChatGPT/Codex. A radar sweeps over the capabilities in a session: a skill, a built-in tool and a plugin that work, a connector that needs sign-in, and one worth adding. Beside it, the assistant answers a security-review request with a short capability plan before doing the work." width="100%">
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.5.0 (offline-verified P1 audit hardening + single-source consolidation across Claude Code, claude.ai chat, and ChatGPT/Codex). Last live held-out test: 2026-11-13 on v0.4.6 (Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
+> **Status:** version 0.5.0 (offline-verified across 14 test suites / 969 checks; single-source consolidation across Claude Code, claude.ai chat, and ChatGPT/Codex). Last live held-out test: 2026-11-13 on v0.4.6 (Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -48,6 +48,7 @@
 - [How it works](#how-it-works)
 - [Get started](#get-started)
   - [Use it in Claude chat (no coding)](#use-it-in-claude-chat-no-coding)
+  - [Use it in ChatGPT / Codex](#use-it-in-chatgpt--codex)
   - [Use it in Claude Code](#use-it-in-claude-code)
 - [Requirements](#requirements)
 - [Example output](#example-output)
@@ -61,7 +62,7 @@
 
 ## What it does
 
-Claude can use many add-ons, but it often starts work without checking which ones are present and working. Capability Scout tells the assistant to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything without your approval.
+AI assistants can use many add-ons, but they often start work without checking which ones are present and working. Capability Scout tells the assistant to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything without your approval.
 
 | Word | Meaning |
 |---|---|
@@ -124,10 +125,10 @@ In these two sessions the reviews themselves were similar. What the skill added 
 ## Does it work?
 
 <p align="center">
-  <img src="docs/images/readme/results.svg" alt="Held-out test of version 0.4.6, 192 sessions, one dot per session. Real tasks: Sonnet 35 of 36, Opus 36 of 36 sessions where the skill ran; Quick look-ups on one file: Sonnet 0 of 48, Opus 0 of 48 false triggers; Controls: Sonnet 0 of 12, Opus 0 of 12 false triggers. Source: rows with task set ts-10 in results/ledger.csv." width="100%">
+  <img src="docs/images/readme/results.svg" alt="Latest live held-out test (version 0.4.6), 192 sessions, one dot per session. Real tasks: Sonnet 35 of 36, Opus 36 of 36 sessions where the skill ran; Quick look-ups on one file: Sonnet 0 of 48, Opus 0 of 48 false triggers; Controls: Sonnet 0 of 12, Opus 0 of 12 false triggers. Versions 0.4.7 and 0.5.0 are offline-verified pending a v0.5.0 live run. Source: rows with task set ts-10 in results/ledger.csv." width="100%">
 </p>
 
-<p align="center"><sub>Drawn from <a href="results/ledger.csv">results/ledger.csv</a> by <a href="tools/readme_art.py">tools/readme_art.py</a>, one dot per session. The tables below have the same numbers, with links to each count.</sub></p>
+<p align="center"><sub>Drawn from <a href="results/ledger.csv">results/ledger.csv</a> by <a href="tools/readme_art.py">tools/readme_art.py</a>, one dot per session. Versions 0.4.7 and 0.5.0 pass all 14 offline test suites (969 checks); live tables below reflect the latest live held-out run (v0.4.6) until a v0.5.0 live run is recorded.</sub></p>
 
 Two models were tested: Sonnet and Opus. For 0.4.0 the first was the default model of the Claude Code installation (which served Sonnet); from 0.4.1 on both were requested by name, because the default model of Claude Code 2.1.322 served Opus. A **session** is one new Claude Code conversation with one prompt. A **substantive** prompt asks for real work, such as a review, tests, research or a multi-step change. A **false trigger** is the skill running on a prompt that did not need it, such as a greeting or a request that names a different tool. The chat edition's text was run inside Claude Code, which is not a test in claude.ai chat.
 
@@ -218,10 +219,10 @@ In short: in the 0.4.6 held-out test, the skill ran on 35 of 36 real tasks with 
 ## How it works
 
 <p align="center">
-  <img src="docs/images/readme/how-it-works.svg" alt="Five steps from left to right: you send a request; in Claude Code a hook checks whether it is substantive work; the skill checks which capabilities work here; Claude shows a short capability plan; Claude does the task and installs nothing without approval. In claude.ai chat there is no hook." width="100%">
+  <img src="docs/images/readme/how-it-works.svg" alt="Five steps from left to right: you send a request; in Claude Code a hook checks whether it is substantive work; the skill checks which capabilities work here; the assistant shows a short capability plan; the assistant does the task, asking before installs and guarding install commands in Claude Code. In claude.ai chat and ChatGPT/Codex there is no hook." width="100%">
 </p>
 
-The hook exists only in the Claude Code plugin. In chat, step 2 is skipped and Claude decides from the skill's description whether to run it. Details: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+The activation and `PreToolUse` Bash guard hooks exist only in the Claude Code plugin. In `claude.ai` chat and ChatGPT/Codex, step 2 is skipped and the assistant decides from the skill's description whether to run it. Details: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 
 ## Get started
 
@@ -237,6 +238,16 @@ The hook exists only in the Claude Code plugin. In chat, step 2 is skipped and C
 
 > [!WARNING]
 > These steps were not tested: the build machine has no claude.ai browser session. Menu names are as of November 2026.
+
+### Use it in ChatGPT / Codex
+
+1. In a terminal, add this repository as a Codex marketplace and install the plugin:
+   ```bash
+   codex plugin marketplace add FilmBookBTS/capability-scout
+   codex plugin add capability-scout@capability-scout
+   ```
+2. Restart Codex or the ChatGPT desktop app if open, and confirm **Capability Scout** is enabled in **Plugins**.
+3. For a ChatGPT web personal plugin via `@plugin-creator`, follow [chatgpt-edition/README.md](chatgpt-edition/README.md).
 
 ### Use it in Claude Code
 

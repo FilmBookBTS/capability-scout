@@ -17,9 +17,10 @@ Add this repository as a marketplace and install the plugin:
 
 ```bash
 codex plugin marketplace add FilmBookBTS/capability-scout
+codex plugin add capability-scout@capability-scout
 ```
 
-Then enable `capability-scout@capability-scout` in Codex or the ChatGPT desktop app's Plugins Directory.
+Then restart Codex or the ChatGPT desktop app if open and confirm `Capability Scout` is enabled in **Plugins**.
 
 ## Installing in ChatGPT (personal plugin)
 
