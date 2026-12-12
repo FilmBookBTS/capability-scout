@@ -6,8 +6,8 @@
     {
       "name": "capability-scout",
       "source": "./plugins/capability-scout",
-      "description": "Checks which skills, plugins and MCP servers actually work in the current session, picks the best one for each part of the task, and flags a missing or better one without installing anything.",
-      "version": "0.4.6",
+      "description": "Guides Claude to check which skills, plugins and MCP servers work in the current session, pick the best option per task part, flag missing or better ones, and prompt for confirmation before installs or connections.",
+      "version": "0.4.7",
       "author": {"name": "Polyperchon LLC"},
       "license": "MIT",
       "homepage": "https://github.com/FilmBookBTS/capability-scout"

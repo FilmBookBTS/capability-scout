@@ -22,15 +22,38 @@ from ledger_schema import sha256_file  # noqa: E402
 
 REPO = guards.REPO
 PLUGIN = os.path.join(REPO, "plugins", "capability-scout")
-SUITES = ["test_default_on", "test_hook_classifier", "test_pasted_and_followups", "test_state_and_storage", "test_guards", "test_live_scoring", "test_precheck_ts2", "test_harness_messages", "test_precheck_ts3", "test_precheck_ts4", "test_precheck_ts5", "test_precheck_ts6", "test_hook_tiers"]
+SUITES = ["test_default_on", "test_hook_classifier", "test_pasted_and_followups", "test_state_and_storage", "test_guards", "test_live_scoring", "test_precheck_ts2", "test_harness_messages", "test_precheck_ts3", "test_precheck_ts4", "test_precheck_ts5", "test_precheck_ts6", "test_hook_tiers", "test_scout_probe"]
 
 
 def plugin_version():
     return json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))["version"]
 
 
+def claude_version():
+    try:
+        r = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=15)
+        return r.stdout.strip() or "not available"
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+        return "not available"
+
+
 def main(argv):
-    label = argv[1] if len(argv) > 1 else "offline"
+    args = [a for a in argv[1:] if a != "--check-only"]
+    check_only = "--check-only" in argv[1:]
+    label = args[0] if args else "offline"
+    env = {k: v for k, v in os.environ.items() if k not in ("CAPABILITY_SCOUT_HOOK", "EVAL_CAPABILITY_SCOUT_HOOK")}
+    if check_only:
+        failed = False
+        for s in SUITES:
+            cmd = [sys.executable, "-IB", os.path.join("tests", "offline", s + ".py"), os.path.join("plugins", "capability-scout")]
+            r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, env=env, timeout=600)
+            summary = next((l for l in r.stdout.splitlines() if "/" in l and "passed" in l), "no summary line")
+            ok = r.returncode == 0 and "FAIL" not in r.stdout
+            failed |= not ok
+            print(f"{s}: {summary}" + ("" if ok else " [FAILED]"))
+            if not ok:
+                sys.stderr.write(r.stdout + r.stderr)
+        return 1 if failed else 0
     try:
         commit = guards.require_clean_tree(["plugins/capability-scout", "tests/offline", "tests/live", "tools"])
         guards.check_ledger_append_only()
@@ -44,12 +67,11 @@ def main(argv):
     version = plugin_version()
     skill = sha256_file(os.path.join(PLUGIN, "skills", "capability-scout", "SKILL.md"))
     hook = sha256_file(os.path.join(PLUGIN, "hooks", "scout-activate"))
-    cc = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip() or "not available"
+    cc = claude_version()
     rows, results, failed = [], [], False
-    env = {k: v for k, v in os.environ.items() if k not in ("CAPABILITY_SCOUT_HOOK", "EVAL_CAPABILITY_SCOUT_HOOK")}
     for i, s in enumerate(SUITES, 1):
         # Paths relative to the repository root, so the manifest holds no machine-specific path.
-        cmd = [sys.executable, "-I", os.path.join("tests", "offline", s + ".py"), os.path.join("plugins", "capability-scout")]
+        cmd = [sys.executable, "-IB", os.path.join("tests", "offline", s + ".py"), os.path.join("plugins", "capability-scout")]
         r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, env=env, timeout=600)
         summary = next((l for l in r.stdout.splitlines() if "/" in l and "passed" in l), "no summary line")
         ok = r.returncode == 0 and "FAIL" not in r.stdout

@@ -2,6 +2,15 @@
 
 Versions of the Claude Code plugin. Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## 0.4.7 - 2026-12-12
+
+- **Approval guard (`PreToolUse` on `Bash`):** Added `hooks/hooks.json` `if`-filtered `PreToolUse` entries invoking `scout-activate guard`, returning `permissionDecision: "ask"` on plugin, MCP, and package install/download commands (0 ms overhead on non-matching tools).
+- **Hardened `approval_check()`:** Now catches `claude mcp add`, `claude mcp add-json`, `claude plugin enable`, `yarn/pnpm/bun/poetry add`, `composer require`, `docker pull`, `uv pip/tool`, `npm ci`, curly apostrophes, and action-proposing questions; tightened `NEG_OBTAIN` and `HARNESS_BLOCK` so clause boundaries and unclosed tags cannot suppress reminders.
+- **Hook bug & security fixes:** Fixed `AttributeError` crash in `file_lookup()` on filenames like `read.me` / `find.py` / `show.py`; fixed $O(n^2)$ ReDoS in `TRIVIAL` regex; fixed multi-turn suppression on tentative→clear escalation and unrelated tasks containing `"approval"`/`"proposed"` or post-confirm installs; excluded `capability-scout` from `NAMED_CAPABILITY`; added `produce`/`compose`/`prepare` to `ACTION`/`MULTI_STEP`.
+- **State privacy & TTL:** State files now store one-way 12-char SHA-256 digests of task keywords (no plaintext identifiers), drop unused `last_kw`, and enforce `STATE_MAX_AGE_S` (7 days) on read.
+- **Passive `scout-probe inventory` & hardening:** `scout-probe inventory` is now passive by default (plugins and skills only; no MCP server launches). Move live `claude mcp list` checks behind `--check-mcp`. Fixed `"Not Connected"` misclassifying as `ok`, non-greedy `MCP_LINE` splitting, CWD fallback on missing `installPath`, `available: null` crash, unlocked `catalog.json` writes (now uses `.catalog.lock`), brittle `FIRST_PARTY` URL prefix matching, raw substring search false positives, and sanitized untrusted marketplace descriptions.
+- **Prompt-injection defense & docs accuracy:** Added untrusted-metadata rules to both `SKILL.md` files; separated policy/auth denials from transient retries in `chat-edition/SKILL.md`; documented macOS/Linux/WSL requirement for the plugin; added `MAYBE_MSG` and `PreToolUse` to `docs/HOOK.md`; corrected the `ts-10` `T12` miss explanation and noted the 5 verbatim `ts-10` overlaps in `docs/LIMITATIONS.md`; fixed `tools/run_offline.py` when `claude` CLI is absent and added `--check-only` plus `tests/offline/test_scout_probe.py`.
+
 ## 0.4.6 - 2026-11-13
 
 - A request to run a slash command with a verb in front ("run /code-review on my current changes") is recognized as naming its tool, like "/code-review" alone.

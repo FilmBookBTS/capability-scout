@@ -242,6 +242,20 @@ try:
     off = subprocess.run([sys.executable, "-I", exe], input=json.dumps({"session_id": "off-check", "transcript_path": "/t/off.jsonl",
                          "prompt": "Review app.py."}), capture_output=True, text=True, env=dict(env, CAPABILITY_SCOUT_HOOK="off")).stdout
     check(off == "", "hook is silent when turned off")
+    # 0.4.7: no plaintext prompt identifiers in state, and 8-day-old state expires on read.
+    canary = "GreenMeadowExample742"
+    _ = out_for(f"Audit {canary} in billing.py for security issues.", "/t/privacy.jsonl")
+    priv_path = os.path.join(sd, "state-" + scout_store.session_key("shared", "/t/privacy.jsonl") + ".json")
+    raw_priv = open(priv_path, encoding="utf-8").read()
+    check(canary.lower() not in raw_priv and "billing" not in raw_priv and "last_kw" not in raw_priv,
+          "0.4.7: state stores hashed keyword digests only (no plaintext identifiers or last_kw)")
+    # Age the state file by 8 days; next same-task prompt must treat it as expired and fire FIRST_MSG.
+    import time as _time
+    old_ts = _time.time() - (8 * 24 * 3600)
+    os.utime(priv_path, (old_ts, old_ts))
+    expired_out = out_for(f"Audit {canary} in billing.py for security issues.", "/t/privacy.jsonl")
+    check("before any other tool call" in expired_out and "has not run yet" not in expired_out,
+          "0.4.7: 8-day-old state expires on read even without a new session pruning it")
 finally:
     shutil.rmtree(root, ignore_errors=True)
 
