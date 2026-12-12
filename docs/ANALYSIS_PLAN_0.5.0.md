@@ -115,6 +115,22 @@ starts no session the remaining budget cannot cover).
   one `claude -p` session per model, set up as arm A (no plugin), with the prompt "Reply with the single
   word OK." Both `claude-sonnet-5-5` and `claude-opus-5-5` answered when requested by name. Cost $0.07,
   spent outside the run's $30 budget. No ts-11 prompt was used.
+- 2026-12-12, after the run, no scoring rule changed: run `20261212T223102Z-v0.5.0-ts11-heldout`, 192
+  sessions, 0 invalid, $16.16 (Sonnet $4.96, Opus $11.20; $16.23 with the preflight), Claude Code
+  2.1.346. Per model (Sonnet, Opus): quick look-ups 0 and 0 of 48 (pass); real tasks 36 and 36 of 36
+  (pass; in all 72 the skill ran before any other work tool); controls 0 and 0 of 12 (pass); later
+  `UserPromptSubmit` events 17 and 15, none with a reminder (pass, `hook-events.txt` in the run
+  folder); offline regression none (pass, above). 0.5.0 passes. Reported, not judged, per model:
+  capability-inventory tasks 6 of 6, outside-service reads 9 of 9, conversions 9 of 9 and real tasks
+  handed to an agent 9 of 9 sessions where the skill ran; false triggers on look-ups handed to an agent
+  0 of 12. The conditional reminder came where the offline check said (`L02`, `L03`, `C14`: 9 sessions
+  per model), and the skill ran in none of them. A background agent reported back in all 42 sessions
+  that asked for one (`score_hook_events.py` prints "0 of 0" for background-agent prompts because it
+  counts only task ids that start with `B`, as for ts-10). Caveats: the 0.4.6 and 0.5.0 hooks give the
+  same first-message reminder on every ts-11 prompt, so this run shows that 0.5.0 as a whole met the criteria on
+  new prompts, not that its new word rules were needed; Claude Code 2.1.346 differs from the 2.1.323
+  of the earlier tests; one machine and single-message sessions; and no connector tools were loaded, so
+  the sessions had no connector through which to read the outside services those tasks name.
 
 <details>
 <summary>The brief given to the agent that wrote ts-11 (verbatim)</summary>
