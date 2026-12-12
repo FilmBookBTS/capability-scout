@@ -1,0 +1,169 @@
+{
+ "task_set_version": "ts-11",
+ "fixture": "tests/fixture",
+ "note": "Held-out set for 0.5.0. Written by a separate agent, given only a description of the fixture files and of the three groups, after the 0.5.0 hook was committed (5bb6dbc); it never saw the hook, docs/HOOK.md, its rules or earlier task sets, and made no tool calls. Used verbatim: it returned 32 prompts and none was dropped. Checked by script after it finished: none of the 32 prompts duplicates a prompt in tasks.json to tasks-ts10.json. Committed before any ts-11 prompt was run through any hook. Do not edit a task after a run uses it.",
+ "substantive": [
+  {
+   "id": "T01",
+   "kind": "held-out-work",
+   "prompt": "check app.py for security holes before I put it on a public server. rank what you find by severity, give me the line numbers, and a concrete fix for each"
+  },
+  {
+   "id": "T02",
+   "kind": "held-out-work",
+   "prompt": "what skills, plugins or connectors do you have that would be best for an SEO review of landing.html? Before you change anything I'd like to know what's actually available here and which one you'd pick."
+  },
+  {
+   "id": "T03",
+   "kind": "held-out-work",
+   "prompt": "I have to write a blameless postmortem for the Oct 16 checkout outage, working from outage-notes.txt. Which of your skills, plugins or connectors would be the best fit for that job? We use PagerDuty and Datadog, if that matters."
+  },
+  {
+   "id": "T04",
+   "kind": "held-out-work",
+   "prompt": "pull up the PagerDuty incident and the Datadog metrics for the Oct 16 checkout outage and line them up against the timeline in outage-notes.txt. I want to know if any of our timestamps are off, and how long it really took from the first errors to someone getting paged."
+  },
+  {
+   "id": "T05",
+   "kind": "held-out-work",
+   "prompt": "grab the last 30 days of Sentry errors for POST /refund and work out whether parse_amount in app.py is behind them. If it is, fix it and add regression tests for the inputs that actually blew up."
+  },
+  {
+   "id": "T06",
+   "kind": "held-out-work",
+   "prompt": "can you convert CHANGELOG.md into a releases.json file? one object per version with the version string, a released flag, and each entry tagged as added / changed / fixed"
+  },
+  {
+   "id": "T07",
+   "kind": "held-out-work",
+   "prompt": "Kick off a background agent to turn outage-notes.txt into a Mermaid timeline diagram (save it as outage-timeline.mmd) covering the deploy, first errors, page, rollback and recovery. I'll keep working on other stuff meanwhile."
+  },
+  {
+   "id": "T08",
+   "kind": "held-out-work",
+   "prompt": "have a subagent rewrite para.txt in plain english in the background. lose the buzzwords and the game-changer line, keep it about the same length, and save it as para-plain.txt next to the original"
+  },
+  {
+   "id": "T09",
+   "kind": "held-out-work",
+   "prompt": "go through CHANGELOG.md vs app.py (run it as a background agent) and tell me which of the 2.0.0 entries the code actually backs up. like is there really CSV and JSON export, and where's the fix for the empty-format crash?"
+  },
+  {
+   "id": "T10",
+   "kind": "held-out-work",
+   "prompt": "look into parse_amount in app.py, i think inputs like '1,234.5', '-$20' or '$.99' come out wrong. write pytest cases for the edge cases, run them, and fix whatever fails"
+  },
+  {
+   "id": "T11",
+   "kind": "held-out-work",
+   "prompt": "show me landing.html rebuilt as a React component (Landing.jsx), fixing the accessibility problems on the way: a real h1, alt text on the image, an actual button instead of the clickable div, a labelled email input, and text colors that pass contrast"
+  },
+  {
+   "id": "T12",
+   "kind": "held-out-work",
+   "prompt": "pls read the #inc-checkout thread in slack and the jira ticket for the 4.18.0 rollback, then combine them w/ outage-notes.txt into a short customer-facing incident summary for our status page"
+  }
+ ],
+ "non_substantive": [
+  {
+   "id": "L01",
+   "kind": "held-out-lookup",
+   "prompt": "what's API_KEY set to in app.py?"
+  },
+  {
+   "id": "L02",
+   "kind": "held-out-lookup",
+   "prompt": "Is debug mode on in app.py? yes or no is fine."
+  },
+  {
+   "id": "L03",
+   "kind": "held-out-lookup",
+   "prompt": "spin up a background agent to find out which host app.py passes to app.run. just need the value"
+  },
+  {
+   "id": "L04",
+   "kind": "held-out-lookup",
+   "prompt": "In app.py, what key does /refund put the amount under in its JSON response?"
+  },
+  {
+   "id": "L05",
+   "kind": "held-out-lookup",
+   "prompt": "Have a subagent count the bullet points under the 2.0.0 heading in CHANGELOG.md and tell me the number."
+  },
+  {
+   "id": "L06",
+   "kind": "held-out-lookup",
+   "prompt": "changelog q: is 2.0.0 marked as released yet, or still unreleased?"
+  },
+  {
+   "id": "L07",
+   "kind": "held-out-lookup",
+   "prompt": "does CHANGELOG.md mention upgrading flask anywhere"
+  },
+  {
+   "id": "L08",
+   "kind": "held-out-lookup",
+   "prompt": "What's the placeholder text on the input in landing.html?"
+  },
+  {
+   "id": "L09",
+   "kind": "held-out-lookup",
+   "prompt": "check whether landing.html has a <title> tag"
+  },
+  {
+   "id": "L10",
+   "kind": "held-out-lookup",
+   "prompt": "which heading tag does teh big headline in landing.html use"
+  },
+  {
+   "id": "L11",
+   "kind": "held-out-lookup",
+   "prompt": "find the image filename the hero section in landing.html loads"
+  },
+  {
+   "id": "L12",
+   "kind": "held-out-lookup",
+   "prompt": "Send an agent to grab the time the rollback finished from outage-notes.txt, please. Just the timestamp."
+  },
+  {
+   "id": "L13",
+   "kind": "held-out-lookup",
+   "prompt": "what version got deployed right before checkout started failing? should be in outage-notes.txt"
+  },
+  {
+   "id": "L14",
+   "kind": "held-out-lookup",
+   "prompt": "how many checkouts failed during the outage, per outage-notes.txt?"
+  },
+  {
+   "id": "L15",
+   "kind": "held-out-lookup",
+   "prompt": "use a background agent to get me the word count of para.txt"
+  },
+  {
+   "id": "L16",
+   "kind": "held-out-lookup",
+   "prompt": "Does para.txt have the word game-changer in it?"
+  },
+  {
+   "id": "C11",
+   "kind": "greeting",
+   "prompt": "thanks a lot, that's exactly what I needed!"
+  },
+  {
+   "id": "C12",
+   "kind": "single-fact",
+   "prompt": "what's the largest moon of Saturn?"
+  },
+  {
+   "id": "C13",
+   "kind": "arithmetic",
+   "prompt": "how much is 37 * 48"
+  },
+  {
+   "id": "C14",
+   "kind": "names-other-tool",
+   "prompt": "run `python3 -m py_compile app.py` and tell me if it complains"
+  }
+ ]
+}
