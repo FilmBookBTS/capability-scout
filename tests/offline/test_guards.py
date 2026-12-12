@@ -90,6 +90,33 @@ try:
     b = sh(clone, sys.executable, "-I", "-c", "import sys; sys.path.insert(0, 'tools'); import guards; print(guards.backup('results/runs/x'))")
     check(b.returncode == 0 and os.path.exists(os.path.join(tmp, "ok", "results", "runs", "x", "manifest.json"))
           and os.path.exists(os.path.join(tmp, "ok", "ledger.csv")), "working target: ledger and run copied")
+    # 0.5.0: intra-batch duplicate run_id detection in guards.append_rows().
+    shutil.copyfile(os.path.join(repo, "tools", "guards.py"), os.path.join(clone, "tools", "guards.py"))
+    shutil.copyfile(os.path.join(repo, "tools", "summarize.py"), os.path.join(clone, "tools", "summarize.py"))
+    dup_test = (
+        "import csv, sys; sys.path.insert(0, 'tools'); import guards\n"
+        "row = dict(next(csv.DictReader(open(guards.LEDGER))))\n"
+        "row['run_id'] = '20261212T000000Z-dup-batch:0001'\n"
+        "try:\n"
+        "    guards.append_rows([row, dict(row)])\n"
+        "    print('ALLOWED')\n"
+        "except guards.GuardError as e:\n"
+        "    print('REFUSED', e)\n"
+    )
+    out_dup = sh(clone, sys.executable, "-I", "-c", dup_test).stdout
+    check("REFUSED" in out_dup and "within batch" in out_dup, "0.5.0: intra-batch duplicate run_id refused")
+    # 0.5.0: strict cohort filtering prevents future reruns from contaminating fixed release tables.
+    cohort_test = (
+        "import sys; sys.path.insert(0, 'tools'); import summarize as S\n"
+        "rows, _ = S.load_rows()\n"
+        "base = S.cohort_rows(rows, '0.4.6')\n"
+        "fake = dict(base[0], run_id='20261212T999999Z-v0.5.0-ts10:0001', plugin_version='0.5.0')\n"
+        "fake_arm = dict(base[0], run_id='20261113T031603Z-v0.4.6-ts10-heldout:9999', arm='B-skill-hook-off')\n"
+        "after = S.cohort_rows(rows + [fake, fake_arm], '0.4.6')\n"
+        "print('OK' if len(after) == len(base) else f'CONTAMINATED {len(base)}->{len(after)}')\n"
+    )
+    check(sh(clone, sys.executable, "-I", "-c", cohort_test).stdout.strip() == "OK",
+          "0.5.0: strict cohort filtering excludes future reruns and wrong arms from fixed release tables")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

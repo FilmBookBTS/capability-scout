@@ -45,7 +45,7 @@ def run(prompt, sid, hook=None, eval_hook=None, data="d", confirm=None):
 
 def state_files(data="d"):
     d = os.path.join(root, data, "state")
-    return sorted(f for f in os.listdir(d) if f.startswith("state-")) if os.path.isdir(d) else []
+    return sorted(f for f in os.listdir(d) if f.startswith("state-") and f.endswith(".json")) if os.path.isdir(d) else []
 
 
 try:
@@ -91,7 +91,9 @@ try:
         f = os.path.join(d, files[0])
         check(stat.S_IMODE(os.stat(f).st_mode) == 0o600, "state file is 0600")
         st = json.load(open(f))
-        check(isinstance(st, dict) and set(st) <= {"task", "requested_total", "confirmed_total", "last_kw"}
+        check(isinstance(st, dict)
+              and set(st) <= {"task", "task_gen", "confirmed_gen", "confirmed_tool_use_ids",
+                              "requested_total", "confirmed_total", "last_kw"}
               and json.dumps(st).find("Review app.py") == -1,
               "state holds only task keywords and counters, not the prompt text")
     rc, _ = run("", "st", data="store", confirm=True)

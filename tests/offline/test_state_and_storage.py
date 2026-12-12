@@ -197,7 +197,8 @@ try:
     with ThreadPoolExecutor(8) as ex:
         outs = list(ex.map(fire, range(16)))
     sd = os.path.join(root, "e2e", "state")
-    states = [scout_store.read_json(os.path.join(sd, n)) for n in os.listdir(sd) if n.startswith("state-")]
+    states = [scout_store.read_json(os.path.join(sd, n))
+              for n in os.listdir(sd) if n.startswith("state-") and n.endswith(".json")]
     check(len(states) == 4, "four transcripts sharing one session id get four state files")
     check(all(s and s["requested_total"] == min(4, hook.MAX_REQUESTS) for s in states),
           "concurrent writes lose no updates (lock + atomic replace)")
@@ -206,13 +207,16 @@ try:
     subprocess.run([sys.executable, "-I", exe, "confirm"], input=json.dumps(ev), text=True, env=env, check=True)
     st0 = scout_store.read_json(os.path.join(sd, "state-" + scout_store.session_key("shared", "/t/0.jsonl") + ".json"))
     check(st0["task"]["confirmed"] is True, "confirm subprocess marks only its own session")
-    # End to end: when the lock can't be taken, the hook changes no state and says nothing.
-    st_path = os.path.join(sd, "state-" + scout_store.session_key("shared", "/t/1.jsonl") + ".json")
+    # End to end: when a session's lock can't be taken, that session changes no state and says nothing,
+    # while an unrelated session continues without blocking (0.5.0 per-session locks).
+    k1 = scout_store.session_key("shared", "/t/1.jsonl")
+    st_path = os.path.join(sd, f"state-{k1}.json")
     before = open(st_path, "rb").read()
     before_mtime = os.stat(st_path).st_mtime_ns
-    lock = os.path.join(sd, ".lock")
-    os.unlink(lock)
-    os.symlink(os.path.join(root, "nowhere"), lock)  # makes lock acquisition fail
+    lock = os.path.join(sd, f"state-{k1}.lock")
+    if os.path.exists(lock):
+        os.unlink(lock)
+    os.symlink(os.path.join(root, "nowhere"), lock)  # makes lock acquisition fail for session /t/1.jsonl
     outs2 = []
     for args, ev in (([], {"session_id": "shared", "transcript_path": "/t/1.jsonl", "prompt": "Write release notes from CHANGELOG.md."}),
                      (["confirm"], {"session_id": "shared", "transcript_path": "/t/1.jsonl", **OK})):
@@ -221,11 +225,49 @@ try:
     check(open(st_path, "rb").read() == before and os.stat(st_path).st_mtime_ns == before_mtime,
           "lock failure: protected state is unchanged")
     check(outs2 == [(0, ""), (0, "")], "lock failure: hook exits 0 with no message")
+    # Unrelated session /t/9.jsonl succeeds even while /t/1.jsonl's lock is broken/held.
     new_session = os.path.join(sd, "state-" + scout_store.session_key("shared", "/t/9.jsonl") + ".json")
-    subprocess.run([sys.executable, "-I", exe], input=json.dumps({"session_id": "shared", "transcript_path": "/t/9.jsonl",
+    r_other = subprocess.run([sys.executable, "-I", exe], input=json.dumps({"session_id": "shared", "transcript_path": "/t/9.jsonl",
                    "prompt": "Review app.py for security issues."}), capture_output=True, text=True, env=env)
-    check(not os.path.exists(new_session), "lock failure: no new state file is created")
+    check(os.path.exists(new_session) and "Capability Scout" in r_other.stdout,
+          "0.5.0: per-session lock failure does not block unrelated sessions")
+    # Bounded timeout test: holding a lock causes locked(..., timeout_s=0.05) to time out quickly.
+    import time as _time
+    held_fd = os.open(os.path.join(sd, "timeout-test.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        _fcntl.flock(held_fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+        t0 = _time.monotonic()
+        timed_out = False
+        try:
+            with scout_store.locked(sd, name="timeout-test.lock", timeout_s=0.05):
+                pass
+        except scout_store.LockUnavailable:
+            timed_out = True
+        elapsed = _time.monotonic() - t0
+        check(timed_out and elapsed < 1.0, f"0.5.0: locked() times out cleanly in bounded time ({elapsed:.3f}s)")
+    finally:
+        os.close(held_fd)
     os.unlink(lock)
+    # 0.5.0: confirm() rejects foreign namespace, mismatched agent_id, stale task_gen, and replayed tool_use_id.
+    _, sg = hook.decide("Review app.py for security issues.", {})
+    check(hook.confirm({"tool_name": "Skill", "tool_input": {"skill": "evil-plugin:capability-scout"},
+                        "tool_response": {"success": True}}, sg) == sg,
+          "0.5.0: confirm rejects foreign plugin namespace")
+    check(hook.confirm({"tool_name": "Skill", "tool_input": {"skill": "capability-scout:capability-scout"},
+                        "tool_response": {"success": True}, "agent_id": "subagent-1"}, sg) == sg,
+          "0.5.0: confirm rejects subagent confirmation on top-level task")
+    check(hook.confirm({"tool_name": "Skill", "tool_input": {"skill": "capability-scout:capability-scout"},
+                        "tool_response": {"success": True}, "task_gen": sg["task"]["gen"] + 1}, sg) == sg,
+          "0.5.0: confirm rejects mismatched task_gen")
+    sg_ok = hook.confirm({"tool_name": "Skill", "tool_input": {"skill": "capability-scout:capability-scout"},
+                          "tool_response": {"success": True}, "tool_use_id": "toolu_123",
+                          "task_gen": sg["task"]["gen"]}, sg)
+    check(sg_ok["task"]["confirmed"] is True and sg_ok["task"]["confirmed_gen"] == sg["task"]["gen"],
+          "0.5.0: confirm binds to matching task generation")
+    _, sg2 = hook.decide("Write release notes from CHANGELOG.md.", sg_ok)
+    check(hook.confirm({"tool_name": "Skill", "tool_input": {"skill": "capability-scout:capability-scout"},
+                        "tool_response": {"success": True}, "tool_use_id": "toolu_123"}, sg2) == sg2,
+          "0.5.0: confirm rejects replayed tool_use_id on a newer task generation")
     # End to end: a request to install or download gets the approval reminder, in the hook's real output.
     def out_for(prompt, tp):
         r = subprocess.run([sys.executable, "-I", exe], input=json.dumps({"session_id": "shared", "transcript_path": tp,
@@ -250,7 +292,6 @@ try:
     check(canary.lower() not in raw_priv and "billing" not in raw_priv and "last_kw" not in raw_priv,
           "0.4.7: state stores hashed keyword digests only (no plaintext identifiers or last_kw)")
     # Age the state file by 8 days; next same-task prompt must treat it as expired and fire FIRST_MSG.
-    import time as _time
     old_ts = _time.time() - (8 * 24 * 3600)
     os.utime(priv_path, (old_ts, old_ts))
     expired_out = out_for(f"Audit {canary} in billing.py for security issues.", "/t/privacy.jsonl")

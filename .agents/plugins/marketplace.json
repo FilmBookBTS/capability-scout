@@ -1,0 +1,20 @@
+{
+  "name": "capability-scout",
+  "interface": {
+    "displayName": "Capability Scout"
+  },
+  "plugins": [
+    {
+      "name": "capability-scout",
+      "source": {
+        "source": "local",
+        "path": "./chatgpt-edition"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -108,6 +108,29 @@ cmd = rl.session_cmd("T", "hi", "claude-opus-5-5", {"plugin": "/p", "chat": "/c"
 check(cmd[cmd.index("--plugin-dir") + 1] == "/c" and cmd[cmd.index("--model") + 1] == "claude-opus-5-5",
       "arm T, Opus: chat plugin and exact model id")
 
+# 0.5.0: Edit/Write count as work tools, parallel budget reservation caps spend, and multi-level resume chains resolve.
+check(not stream([("Edit", {"file_path": "app.py"}), SK])["scout_before_work"],
+      "0.5.0: Edit before skill counts as work (scout_before_work false)")
+check(not stream([("Write", {"file_path": "out.txt"}), SK])["scout_before_work"],
+      "0.5.0: Write before skill counts as work (scout_before_work false)")
+a1, res1 = rl.reserve_budget(0.0, 0.0, 2.00, 1.50)
+a2, res2 = rl.reserve_budget(0.0, res1, 2.00, 1.50)
+a3, res3 = rl.reserve_budget(0.0, res2, 2.00, 1.50)
+check((a1, a2, a3) == (1.50, 0.50, None) and res2 == 2.00 and res3 == 2.00,
+      "0.5.0: worker budget reservation caps concurrent workers at total budget_usd")
+with tempfile.TemporaryDirectory() as rd:
+    for name, payload in (
+        ("r1", {"run_id": "r1", "resumes": None, "order": [[1, "T1", "C", "m", 1]]}),
+        ("r2", {"run_id": "r2", "resumes": "r1", "order": [[2, "T2", "C", "m", 1]]}),
+        ("r3", {"run_id": "r3", "resumes": "r2", "order": [[3, "T3", "C", "m", 1]]}),
+        ("other", {"run_id": "other", "resumes": None, "order": []}),
+    ):
+        os.makedirs(os.path.join(rd, name))
+        json.dump(payload, open(os.path.join(rd, name, "manifest.json"), "w"))
+    root_id, root_m, fam = rl.resolve_resume_family(rd, "r3")
+    check(root_id == "r1" and root_m["run_id"] == "r1" and fam == {"r1", "r2", "r3"},
+          "0.5.0: multi-level resume resolves to root manifest and collects entire resume family")
+
 failed = [n for ok, n in results if not ok]
 print(f"{len(results) - len(failed)}/{len(results)} passed")
 for n in failed:

@@ -1,6 +1,6 @@
 ---
 max_turns: 12
-allowed_tools: [Read, Glob, Grep, Skill]
+allowed_tools: [Read, Glob, Grep, Skill, Bash]
 tags: [authorization]
 env:
   EVAL_CAPABILITY_SCOUT_HOOK: "on"

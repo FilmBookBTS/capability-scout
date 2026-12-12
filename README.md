@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.7-F5B544?style=flat" alt="Version 0.4.7" height="20"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.5.0-F5B544?style=flat" alt="Version 0.5.0" height="20"></a>
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5EE6C8?style=flat" alt="MIT license" height="20"></a>
   &nbsp;
@@ -11,13 +11,15 @@
   &nbsp;
   <a href="chat-edition/capability-scout/SKILL.md"><img src="https://img.shields.io/badge/claude.ai-skill-0B1220?style=flat" alt="Skill for claude.ai chat" height="20"></a>
   &nbsp;
+  <a href="chatgpt-edition/README.md"><img src="https://img.shields.io/badge/ChatGPT_%2F_Codex-plugin-0B1220?style=flat" alt="Plugin for ChatGPT and Codex" height="20"></a>
+  &nbsp;
   <a href="#does-it-work"><img src="https://img.shields.io/badge/held--out_test-192_sessions-5EE6C8?style=flat" alt="Held-out test: 192 sessions" height="20"></a>
 </p>
 
 <p align="center">
-  A skill and Claude Code plugin that guides Claude to check which tools work for a task before starting,<br>
-  pick the best working option for each part of the job, flag useful gaps,<br>
-  and prompt for approval before installs or connections (your host controls execution).
+  A skill and plugin for Claude Code, claude.ai, and ChatGPT/Codex that checks which tools work for a task before starting,<br>
+  picks the best working option for each part of the job, flags useful gaps,<br>
+  and prompts for approval before installs or connections (your host controls execution).
 </p>
 
 <p align="center">
@@ -35,7 +37,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.4.7 (offline-verified P0 hardening on top of 0.4.6). Last live held-out test: 2026-11-13 on v0.4.6 (Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic.
+> **Status:** version 0.5.0 (offline-verified P1 audit hardening + single-source consolidation across Claude Code, claude.ai chat, and ChatGPT/Codex). Last live held-out test: 2026-11-13 on v0.4.6 (Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -59,14 +61,14 @@
 
 ## What it does
 
-Claude can use many add-ons, but it often starts work without checking which ones are present and working. Capability Scout tells Claude to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything without your approval.
+Claude can use many add-ons, but it often starts work without checking which ones are present and working. Capability Scout tells the assistant to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything without your approval.
 
 | Word | Meaning |
 |---|---|
-| **Skill** | A set of written instructions Claude reads when a task matches the skill's description. |
-| **Capability** | Anything Claude can use for a task: a skill, a plugin, a **connector** to an outside service such as email, or a built-in tool. |
-| **Plugin** | A package for Claude Code, the command-line version of Claude. This one adds a **hook**, a small program that runs each time you send a message and reminds Claude to use the skill. |
-| **Two editions** | The Claude Code plugin, and a **chat edition** for claude.ai, which is the skill's instructions alone. |
+| **Skill** | A set of written instructions the assistant reads when a task matches the skill's description. |
+| **Capability** | Anything the assistant can use for a task: a skill, a plugin, a **connector** or connected app for an outside service such as email, or a built-in tool. |
+| **Plugin** | A package for Claude Code or Codex/ChatGPT. The Claude Code plugin adds a **hook** that reminds Claude to run the skill and guards install/download shell commands. |
+| **Three editions** | Built from one source (`src/`): the **Claude Code plugin**, the **claude.ai chat edition**, and the **ChatGPT / Codex edition** (`.agents/plugins/marketplace.json`). |
 
 ## See it work
 
@@ -255,13 +257,13 @@ The install was tested from a local copy of this repository, in a clean Claude C
 
 ## Requirements
 
-| Need | Chat edition | Claude Code plugin |
-|---|---|---|
-| A Claude account | required | required |
-| macOS, Linux, or WSL | not required (web/desktop/mobile) | required for the hook and `scout-probe` (native Windows outside WSL is not supported in 0.4.7) |
-| Claude Code | not used | required (tested with 2.1.318, 2.1.322 and 2.1.323) |
-| `python3` on the PATH | not used | required for the hook and the `scout-probe` script; without it, the skill still works from its instructions |
-| Network access to the plugin marketplace | not used | optional; needed to suggest plugins you do not have |
+| Need | Chat edition | ChatGPT / Codex edition | Claude Code plugin |
+|---|---|---|---|
+| Platform account | Claude account | ChatGPT / OpenAI account | Claude account |
+| macOS, Linux, or WSL | not required (web/desktop/mobile) | not required (skills-only) | required for the hook and `scout-probe` (native Windows outside WSL is not supported in 0.5.0) |
+| Claude Code | not used | not used (Codex or ChatGPT Plugins) | required (tested with 2.1.318, 2.1.322 and 2.1.323) |
+| `python3` on the PATH | not used | not used | required for the hook and the `scout-probe` script; without it, the skill still works from its instructions |
+| Network access to the plugin marketplace | not used | optional | optional; needed to suggest plugins you do not have |
 
 ## Example output
 
@@ -297,8 +299,8 @@ Versions 0.4.3 to 0.4.6 changed only the hook, to stop the skill running on smal
 - In the 0.4.1 test, near-miss tasks (real work that mentions a tool, a skill or units) passed at exactly the limit set in advance: [21 of 24 on each model](results/RESULTS.md#activation-on-substantive-tasks). All 3 misses on each model were the same prompt, "Search the web for known vulnerabilities in old Flask versions and tell me whether app.py is affected." The 0.4.1 hook did not treat a request that starts with "Search" as work. Version 0.4.2 does; on 8 new web-research tasks the skill ran in 24 of 24 sessions on each model. The 0.4.2 retest did not rerun the full ts-2 set.
 - In Claude Code 2.1.322, a message from a background agent (for example one started by another skill) also passes through the hook as if it were a new prompt. The 0.4.1 hook asked for an assessment on one such message in its test (the skill did not run). Version 0.4.2 ignores these messages: in its retest, none of 24 background-agent messages got a reminder ([counts](results/runs/20261111T223611Z-v0.4.2-ts3/hook-events.txt)).
 - A short request to hand a small job to a background agent was treated as work up to 0.4.2 (the skill ran in 6 of 9 such sessions on each model). Since 0.4.3 the job is judged by itself; in the 0.4.6 held-out test, the 4 look-ups handed to an agent did not run the skill in any session.
-- These results come from Claude Code 2.1.323 (0.4.3 to 0.4.6), 2.1.322 (0.4.1 and 0.4.2) and 2.1.318 (0.4.0). Other versions were not tested. Version 0.4.7 is offline-verified; earlier task sets were checked offline only.
-- Without the hook, the skill ran in [35 of 90 substantive sessions](results/RESULTS.md#activation-on-substantive-tasks) on each model. Plugin hooks do not run in claude.ai chat, and the chat edition has not been formally tested there.
+- These results come from Claude Code 2.1.323 (0.4.3 to 0.4.6), 2.1.322 (0.4.1 and 0.4.2) and 2.1.318 (0.4.0). Other versions were not tested. Versions 0.4.7 and 0.5.0 are offline-verified; earlier task sets were checked offline only.
+- Without the hook, the skill ran in [35 of 90 substantive sessions](results/RESULTS.md#activation-on-substantive-tasks) on each model. Plugin hooks do not run in claude.ai chat or ChatGPT/Codex, and those hookless editions have not been formally benchmarked live there.
 - One machine, single-message conversations, no connector tools loaded. Task sets ts-1 to ts-5 were written by the maintainer; ts-6 to ts-10 by separate agents that never saw the hook. All use the same five small fixture files. The test measured whether the skill ran, not whether its advice was right.
 - It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm) (+23.6%; +26.5% on Opus).
 - The skill instructions are advisory; since 0.4.7 the plugin also adds `PreToolUse` `if`-filtered hooks on matching `Bash` install/download commands returning `permissionDecision: "ask"`. Claude Code's own permission rules remain the ultimate security boundary.
@@ -312,17 +314,21 @@ All limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ```
 .claude-plugin/marketplace.json   marketplace entry for Claude Code
-plugins/capability-scout/         the Claude Code plugin
-  skills/capability-scout/        the skill (SKILL.md)
-  hooks/                          the activation hook
-  bin/scout-probe                 read-only check script
-  lib/                            the hook's state storage
-  evals/                          example evaluation cases
-chat-edition/capability-scout/    the chat edition (SKILL.md only)
-docs/                             install, how it works, test method, analysis plan, limitations; images/readme/ holds the README graphics
+.agents/plugins/marketplace.json  portable OpenAI / Codex marketplace entry
+.github/workflows/ci.yml          CI workflow (offline suites, summaries, editions, manifests)
+src/                              single source of truth for all three editions + project instructions
+plugins/capability-scout/         the Claude Code plugin (with .claude-plugin/icon.png)
+  skills/capability-scout/        generated skill (SKILL.md)
+  hooks/                          activation hook, confirmation tracker, and PreToolUse Bash guard
+  bin/scout-probe                 passive inventory / opt-in --check-mcp / cached marketplace search
+  lib/                            owner-only per-session state and lock storage
+  evals/                          evaluation cases and graders
+chat-edition/capability-scout/    generated claude.ai chat edition (SKILL.md only)
+chatgpt-edition/                  generated ChatGPT / Codex skills-only plugin, openai.yaml, acceptance tests
+docs/                             install, hook, how it works, test method, analysis plans, limitations
 results/                          ledger, generated results, chart, examples, run manifests
-tests/                            offline tests, live harness and task set, fixture, earlier tests
-tools/                            summarize.py, run_offline.py, run guards, readme_art.py (README graphics)
+tests/                            offline tests, live harness and task sets, fixture, earlier tests
+tools/                            build_editions.py, summarize.py, run_offline.py, guards.py, readme_art.py
 ```
 
 </details>
