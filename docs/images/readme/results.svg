@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 498" width="1280" height="498" role="img" aria-labelledby="t d">
 <title id="t">Capability Scout held-out test results</title>
-<desc id="d">Held-out test of version 0.4.6, 192 sessions, one dot per session. Real tasks: Sonnet 35 of 36, Opus 36 of 36 sessions where the skill ran; Quick look-ups on one file: Sonnet 0 of 48, Opus 0 of 48 false triggers; Controls: Sonnet 0 of 12, Opus 0 of 12 false triggers. Source: rows with task set ts-10 in results/ledger.csv.</desc>
+<desc id="d">Latest live held-out test (version 0.4.6), 192 sessions, one dot per session. Real tasks: Sonnet 35 of 36, Opus 36 of 36 sessions where the skill ran; Quick look-ups on one file: Sonnet 0 of 48, Opus 0 of 48 false triggers; Controls: Sonnet 0 of 12, Opus 0 of 12 false triggers. Versions 0.4.7 and 0.5.0 are offline-verified pending a v0.5.0 live run. Source: rows with task set ts-10 in results/ledger.csv.</desc>
 <style>.pop{animation:pop .35s ease-out both}@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect width="1280" height="498" rx="24" fill="#0B1220"/>
-<text x="44" y="48" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#F5B544" font-weight="600" letter-spacing="2">HELD-OUT TEST  ·  VERSION 0.4.6</text>
+<text x="44" y="48" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#F5B544" font-weight="600" letter-spacing="2">LATEST LIVE HELD-OUT TEST  ·  VERSION 0.4.6</text>
 <text x="44" y="84" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" fill="#E9EEF7" font-weight="800">192 sessions, one dot each</text>
-<text x="44" y="114" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#93A3BF">Claude Code 2.1.323  ·  2026-11-13  ·  prompts written without seeing the hook</text>
+<text x="44" y="114" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#93A3BF">Claude Code 2.1.323  ·  2026-11-13  ·  v0.4.7 &amp; v0.5.0 offline-verified; v0.5.0 live run pending</text>
 <text x="380" y="160" font-family="ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace" font-size="15" fill="#93A3BF">Sonnet  (claude-sonnet-5-5)</text>
 <text x="820" y="160" font-family="ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace" font-size="15" fill="#93A3BF">Opus  (claude-opus-5-5)</text>
 <text x="44" y="194" font-family="ui-sans-serif,'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#E9EEF7" font-weight="700">Real tasks</text>

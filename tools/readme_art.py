@@ -109,7 +109,7 @@ def hero():
     b.append(f'<circle cx="1010" cy="240" r="5" fill="{MINT}"/>')
 
     # words
-    b.append(t(72, 92, "A SKILL FOR CLAUDE  ·  A PLUGIN FOR CLAUDE CODE", 15, AMBER, weight="600",
+    b.append(t(72, 92, "CLAUDE CODE  ·  CLAUDE.AI CHAT  ·  CHATGPT / CODEX", 15, AMBER, weight="600",
                extra=' letter-spacing="2"'))
     b.append(t(68, 170, "Capability Scout", 74, TEXT, weight="800", extra=' letter-spacing="-1.5"'))
     b.append(t(72, 214, "Checks what actually works here. Then does the work.", 25, MINT, weight="500"))
@@ -136,9 +136,10 @@ def hero():
                  f'<text x="94" y="{y - 2}" font-family="{MONO}" font-size="16">'
                  f'<tspan fill="{col}" font-weight="700">{escape(head)}:</tspan>'
                  f'<tspan fill="{TEXT}"> {escape(rest)}</tspan></text></g>')
-    desc = ("Capability Scout. A radar sweeps over the capabilities in a session: a skill, a built-in tool and "
-            "a plugin that work, a connector that needs sign-in, and one worth adding. Beside it, a request is "
-            "typed and Claude answers with a short capability plan before doing the work.")
+    desc = ("Capability Scout for Claude Code, claude.ai chat, and ChatGPT/Codex. A radar sweeps over the "
+            "capabilities in a session: a skill, a built-in tool and a plugin that work, a connector that "
+            "needs sign-in, and one worth adding. Beside it, a request is typed and the assistant answers "
+            "with a short capability plan before doing the work.")
     return svg(W, H, "Capability Scout", desc, "".join(st), "\n".join(b))
 
 
@@ -149,8 +150,8 @@ def flow():
     steps = [("You send", "a request", None, None),
              ("Is it substantive", "work?", "hook", "Claude Code only"),
              ("Which capabilities", "work here?", "skill", None),
-             ("A short", "capability plan", "Claude", None),
-             ("Do the task", "", "Claude", "installs nothing without approval")]
+             ("A short", "capability plan", "assistant", None),
+             ("Do the task", "", "assistant", "asks first; guards installs")]
     cw, gap, x0, y0, ch = 214, 37, 44, 64, 160
     period = len(steps) * 1.6
     st = [f".fl{{animation:fl 1.2s linear infinite}}@keyframes fl{{to{{stroke-dashoffset:-20}}}}"]
@@ -186,11 +187,12 @@ def flow():
         if i < len(steps) - 1:
             b.append(f'<path class="fl" d="M{x + cw + 4} {y0 + ch / 2}H{x + cw + gap - 4}" stroke="{MINT}" '
                      f'stroke-width="2.5" stroke-dasharray="6 4"/>')
-    b.append(t(44, 262, "In claude.ai chat there is no hook: Claude decides from the skill's description whether to run it.",
+    b.append(t(44, 262, "In claude.ai chat and ChatGPT/Codex there is no hook: the assistant decides from the skill's description.",
                15, MUTED))
     desc = ("Five steps from left to right: you send a request; in Claude Code a hook checks whether it is "
-            "substantive work; the skill checks which capabilities work here; Claude shows a short capability "
-            "plan; Claude does the task and installs nothing without approval. In claude.ai chat there is no hook.")
+            "substantive work; the skill checks which capabilities work here; the assistant shows a short "
+            "capability plan; the assistant does the task, asking before installs and guarding install commands "
+            "in Claude Code. In claude.ai chat and ChatGPT/Codex there is no hook.")
     return svg(W, H, "How Capability Scout works", desc, "".join(st), "\n".join(b))
 
 
@@ -252,9 +254,9 @@ def results():
         y += max(rows_needed, 1) * pitch + 52
     H = y + 50
     b.append(f'<rect width="{W}" height="{H}" rx="24" fill="{BG}"/>')
-    b.append(t(44, 48, "HELD-OUT TEST  ·  VERSION 0.4.6", 15, AMBER, weight="600", extra=' letter-spacing="2"'))
+    b.append(t(44, 48, "LATEST LIVE HELD-OUT TEST  ·  VERSION 0.4.6", 15, AMBER, weight="600", extra=' letter-spacing="2"'))
     b.append(t(44, 84, f"{n} sessions, one dot each", 28, TEXT, weight="800"))
-    b.append(t(44, 114, f"Claude Code {', '.join(versions)}  ·  {', '.join(dates)}  ·  prompts written without seeing the hook",
+    b.append(t(44, 114, f"Claude Code {', '.join(versions)}  ·  {', '.join(dates)}  ·  v0.4.7 & v0.5.0 offline-verified; v0.5.0 live run pending",
                15, MUTED))
     b.append(t(x_cols[0], 160, "Sonnet  (claude-sonnet-5-5)", 15, MUTED, MONO))
     b.append(t(x_cols[1], 160, "Opus  (claude-opus-5-5)", 15, MUTED, MONO))
@@ -272,7 +274,8 @@ def results():
         f"{label}: Sonnet {sum(p[0])} of {len(p[0])}, Opus {sum(p[1])} of {len(p[1])} "
         f"{'sessions where the skill ran' if col == 'activated' else 'false triggers'}"
         for label, _, col, p in groups)
-    desc = (f"Held-out test of version 0.4.6, {n} sessions, one dot per session. {summary}. "
+    desc = (f"Latest live held-out test (version 0.4.6), {n} sessions, one dot per session. {summary}. "
+            "Versions 0.4.7 and 0.5.0 are offline-verified pending a v0.5.0 live run. "
             "Source: rows with task set ts-10 in results/ledger.csv.")
     return svg(W, H, "Capability Scout held-out test results", desc, "".join(st), "\n".join(b))
 
