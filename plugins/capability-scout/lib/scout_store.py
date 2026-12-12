@@ -10,6 +10,7 @@ in the same folder, then rename). State changes happen only under an exclusive
 lock: if the lock can't be taken, locked() raises LockUnavailable.
 """
 import contextlib
+import errno
 import fcntl
 import hashlib
 import json
@@ -19,11 +20,13 @@ import tempfile
 import time
 
 MAX_BYTES = 4 * 1024 * 1024
+STATE_MAX_AGE_S = 7 * 24 * 3600
+LOCK_TIMEOUT_S = 2.0
+LOCK_POLL_S = 0.01
 
 
 class LockUnavailable(Exception):
     """The exclusive state lock could not be established."""
-STATE_MAX_AGE_S = 7 * 24 * 3600
 
 
 def private_dir():
@@ -96,19 +99,39 @@ def token_digest(word):
 
 
 @contextlib.contextmanager
-def locked(d, name=".lock"):
-    """Serialize read-modify-write of state within one folder. Fails closed.
+def locked(d, name=".lock", timeout_s=LOCK_TIMEOUT_S):
+    """Serialize read-modify-write of state using a lock file with a bounded timeout.
 
-    Raises LockUnavailable, before running the protected block, if the lock file
-    can't be opened safely or the exclusive lock can't be taken.
+    Uses non-blocking flock retries up to timeout_s so a stuck lock cannot block
+    the hook indefinitely. Fails closed by raising LockUnavailable before running
+    the protected block if the lock file can't be opened safely or acquired in time.
     """
     fd = None
     try:
         fd = os.open(os.path.join(d, name), os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid() or (st.st_mode & 0o077):
             raise OSError("unsafe lock file")
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        deadline = time.monotonic() + max(0.0, float(timeout_s))
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise OSError("lock acquisition timed out")
+                time.sleep(min(LOCK_POLL_S, remaining))
+            except OSError as e:
+                if e.errno in (errno.EAGAIN, errno.EWOULDBLOCK):
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise OSError("lock acquisition timed out") from e
+                    time.sleep(min(LOCK_POLL_S, remaining))
+                else:
+                    raise
+        with contextlib.suppress(OSError):
+            os.utime(fd, None)
     except OSError as e:
         if fd is not None:
             os.close(fd)
@@ -127,4 +150,6 @@ def prune(d, prefix="state-", max_age_s=STATE_MAX_AGE_S):
                 p = os.path.join(d, name)
                 with contextlib.suppress(OSError):
                     if now - os.lstat(p).st_mtime > max_age_s:
+                        if name.endswith(".lock") and os.path.exists(p[:-5] + ".json"):
+                            continue
                         os.unlink(p)

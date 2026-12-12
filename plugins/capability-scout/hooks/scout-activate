@@ -33,6 +33,9 @@ A request that only retrieves something gets a conditional reminder that lets Cl
 "run /code-review ..." names its tool like "/code-review" does; "pls" counts as a polite opener (v0.4.6).
 0.4.7: hashed keyword digests with read-time TTL (no plaintext task words), file_lookup crash guard,
 TRIVIAL linear-time regex, broader approval checks + PreToolUse ask guard, and tentative->clear escalation.
+0.5.0: prioritize core inventory queries and external connector reads, restrict CONVERSION to known
+measurement/currency units, per-session locks with bounded timeout, parse-before-lock, and confirm()
+binding to exact namespace, task generation, and agent_id.
 
 Only the user's own request counts: pasted material (commands, code, quotes, tables, long
 documents) and prohibitions ("don't install anything") trigger neither message. Approving or
@@ -53,7 +56,7 @@ OFF_VALUES = {"off", "0"}
 ON_VALUES = {"1", "on", "directive"}
 MAX_REQUESTS = 2
 TRIVIAL_MAX_CHARS = 120
-SKILL_NAME = re.compile(r"^(?:[\w-]+:)?capability-scout$")
+SKILL_NAME = re.compile(r"^(?:capability-scout:)?capability-scout$")
 SELF_SKILL = re.compile(r"\bcapability-scout\b", re.I)
 
 ACTION = re.compile(
@@ -153,9 +156,61 @@ DIRECT = re.compile(r"\b(can|could|would|will) you\b|\bi(?: want|'d like| would 
 PLEASE = re.compile(r"\bplease\b", re.I)
 QUESTION = re.compile(r"^\s*(what|how|why|who|when|where|which|is|are|can|could|does|do|should|would)\b", re.I)
 WORD = re.compile(r"[a-z][a-z0-9_.-]{2,}")
-# 0.4.1: a simple unit conversion ("Convert 5 miles to kilometers.") is arithmetic, not work.
+# 0.4.1 / 0.5.0: a simple unit or currency conversion ("Convert 5 miles to kilometers.") is
+# arithmetic, not work. Restricted to known measurement/currency units so document/format
+# conversions ("Convert 3 pages to markdown", "Convert 2 files to JSON") still count as work.
+_UNIT = (
+    r"(?:mm|cm|m|km|in|ft|yd|mi|nm|um|\u03bcm|"
+    r"millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?|kilomet(?:er|re)s?|"
+    r"inch(?:es)?|feet|foot|yards?|miles?|nautical\s+miles?|"
+    r"mg|g|kg|oz|lbs?|tons?|tonnes?|milligrams?|grams?|kilograms?|ounces?|pounds?|stones?|"
+    r"ml|l|dl|cl|fl\.?\s*oz|tsp|tbsp|pt|qt|gal|"
+    r"millilit(?:er|re)s?|lit(?:er|re)s?|fluid\s+ounces?|teaspoons?|tablespoons?|cups?|pints?|quarts?|gallons?|"
+    r"(?:\u00b0\s*)?[cfk]|celsius|fahrenheit|kelvin|degrees?\s+(?:celsius|fahrenheit|kelvin|[cfk])|"
+    r"sq\.?\s*(?:ft|m|km|mi|in|yd)|square\s+(?:feet|foot|met(?:er|re)s?|kilomet(?:er|re)s?|miles?|inch(?:es)?|yards?)|"
+    r"acres?|hectares?|ha|m2|ft2|km2|"
+    r"mph|kph|km/h|m/s|knots?|"
+    r"ms|s|secs?|seconds?|mins?|minutes?|hrs?|hours?|days?|weeks?|months?|years?|"
+    r"b|kb|mb|gb|tb|pb|kib|mib|gib|tib|bytes?|bits?|kilobytes?|megabytes?|gigabytes?|terabytes?|"
+    r"j|kj|cal|kcal|calories?|kilocalories?|w|kw|mw|watts?|kilowatts?|hp|horsepower|"
+    r"pa|kpa|bar|psi|atm|deg|degrees?|rad|radians?|"
+    r"usd|eur|gbp|jpy|cad|aud|chf|cny|inr|mxn|brl|krw|sek|nok|dkk|nzd|sgd|hkd|zar|pln|try|rub|btc|eth|"
+    r"dollars?|euros?|yen|rupees?|pesos?|francs?|yuan|won|kronor?|cents?)"
+)
 CONVERSION = re.compile(
-    r"^\s*convert\s+-?[\d.,]+\s*(?:°\s*)?[a-z]+(?:\s+[a-z]+)?\s+(?:to|into|in)\s+(?:°\s*)?[a-z]+(?:\s+[a-z]+)?\s*[.?!]?\s*$",
+    r"^\s*convert\s+(?:[\$\u20ac\u00a3\u00a5]\s*-?[\d.,]+|-?[\d.,]+\s*" + _UNIT + r")\s+"
+    r"(?:to|into|in)\s+(?:[\$\u20ac\u00a3\u00a5]|" + _UNIT + r")\s*[.?!]?\s*$",
+    re.I)
+# 0.5.0: core capability-inventory queries ("Which plugins are available?", "What tools can you use?")
+# and external connector reads ("List my unread Slack messages", "Get the latest Sentry events")
+# are core Capability Scout triggers and should be prioritized rather than skipped or demoted.
+_INVENTORY_NOUN = (
+    r"(?:plugins?|skills?|tools?|connectors?|integrations?|mcp(?:\s+servers?)?|"
+    r"capabilities|extensions?|slash\s+commands?)"
+)
+INVENTORY_QUERY = re.compile(
+    r"(?:^\s*(?:what|which)\s+(?:\w+\s+){0,2}?" + _INVENTORY_NOUN +
+    r"\s+(?:are\s+(?:available|installed|enabled|connected|configured|loaded|active|present)|"
+    r"(?:do|can)\s+(?:you|we|i|this\s+session|claude)\s+(?:have|use|access|see|run))\b"
+    r"|^\s*(?:list|show(?:\s+me)?|check|tell\s+me)\s+"
+    r"(?:(?:what|which|all|the|my|our)\s+)?(?:(?:available|installed|enabled|connected|configured)\s+)?"
+    + _INVENTORY_NOUN + r"\b)",
+    re.I)
+EXTERNAL_SERVICE = re.compile(
+    r"\b(?:slack|sentry|linear|jira|notion|gmail|google\s+(?:drive|docs|sheets|slides|calendar)|"
+    r"confluence|pagerduty|datadog|new\s+relic|honeycomb|grafana|asana|trello|clickup|"
+    r"figma|stripe|hubspot|salesforce|zendesk|intercom|airtable|discord|outlook|"
+    r"dropbox|vercel|netlify|cloudflare|supabase|snowflake|bigquery|posthog|mixpanel|"
+    r"amplitude|gitlab|bitbucket|github)\b",
+    re.I)
+EXTERNAL_READ_VERB = re.compile(
+    r"^\s*(?:get|list|show|fetch|pull(?:\s+up)?|check|find|read|grab|search|look\s+up|check\s+for)\b",
+    re.I)
+EXTERNAL_READ_NOUN = re.compile(
+    r"\b(?:messages?|events?|issues?|tickets?|errors?|alerts?|incidents?|emails?|inbox|"
+    r"channels?|pages?|docs?|tasks?|cards?|deals?|charges?|deployments?|notifications?|"
+    r"prs?|pull\s+requests?|comments?|metrics?|logs?|threads?|calendar|schedule|meetings?|"
+    r"boards?|repos?|repositories)\b",
     re.I)
 # 0.4.1: a short request that names the skill, tool or slash command to use has already chosen its
 # capability, so there is nothing to assess ("Use the code-review skill on app.py.", "Use Grep to
@@ -322,10 +377,33 @@ def makes_something(c):
     return False
 
 
+def inventory_query(p):
+    """Core capability-inventory queries ('Which plugins are available?', 'What tools can you use?')."""
+    c = PLEASE_LEAD.sub("", POLITE.sub("", p.strip()))
+    if not c or FILE_NAME.search(c):
+        return False
+    return bool(INVENTORY_QUERY.search(c))
+
+
+def external_connector_read(p):
+    """Reads targeting an external SaaS/connector service ('List my unread Slack messages',
+    'Get the latest Sentry events')."""
+    c = PLEASE_LEAD.sub("", POLITE.sub("", p.strip()))
+    if not c or FILE_NAME.search(c) or not EXTERNAL_SERVICE.search(c):
+        return False
+    if EXTERNAL_READ_VERB.match(c):
+        return True
+    if QUESTION.match(c) and EXTERNAL_READ_NOUN.search(c):
+        return True
+    return False
+
+
 def clear_work(p):
     """Long, several steps, or not a question and asks for a judgement or for something to be made."""
     c = without_tail(core_text(p))
     if SELF_SKILL.search(c) and NAMED_CAPABILITY.match(c):
+        return True
+    if inventory_query(c) or external_connector_read(c):
         return True
     if len(c.split()) >= 25 or MULTI_STEP.search(ANSWER_CLAUSE.sub("", c).strip()):
         return True
@@ -434,6 +512,8 @@ def is_substantive(prompt):
         return False
     if SELF_SKILL.search(p) and NAMED_CAPABILITY.match(p):
         return True
+    if inventory_query(p) or external_connector_read(p):
+        return True
     job = delegated(p)
     if job is not None:
         if file_lookup(p[DELEGATE.match(p).end():]):  # judged before verbs are normalized ("runs on")
@@ -517,18 +597,30 @@ def asks_to_obtain(prompt):
     return False
 
 
-def decide(prompt, state):
-    """Return (message or None, new_state). Pure function, unit-tested.
+def _norm_agent_id(raw):
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, str):
+        return raw
+    return "__invalid__"
 
-    state = {"task": {"kw": [...], "requests": n, "confirmed": bool, "tentative": bool} or None,
-             "requested_total": n, "confirmed_total": n}
-    """
-    prompt = user_text(prompt)
-    level = tier(prompt)
+
+def _task_confirmed(task):
+    if not isinstance(task, dict) or not task.get("confirmed"):
+        return False
+    gen = task.get("gen")
+    if gen is not None and task.get("confirmed_gen") != gen:
+        return False
+    return True
+
+
+def _decide_parsed(level, text, kw, state, agent_id=None):
+    """Apply state transition for a pre-parsed prompt (runs under session lock)."""
     if level is None:
         return None, state
-    text = instruction_text(prompt)
-    kw = keywords(text)
+    norm_agent = _norm_agent_id(agent_id)
+    if norm_agent == "__invalid__":
+        norm_agent = None
     state = dict(state)
     state.pop("last_kw", None)
     task = state.get("task")
@@ -540,7 +632,7 @@ def decide(prompt, state):
         # Same task: fold the follow-up's keyword digests in so a conversation can drift without re-firing.
         task = dict(task, kw=sorted(set(task.get("kw", [])) | kw)[:120])
         state["task"] = task
-        if task.get("confirmed") or task.get("requests", 0) >= MAX_REQUESTS or level == "maybe":
+        if _task_confirmed(task) or task.get("requests", 0) >= MAX_REQUESTS or level == "maybe":
             return None, state  # assessed, retries used up, or Claude was left to judge: don't nag
         next_requests = task.get("requests", 0) + 1
         was_tentative = bool(task.get("tentative"))
@@ -550,36 +642,92 @@ def decide(prompt, state):
         else:
             msg = RETRY_MSG
     else:
+        next_gen = int(state.get("task_gen", 0)) + 1
+        state["task_gen"] = next_gen
         # "Reuse the earlier inventory" is only true if an earlier assessment actually ran.
         if level == "maybe":
             msg = MAYBE_MSG
-            task = {"kw": sorted(kw)[:60], "requests": 0, "tentative": True, "confirmed": False}
+            task = {"gen": next_gen, "kw": sorted(kw)[:60], "requests": 0,
+                    "tentative": True, "confirmed": False, "agent_id": norm_agent}
         else:
             msg = NEW_TASK_MSG if state.get("confirmed_total") else FIRST_MSG
-            task = {"kw": sorted(kw)[:60], "requests": 1, "tentative": False, "confirmed": False}
+            task = {"gen": next_gen, "kw": sorted(kw)[:60], "requests": 1,
+                    "tentative": False, "confirmed": False, "agent_id": norm_agent}
     state["task"] = task
     state["requested_total"] = state.get("requested_total", 0) + 1
     return msg, state
 
 
-def confirm(event, state):
-    """Mark the current task assessed if the host reports a capability-scout Skill call."""
-    if event.get("tool_name") != "Skill":
-        return state
+def decide(prompt, state, agent_id=None):
+    """Return (message or None, new_state). Pure function, unit-tested.
+
+    state = {"task": {"gen": int, "kw": [...], "requests": n, "confirmed": bool,
+                      "tentative": bool, "agent_id": str|None} or None,
+             "task_gen": int, "requested_total": n, "confirmed_total": n}
+    """
+    clean = user_text(prompt)
+    level = tier(clean)
+    if level is None:
+        return None, state
+    text = instruction_text(clean)
+    return _decide_parsed(level, text, keywords(text), state, agent_id=agent_id)
+
+
+def _valid_confirm_event(event):
+    if not isinstance(event, dict) or event.get("tool_name") != "Skill":
+        return False
     tool_input = event.get("tool_input")
     skill = tool_input.get("skill") if isinstance(tool_input, dict) else None
     resp = event.get("tool_response")
-    # Only an explicit success counts: missing, null, malformed or failed responses don't.
+    # Only an explicit success for the exact capability-scout namespace counts.
     if not (isinstance(skill, str) and SKILL_NAME.match(skill)
             and isinstance(resp, dict) and resp.get("success") is True):
-        return state
+        return False
     command = resp.get("commandName")
     if command is not None and not (isinstance(command, str) and SKILL_NAME.match(command)):
+        return False
+    if _norm_agent_id(event.get("agent_id")) == "__invalid__":
+        return False
+    return True
+
+
+def confirm(event, state):
+    """Mark the current task assessed if the host reports a matching capability-scout Skill call.
+
+    Bound to the exact capability-scout namespace, matching agent_id (subagent invocations
+    cannot confirm a parent session's task), task generation, and deduplicated tool_use_id.
+    """
+    if not _valid_confirm_event(event):
         return state
+    ev_agent = _norm_agent_id(event.get("agent_id"))
+    task = state.get("task") if isinstance(state, dict) else None
+    if isinstance(task, dict):
+        task_agent = _norm_agent_id(task.get("agent_id"))
+        if ev_agent != task_agent:
+            return state
+    elif ev_agent is not None:
+        return state  # subagent confirmation does not count toward top-level session state
+    ev_gen = event.get("task_gen")
+    if ev_gen is not None:
+        if not isinstance(task, dict) or task.get("gen") != ev_gen:
+            return state
+    tool_use_id = event.get("tool_use_id")
+    seen_ids = list(state.get("confirmed_tool_use_ids", [])) if isinstance(state, dict) else []
+    if isinstance(tool_use_id, str) and tool_use_id:
+        if tool_use_id in seen_ids:
+            return state
+        seen_ids.append(tool_use_id)
+        seen_ids = seen_ids[-32:]
     state = dict(state)
     state["confirmed_total"] = state.get("confirmed_total", 0) + 1
-    if state.get("task"):
-        state["task"] = dict(state["task"], confirmed=True)
+    if isinstance(tool_use_id, str) and tool_use_id:
+        state["confirmed_tool_use_ids"] = seen_ids
+    if isinstance(task, dict):
+        updated = dict(task, confirmed=True)
+        if task.get("gen") is not None:
+            updated["confirmed_gen"] = task["gen"]
+            state["confirmed_gen"] = task["gen"]
+        state["task"] = updated
     # With no current task (the user ran the skill, or the prompt wasn't substantive) there is
     # nothing reliable to attach the assessment to, so only the count is kept.
     return state
@@ -619,22 +767,39 @@ def main(argv):
         return 0
     if not event.get("session_id"):
         return 0  # without a session id, state could mix unrelated sessions
+    # Parse and classify before touching the filesystem or acquiring any session lock.
+    prompt = event.get("prompt") if isinstance(event.get("prompt"), str) else ""
+    if mode == "confirm":
+        if not _valid_confirm_event(event):
+            return 0
+        level = text = kw = approval = None
+    else:
+        clean = user_text(prompt)
+        level = tier(clean)
+        approval = approval_check(prompt)
+        if level is None:
+            if approval:
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                                         "additionalContext": approval}}))
+            return 0
+        text = instruction_text(clean)
+        kw = keywords(text)
     d = scout_store.private_dir()
     if d is None:
         return 0  # no safe place for state: stay silent rather than guess
-    path = os.path.join(d, "state-" + scout_store.session_key(
-        event.get("session_id"), event.get("transcript_path")) + ".json")
-    prompt = event.get("prompt") if isinstance(event.get("prompt"), str) else ""
+    key = scout_store.session_key(event.get("session_id"), event.get("transcript_path"))
+    path = os.path.join(d, f"state-{key}.json")
+    lock_name = f"state-{key}.lock"
     msg = None
     try:
-        with scout_store.locked(d):
+        with scout_store.locked(d, name=lock_name):
             state = scout_store.read_json(path, max_age_s=scout_store.STATE_MAX_AGE_S) or {}
             if not isinstance(state, dict):
                 state = {}
             if mode == "confirm":
                 new_state = confirm(event, state)
             else:
-                msg, new_state = decide(prompt, state)
+                msg, new_state = _decide_parsed(level, text, kw, state, agent_id=event.get("agent_id"))
             if new_state != state:
                 if not os.path.exists(path):
                     scout_store.prune(d)
@@ -644,7 +809,7 @@ def main(argv):
         return 0  # fail closed: no state change and no message
     if mode != "confirm":
         # Stateless, so it is added even if the state write above failed.
-        msg = " ".join(m for m in (msg, approval_check(prompt)) if m)
+        msg = " ".join(m for m in (msg, approval) if m)
     if msg:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                                  "additionalContext": msg}}))

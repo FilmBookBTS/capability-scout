@@ -45,6 +45,14 @@ CASES = [
     ("get a background agent to look into para.txt and CHANGELOG.md and produce a short launch announcement for 2.0 based on them", "clear"),
     ("Use capability-scout skill on app.py", "clear"),
     ("run /capability-scout on app.py", "clear"),
+    # 0.5.0: prioritized inventory queries, external connector reads, and restricted CONVERSION.
+    ("Which plugins are available?", "clear"),
+    ("What tools can you use?", "clear"),
+    ("List my unread Slack messages", "clear"),
+    ("Get the latest Sentry events", "clear"),
+    ("Convert 3 pages to markdown", "clear"),
+    ("Convert 100 USD to EUR", None),
+    ("Convert 5 miles to kilometers.", None),
 ]
 
 

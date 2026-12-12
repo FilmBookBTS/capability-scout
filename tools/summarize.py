@@ -169,6 +169,87 @@ SEPARATE_BATCHES = {
     "(docs/ANALYSIS_PLAN_0.4.1.md, Changes)",
 }
 
+# Fixed release cohorts pinned by task set, allowed arms, plugin versions, and exact batch IDs so
+# future reruns (e.g. a 0.5.0 rerun of ts-10 or a new arm) cannot contaminate fixed release tables.
+RELEASE_COHORTS = {
+    "0.4.6": {
+        "task_set": "ts-10",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.6"},
+        "batches": {"20261113T031603Z-v0.4.6-ts10-heldout"},
+    },
+    "0.4.5": {
+        "task_set": "ts-9",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.5"},
+        "batches": {
+            "20261113T025524Z-v0.4.5-ts9-heldout",
+            "20261113T030800Z-v0.4.5-ts9-heldout-resume",
+        },
+    },
+    "0.4.4-heldout": {
+        "task_set": "ts-6",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.4"},
+        "batches": {"20261113T020327Z-v0.4.4-ts6-heldout"},
+    },
+    "0.4.4": {
+        "task_set": "ts-5",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.4"},
+        "batches": {"20261113T012646Z-v0.4.4-ts5"},
+    },
+    "0.4.3": {
+        "task_set": "ts-4",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.3"},
+        "batches": {"20261113T002849Z-v0.4.3-ts4"},
+    },
+    "0.4.2": {
+        "task_set": "ts-3",
+        "arms": {"C-published-default"},
+        "versions": {"0.4.2"},
+        "batches": {"20261111T223611Z-v0.4.2-ts3"},
+    },
+    "0.4.1": {
+        "task_set": "ts-2",
+        "arms": {"B-skill-hook-off", "C-published-default"},
+        "versions": {"0.4.1"},
+        "batches": {
+            "20261111T212240Z-v0.4.1-ts2-s1-sonnet",
+            "20261111T214242Z-v0.4.1-ts2-s2-opus",
+        },
+    },
+    "0.4.0": {
+        "task_set": "ts-1",
+        "arms": {"A-no-plugin", "B-skill-hook-off", "C-published-default", "T-chat-text-in-code"},
+        "versions": {"0.4.0", "none (no plugin)", "chat edition SKILL.md"},
+        "batches": {
+            "20261105T230924Z-ts1-stage1-default-ABC",
+            "20261105T233620Z-ts1-stage2-default-T",
+            "20261105T234614Z-ts1-stage3-opus-ABC",
+            "20261106T000532Z-ts1-stage3b-opus-ABC-resume",
+            "20261106T002608Z-ts1-stage4-opus-T",
+            "20261106T003345Z-ts1-stage4b-opus-T-resume",
+        },
+    },
+}
+
+
+def cohort_rows(rows, cohort_key, include_invalid=False):
+    """Return rows strictly belonging to a fixed release cohort."""
+    c = RELEASE_COHORTS[cohort_key]
+    return [
+        r for r in rows
+        if r["task_set_version"] == c["task_set"]
+        and r["arm"] in c["arms"]
+        and r["plugin_version"] in c["versions"]
+        and batch_of(r) in c["batches"]
+        and batch_of(r) not in SEPARATE_BATCHES
+        and r["arm"] != "offline"
+        and (include_invalid or "invalid:" not in r["notes"])
+    ]
+
 
 def separate_section(rows):
     sep = [r for r in rows if batch_of(r) in SEPARATE_BATCHES]
@@ -257,10 +338,22 @@ def live_section(rows):
           "|---|---|---|---|---|---|---|"]
     missing_cells = []
     by_batch = group(live, batch_of)
-    children = defaultdict(list)  # interrupted run -> runs that finished it (manifest "resumes")
+    children = defaultdict(list)  # root interrupted run -> all descendant runs that finished it
+
+    def root_of(bt):
+        seen = {bt}
+        cur = bt
+        while mans.get(cur, {}).get("resumes"):
+            nxt = mans[cur]["resumes"]
+            if nxt in seen:
+                break
+            seen.add(nxt)
+            cur = nxt
+        return cur
+
     for bt in by_batch:
         if mans.get(bt, {}).get("resumes"):
-            children[mans[bt]["resumes"]].append(bt)
+            children[root_of(bt)].append(bt)
     for bt, rs in by_batch.items():
         m = mans.get(bt, {})
         planned = m.get("sessions_planned", "?")
@@ -443,20 +536,16 @@ def ts10_block(rows):
     """README table for the 0.4.6 held-out test (task set ts-10), and the unreleased 0.4.3 to 0.4.5 tests."""
     models = [("claude-sonnet", "Sonnet (`claude-sonnet-5-5`)"), ("claude-opus", "Opus (`claude-opus-5-5`)")]
 
-    def live_of(ts):
-        return [r for r in rows if r["task_set_version"] == ts and "invalid:" not in r["notes"]
-                and batch_of(r) not in SEPARATE_BATCHES and r["arm"] != "offline"]
-
     def cell(rs, col, link):
         rs = [r for r in rs if r[col] in ("true", "false")]
         k = sum(r[col] == "true" for r in rs)
         return f"[{k} of {len(rs)}]({link}) ({pct(k / len(rs)) if rs else 'n/a'})"
 
-    live = live_of("ts-10")
+    live = cohort_rows(rows, "0.4.6")
     if not live:
         return []
     kinds = task_kinds().get("ts-10", {})
-    allrows = [r for r in rows if r["task_set_version"] == "ts-10" and batch_of(r) not in SEPARATE_BATCHES]
+    allrows = cohort_rows(rows, "0.4.6", include_invalid=True)
     L = [f"**Held-out test, version 0.4.6:** {len(live):,} sessions, Claude Code "
          f"{', '.join(sorted({r['claude_code_version'] for r in live}))}, {min(r['date_utc'][:10] for r in live)}, "
          "plugin as published (hook on), each model requested by name. Task set ts-10 was written by a separate agent "
@@ -475,16 +564,16 @@ def ts10_block(rows):
     L += ["", "*Source: rows with task set ts-10 in results/ledger.csv. Plan and pass criteria, set before the run: "
           "[docs/ANALYSIS_PLAN_0.4.6.md](docs/ANALYSIS_PLAN_0.4.6.md). Later messages in a session are counted from "
           "the transcripts: [hook-events.txt](results/runs/20261113T031603Z-v0.4.6-ts10-heldout/hook-events.txt).*", ""]
-    hist = [("0.4.3", "ts-4", "small jobs handed to an agent", "delegated-small-job", "docs/ANALYSIS_PLAN_0.4.3.md"),
-            ("0.4.4", "ts-5", "quick look-ups, set written with the fix", "file-lookup", "docs/ANALYSIS_PLAN_0.4.4.md"),
-            ("0.4.4", "ts-6", "quick look-ups, held out", "held-out-lookup", "docs/ANALYSIS_PLAN_0.4.4-HELDOUT.md"),
-            ("0.4.5", "ts-9", "quick look-ups, held out", "held-out-lookup", "docs/ANALYSIS_PLAN_0.4.5-TS9.md")]
+    hist = [("0.4.3", "0.4.3", "ts-4", "small jobs handed to an agent", "delegated-small-job", "docs/ANALYSIS_PLAN_0.4.3.md"),
+            ("0.4.4", "0.4.4", "ts-5", "quick look-ups, set written with the fix", "file-lookup", "docs/ANALYSIS_PLAN_0.4.4.md"),
+            ("0.4.4", "0.4.4-heldout", "ts-6", "quick look-ups, held out", "held-out-lookup", "docs/ANALYSIS_PLAN_0.4.4-HELDOUT.md"),
+            ("0.4.5", "0.4.5", "ts-9", "quick look-ups, held out", "held-out-lookup", "docs/ANALYSIS_PLAN_0.4.5-TS9.md")]
     L += ["**Versions 0.4.3 to 0.4.5 were tested and not released**, because each missed at least one criterion set before one of its runs. "
           "False triggers on the prompts each version targeted, and on its controls:", "",
           "| Version | Task set | Targeted prompts | Sonnet | Opus | Controls, Sonnet | Controls, Opus | Plan |",
           "|---|---|---|---|---|---|---|---|"]
-    for ver, ts, label, kind, plan in hist:
-        lv = live_of(ts)
+    for ver, cohort, ts, label, kind, plan in hist:
+        lv = cohort_rows(rows, cohort)
         if not lv:
             continue
         kd = task_kinds().get(ts, {})
@@ -501,11 +590,10 @@ def ts10_block(rows):
 def ts3_block(rows):
     """README table for the 0.4.2 retest (task set ts-3, arm C only)."""
     kinds = task_kinds().get("ts-3", {})
-    live = [r for r in rows if r["task_set_version"] == "ts-3" and "invalid:" not in r["notes"]
-            and batch_of(r) not in SEPARATE_BATCHES]
+    live = cohort_rows(rows, "0.4.2")
     if not live:
         return []
-    allrows = [r for r in rows if r["task_set_version"] == "ts-3" and batch_of(r) not in SEPARATE_BATCHES]
+    allrows = cohort_rows(rows, "0.4.2", include_invalid=True)
     models = [("claude-sonnet", "Sonnet (`claude-sonnet-5-5`)"), ("claude-opus", "Opus (`claude-opus-5-5`)")]
     L = [f"**Retest, version 0.4.2:** {len(live):,} sessions, Claude Code "
          f"{', '.join(sorted({r['claude_code_version'] for r in live}))}, "
@@ -536,8 +624,7 @@ def ts3_block(rows):
 def ts2_block(rows):
     """README table for the 0.4.1 live test (task set ts-2, arms B and C)."""
     kinds = task_kinds().get("ts-2", {})
-    live = [r for r in rows if r["task_set_version"] == "ts-2" and "invalid:" not in r["notes"]
-            and batch_of(r) not in SEPARATE_BATCHES]
+    live = cohort_rows(rows, "0.4.1")
     if not live:
         return []
 
@@ -546,7 +633,7 @@ def ts2_block(rows):
                 and r[col] in ("true", "false") and (r["false_trigger"] == "") == (sel is None)
                 and (sel is None or sel(kinds.get(r["task_id"])))]
     models = [("claude-sonnet", "Sonnet (`claude-sonnet-5-5`)"), ("claude-opus", "Opus (`claude-opus-5-5`)")]
-    allrows = [r for r in rows if r["task_set_version"] == "ts-2" and batch_of(r) not in SEPARATE_BATCHES]
+    allrows = cohort_rows(rows, "0.4.1", include_invalid=True)
     L = [f"**Live test, version 0.4.1:** {len(live):,} sessions, Claude Code "
          f"{', '.join(sorted({r['claude_code_version'] for r in live}))}, "
          f"{min(r['date_utc'][:10] for r in live)}, with each model requested by name. New task set ts-2: "
@@ -579,7 +666,7 @@ def ts2_block(rows):
 
 def readme_block(rows, spec, bars):
     kinds = task_kinds().get("ts-1", {})
-    live = [r for r in rows if r["task_set_version"] == "ts-1" and "invalid:" not in r["notes"]]
+    live = cohort_rows(rows, "0.4.0")
 
     def sub(arm, model):
         return [r for r in live if r["arm"] == arm and r["model_id"].startswith(model) and r["false_trigger"] == ""

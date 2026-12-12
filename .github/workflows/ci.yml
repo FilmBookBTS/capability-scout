@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Offline verification, editions, and manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML for YAML validation
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Run offline test suites
+        run: python3 -IB tools/run_offline.py --check-only
+
+      - name: Verify RESULTS.md, chart, and README ledger block
+        run: python3 -IB tools/summarize.py --check
+
+      - name: Verify README SVG art
+        run: python3 -IB tools/readme_art.py --check
+
+      - name: Verify generated editions and docs/HOOK.md messages
+        run: python3 -IB tools/build_editions.py --check
+
+      - name: Validate JSON, YAML, frontmatter, versions, and plugin icon
+        run: |
+          python3 -B - <<'PY'
+          import json, os, pathlib, re, struct, sys
+          import yaml
+
+          errors = []
+          root = pathlib.Path(".")
+          skip_dirs = {".git", "tests/legacy"}
+
+          def is_skipped(p):
+              s = p.as_posix()
+              return any(s == d or s.startswith(d + "/") for d in skip_dirs)
+
+          # 1. Validate all JSON files
+          for p in sorted(root.rglob("*.json")):
+              if is_skipped(p):
+                  continue
+              try:
+                  json.loads(p.read_text(encoding="utf-8"))
+              except Exception as e:
+                  errors.append(f"Invalid JSON {p}: {e}")
+
+          # 2. Validate all YAML files
+          for ext in ("*.yaml", "*.yml"):
+              for p in sorted(root.rglob(ext)):
+                  if is_skipped(p):
+                      continue
+                  try:
+                      yaml.safe_load(p.read_text(encoding="utf-8"))
+                  except Exception as e:
+                      errors.append(f"Invalid YAML {p}: {e}")
+
+          # 3. Validate YAML frontmatter in SKILL.md and eval files
+          fm_re = re.compile(r"^---\n(.*?)\n---\n", re.S)
+          fm_paths = list(root.rglob("SKILL.md")) + list((root / "plugins" / "capability-scout" / "evals").rglob("*.md"))
+          for p in sorted(set(fm_paths)):
+              if is_skipped(p):
+                  continue
+              text = p.read_text(encoding="utf-8")
+              m = fm_re.match(text)
+              if not m:
+                  errors.append(f"Missing YAML frontmatter in {p}")
+                  continue
+              try:
+                  data = yaml.safe_load(m.group(1))
+                  if not isinstance(data, dict):
+                      errors.append(f"Frontmatter not a mapping in {p}")
+              except Exception as e:
+                  errors.append(f"Invalid YAML frontmatter in {p}: {e}")
+
+          # 4. Verify version alignment across manifests and src/editions.json
+          editions_ver = json.loads((root / "src/editions.json").read_text())["version"]
+          claude_plugin_ver = json.loads((root / "plugins/capability-scout/.claude-plugin/plugin.json").read_text())["version"]
+          claude_mkt_ver = json.loads((root / ".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"]
+          chatgpt_plugin_ver = json.loads((root / "chatgpt-edition/plugin.json").read_text())["version"]
+          codex_plugin_ver = json.loads((root / "chatgpt-edition/.codex-plugin/plugin.json").read_text())["version"]
+          versions = {
+              "src/editions.json": editions_ver,
+              "plugins/capability-scout/.claude-plugin/plugin.json": claude_plugin_ver,
+              ".claude-plugin/marketplace.json": claude_mkt_ver,
+              "chatgpt-edition/plugin.json": chatgpt_plugin_ver,
+              "chatgpt-edition/.codex-plugin/plugin.json": codex_plugin_ver,
+          }
+          if len(set(versions.values())) != 1:
+              errors.append(f"Manifest version mismatch: {versions}")
+
+          # 5. Verify .agents/plugins/marketplace.json structure and local path
+          oai_mkt = json.loads((root / ".agents/plugins/marketplace.json").read_text())
+          if not oai_mkt.get("plugins"):
+              errors.append(".agents/plugins/marketplace.json has no plugins")
+          else:
+              entry = oai_mkt["plugins"][0]
+              src_path = (root / entry["source"]["path"]).resolve()
+              if not src_path.is_dir() or not (src_path / "plugin.json").is_file():
+                  errors.append(f".agents/plugins/marketplace.json source.path invalid: {entry['source']['path']}")
+
+          # 6. Verify square PNG plugin icon (512-2048px, <2MB)
+          icon = root / "plugins/capability-scout/.claude-plugin/icon.png"
+          if not icon.is_file():
+              errors.append(f"Missing plugin icon: {icon}")
+          else:
+              raw = icon.read_bytes()
+              if raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR":
+                  errors.append(f"{icon} is not a valid PNG")
+              else:
+                  w, h = struct.unpack(">II", raw[16:24])
+                  if w != h or not (512 <= w <= 2048) or len(raw) >= 2 * 1024 * 1024:
+                      errors.append(f"{icon} non-compliant: {w}x{h}, {len(raw)} bytes")
+
+          if errors:
+              for e in errors:
+                  print(f"FAIL: {e}", file=sys.stderr)
+              sys.exit(1)
+          print(f"All JSON, YAML, frontmatter, manifest versions ({editions_ver}), and plugin icon checks passed.")
+          PY

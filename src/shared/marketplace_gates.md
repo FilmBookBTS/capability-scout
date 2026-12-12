@@ -1,0 +1,2 @@
+- **Gap:** a material part of the task has no working capability{{var:gap_detail}}.
+- **Improvement:** the task is a review, audit, {{var:improvement_types}}test or security job, or names a specific product or vendor. Always {{var:check_verb}} once for these, even when the job looks small or an installed {{var:installed_cap}} covers it, because a dedicated {{var:dedicated_cap}} or the vendor's own plugin may do it better. Decide on redundancy after {{var:after_check}}, not before.

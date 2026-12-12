@@ -1,6 +1,24 @@
 # Changelog
 
-Versions of the Claude Code plugin. Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
+Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
+
+## 0.5.0 - 2026-12-12
+
+- **Classifier & hook hardening (`scout-activate`, `scout_store.py`):**
+  - Prioritized core capability-inventory queries (`"Which plugins are available?"`, `"What tools can you use?"`) and external connector reads (`"List my unread Slack messages"`, `"Get the latest Sentry events"`) as clear work.
+  - Restricted `CONVERSION` to known measurement and currency units so document/format conversions (`"Convert 3 pages to markdown"`, `"Convert 2 files to JSON"`) are not skipped.
+  - Switched from a single directory-wide `.lock` to per-session lock files (`state-<key>.lock`) with a bounded non-blocking timeout (`LOCK_TIMEOUT_S = 2.0`) so unrelated sessions never block each other, and moved prompt parsing/classification before lock acquisition.
+  - Bound `confirm()` to the exact `capability-scout` namespace (`^(?:capability-scout:)?capability-scout$`), matching `agent_id` (isolating subagent invocations), monotonic task generation (`task_gen` / `confirmed_gen`), and deduplicated `tool_use_id`.
+- **Single-source consolidation of all three editions (`src/`, `tools/build_editions.py`, `chatgpt-edition/`):**
+  - Added the ChatGPT/Codex edition (`chatgpt-edition/`) to the repository—replacing the planted `sk_live_51HxYzEXAMPLEKEY000` fixture key with `hardcoded-demo-key-not-real`—alongside OpenAI's portable `.agents/plugins/marketplace.json` and `agents/openai.yaml`.
+  - Added `src/` templates and `tools/build_editions.py` (`--check` mode) to build `plugins/capability-scout/skills/capability-scout/SKILL.md`, `chat-edition/capability-scout/SKILL.md`, `chatgpt-edition/skills/capability-scout/SKILL.md` (with a front-loaded ≤450-character description so OpenAI's 2% listing budget keeps the Skip list intact), and `chatgpt-edition/project-instructions.md`, while verifying `docs/HOOK.md` messages verbatim against `scout-activate`.
+  - Resolved `chat-edition/capability-scout/SKILL.md` plan-timing and pause-on-recommendation contradictions and backported the 0.4.1–0.5.0 when-to-run rules.
+  - Added a compliant 512×512 PNG icon (`plugins/capability-scout/.claude-plugin/icon.png`), plugin `README.md`, and `LICENSE` for warning-free `claude plugin validate`.
+- **Tools, evals, live runner, and CI hardening:**
+  - Added `.github/workflows/ci.yml` running `tools/run_offline.py --check-only`, `tools/summarize.py --check`, `tools/readme_art.py --check`, `tools/build_editions.py --check`, and JSON/YAML/frontmatter/manifest/icon validation on every PR.
+  - Fixed intra-batch duplicate `run_id` detection in `tools/guards.py` and added strict release-cohort/arm filtering (`RELEASE_COHORTS` / `cohort_rows()`) in `tools/summarize.py` and `tools/readme_art.py` so future reruns cannot contaminate fixed release tables.
+  - Hardened `tests/live/run_live.py` (`Edit`/`Write`/`NotebookEdit` in `WORK_TOOLS`, parallel worker budget reservation via `reserve_budget()`, and multi-level resume chains via `resolve_resume_family()`).
+  - Hardened `plugins/capability-scout/evals/` (added `Bash` to `install-request`, added `capability-plan.md` graders, anchored `\b391\b` regex, and tightened skill namespace matchers).
 
 ## 0.4.7 - 2026-12-12
 

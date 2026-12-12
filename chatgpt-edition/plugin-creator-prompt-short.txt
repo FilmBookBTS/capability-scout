@@ -1,0 +1,7 @@
+@plugin-creator Create a new personal plugin named capability-scout (display name "Capability Scout", version 0.5.0) from the attached files. If a personal plugin named capability-scout is already installed, update it to this version instead of creating a second one. Don't add features, files or tools that aren't listed.
+- Shape: skills only. One skill at skills/capability-scout/SKILL.md, copied exactly, character for character, from chatgpt-edition/skills/capability-scout/SKILL.md. Don't shorten, reword or improve it. If part of it can't work in ChatGPT, tell me which part and why instead of changing it.
+- Add skills/capability-scout/agents/openai.yaml with interface.display_name "Capability Scout", interface.short_description "Picks the best installed skill, plugin or app before work starts", and policy.allow_implicit_invocation: true.
+- Add tests/acceptance.md at the plugin root, copied exactly from chatgpt-edition/acceptance-tests.md.
+- Do NOT add an MCP server, .mcp.json, .app.json or apps entries, lifecycle hooks, scripts, a default prompt or an onboarding skill.
+- Short description: Picks the best installed skill, plugin or app for a task before work starts, and flags missing ones without installing anything.
+Before installing, show me the full file tree and every file's contents and wait for my OK. Then install it for me only from my personal/local source for testing. Don't submit, share or publish it. Then tell me the exact steps to confirm it's installed and to test it in a new chat, including Chat or Work mode and web or desktop.
