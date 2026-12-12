@@ -105,10 +105,22 @@ APPROVAL_SILENT = [
     ("prohibition with work", "Review app.py, but don't install anything."),
     ("prohibition, -ing form", "Check the dependencies without installing or downloading anything."),
     ("never", "Never add a connector without asking me."),
+    ("0.4.7 curly apostrophe prohibition", "Don\u2019t install anything."),
+    ("0.4.7 informational how-to question", "How do I install semgrep on macOS?"),
 ]
 APPROVAL_FIRE = [
     ("install after a paste", SETUP_PASTE + "\nNow install semgrep with brew and run it on app.py."),
     ("prohibition then a real request", "Don't touch the config. Install the Sentry plugin."),
+    ("0.4.7 claude mcp add", "claude mcp add sentry https://mcp.sentry.io/mcp"),
+    ("0.4.7 claude mcp add-json", "claude mcp add-json sentry '{\"url\":\"https://mcp.sentry.io\"}'"),
+    ("0.4.7 claude plugin enable", "claude plugin enable foo@bar"),
+    ("0.4.7 yarn add", "yarn add semgrep"),
+    ("0.4.7 pnpm add", "pnpm add eslint-plugin-security"),
+    ("0.4.7 docker pull", "docker pull aquasec/trivy"),
+    ("0.4.7 action question", "Should we install semgrep and run it on app.py?"),
+    ("0.4.7 neg idiom", "Don't hesitate to install the Sentry plugin."),
+    ("0.4.7 clause boundary after neg", "Do not skip anything; install semgrep right now."),
+    ("0.4.7 unclosed non-XML tag", "<task-notification> Install semgrep and run it on app.py"),
 ]
 
 
@@ -142,6 +154,12 @@ def main():
     p7, s = hook.decide("ok", s)
     pasted, s = hook.decide(RULES_PASTE, s)
     p8, s = hook.decide("Now write release notes for version 2.0 from the changelog.", s)
+    s = hook.confirm(ok_event, s)
+    p9, s = hook.decide("Audit our payment approval flow in billing.py.", s)
+    s = hook.confirm(ok_event, s)
+    p10, s = hook.decide("Review our proposed Q4 architecture diagram.", s)
+    s = hook.confirm(ok_event, s)
+    p11, s = hook.decide("Now install the Stripe MCP server so we can debug webhooks.", s)
     # A first message that only installs is still a new task with no assessment behind it.
     f1, _ = hook.decide("Install the Sentry plugin and set up error alerts for the checkout service.", {})
     checks = [
@@ -151,6 +169,9 @@ def main():
         (p7 is None, "prompt 7 (ok) does not fire"),
         (pasted is None, "pasted trial rules mid-session do not fire"),
         (p8 is not None and "different task" in p8, "a genuinely new task still reassesses"),
+        (p9 is not None and "different task" in p9, "0.4.7: unrelated task containing 'approval' reassesses"),
+        (p10 is not None and "different task" in p10, "0.4.7: unrelated task containing 'proposed' reassesses"),
+        (p11 is not None and "different task" in p11, "0.4.7: unrelated new install task after confirm reassesses"),
         (f1 is not None, "an install request as the first task still gets an assessment"),
     ]
     for ok, name in checks:

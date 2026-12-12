@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Print the persistent ~/.claude.json settings a trial could change, in readable form.
+"""Historical helper (v0.3.2 trial): print persistent ~/.claude.json settings in readable form.
+
+WARNING (PRIVACY): `mcpServers` entries in `~/.claude.json` can contain API keys, tokens,
+auth headers, or private URLs in `env` or `headers`. Inspect and redact all sensitive values
+before sharing or committing any output from this script.
 
 Read-only. Prints the account-level MCP servers, enabled plugins and permissions, plus each
 project's MCP and allowed-tool fields. The trial folder's own project entry is printed separately,

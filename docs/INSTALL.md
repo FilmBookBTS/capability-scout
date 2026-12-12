@@ -65,6 +65,7 @@ Exactly what the hook adds and stores: [HOOK.md](HOOK.md).
 
 | Need | Required? | Without it |
 |---|---|---|
+| macOS, Linux, or WSL | required for the hook and `scout-probe` | native Windows (outside WSL) is not supported in 0.4.7 because state locking uses POSIX `fcntl` and Unix permissions; the skill instructions still work without the hook |
 | Claude Code | required for the plugin | use the chat edition instead |
 | `python3` on the PATH | required for the hook and `scout-probe` | the hook and the probe do not run; the skill still works from its instructions |
 | Network access to the plugin marketplace | optional | `scout-probe search` finds nothing, so the skill cannot suggest new plugins |
@@ -73,8 +74,8 @@ Exactly what the hook adds and stores: [HOOK.md](HOOK.md).
 
 | File | Created by | When | Safe to delete |
 |---|---|---|---|
-| `$CLAUDE_PLUGIN_DATA/state/state-*.json` and `.lock` | the hook | first substantive message of a session | yes, when no session is running; deleted after 7 days |
-| `<plugin data or temp folder>/capability-scout-<user id>/catalog.json` | `scout-probe search` | first search, refreshed after 6 hours | yes |
+| `$CLAUDE_PLUGIN_DATA/state/state-*.json` and `.lock` | the hook | first substantive message of a session | yes, when no session is running; expired after 7 days |
+| `$CLAUDE_PLUGIN_DATA/state/catalog.json` and `.catalog.lock` (or `<temp folder>/capability-scout-<user id>/...` when `CLAUDE_PLUGIN_DATA` is unset) | `scout-probe search` | first search, refreshed after 6 hours | yes |
 | `~/.claude/plugins/plugin-catalog-cache.json` | Claude Code itself, when `scout-probe search` runs `claude plugin list --available --json` | first marketplace search on a machine without this cache | yes; Claude Code rebuilds it. It is Claude Code's own file |
 | `~/.claude/plugins/plugin-directory-cache-v2.json` | Claude Code itself, same command | same; seen with Claude Code 2.1.311 | same |
 

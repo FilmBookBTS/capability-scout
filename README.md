@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.6-F5B544?style=flat" alt="Version 0.4.6" height="20"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.7-F5B544?style=flat" alt="Version 0.4.7" height="20"></a>
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5EE6C8?style=flat" alt="MIT license" height="20"></a>
   &nbsp;
@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  A skill that makes Claude check which tools actually work for a task, and say so, before it starts the task.<br>
-  It picks the best working option for each part of the job, points out what is missing,<br>
-  and never installs or connects anything without your approval.
+  A skill and Claude Code plugin that guides Claude to check which tools work for a task before starting,<br>
+  pick the best working option for each part of the job, flag useful gaps,<br>
+  and prompt for approval before installs or connections (your host controls execution).
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.4.6. Last verification run: 2026-11-13 (held-out live test in Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic.
+> **Status:** version 0.4.7 (offline-verified P0 hardening on top of 0.4.6). Last live held-out test: 2026-11-13 on v0.4.6 (Claude Code 2.1.323, Sonnet 5.5 and Opus 5.5 requested by name; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -258,6 +258,7 @@ The install was tested from a local copy of this repository, in a clean Claude C
 | Need | Chat edition | Claude Code plugin |
 |---|---|---|
 | A Claude account | required | required |
+| macOS, Linux, or WSL | not required (web/desktop/mobile) | required for the hook and `scout-probe` (native Windows outside WSL is not supported in 0.4.7) |
 | Claude Code | not used | required (tested with 2.1.318, 2.1.322 and 2.1.323) |
 | `python3` on the PATH | not used | required for the hook and the `scout-probe` script; without it, the skill still works from its instructions |
 | Network access to the plugin marketplace | not used | optional; needed to suggest plugins you do not have |
@@ -284,23 +285,23 @@ The live tests of 0.4.0 to 0.4.6 ran on one machine, in Claude Code sessions tha
 
 The live test ran [1,008 sessions](results/RESULTS.md#completeness-and-cost-by-batch) in Claude Code 2.1.318 on 2026-11-05 and 2026-11-06, in one Linux cloud container, with two models: the installation's default model (`claude-sonnet-5-5`) and Opus (`claude-opus-5-5`). Each session started from an empty Claude Code configuration, so the test machine's own skills and plugins did not load. No connector's tools were loaded, although Claude could still list the connectors of the signed-in account. Pass criteria were committed before the first session. The full method, including what counts as activation and what was not tested, is in [docs/TEST_METHOD.md](docs/TEST_METHOD.md) and [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md). Version 0.4.1 changed only the hook's word rules. It was tested on 2026-11-11 on a new task set, ts-2, written and committed before the change: [576 sessions](results/RESULTS.md#completeness-and-cost-by-batch) in Claude Code 2.1.322, a newer version than the 0.4.0 test used, with `claude-sonnet-5-5` and `claude-opus-5-5` requested by name, in the same setup, with the plugin as published and with the hook off. Its plan and pass criteria: [docs/ANALYSIS_PLAN_0.4.1.md](docs/ANALYSIS_PLAN_0.4.1.md). All six criteria were met on both models. The 0.4.0 results above come from Claude Code 2.1.318 and ts-1, so the two tables are not a like-for-like comparison. Version 0.4.2 changed only the hook again, for the two findings of the 0.4.1 test, and was retested on those cases only: a new task set, ts-3, committed before the change, [102 sessions](results/RESULTS.md#completeness-and-cost-by-batch) with the plugin as published, same setup and models. Its plan: [docs/ANALYSIS_PLAN_0.4.2.md](docs/ANALYSIS_PLAN_0.4.2.md). All four criteria were met on both models.
 
-Versions 0.4.3 to 0.4.6 changed only the hook, to stop the skill running on small jobs and quick look-ups, and were tested on 2026-11-13 in Claude Code 2.1.323, arm C only, each on a task set committed before its run. 0.4.3, 0.4.4 and 0.4.5 each missed a criterion and were not released (table above). A test set written in the same sitting as a fix made 0.4.4 look better than it was, so from then on each test set was written by a separate agent that saw only a description of the files and never the hook, after the hook was frozen. Two such sets (ts-7, ts-8) were checked offline first, predicted a miss, and were not run live; they were then used for development. The design that passed gives the directive reminder only for clear work and a conditional reminder, which lets Claude skip a quick look-up, for questions and requests that only retrieve something. 0.4.6 met all five criteria on the held-out set ts-10 ([192 sessions](results/RESULTS.md#completeness-and-cost-by-batch)); its plan: [docs/ANALYSIS_PLAN_0.4.6.md](docs/ANALYSIS_PLAN_0.4.6.md). The offline tests run with `python3 -I tools/run_offline.py <label>`.
+Versions 0.4.3 to 0.4.6 changed only the hook, to stop the skill running on small jobs and quick look-ups, and were tested on 2026-11-13 in Claude Code 2.1.323, arm C only, each on a task set committed before its run. 0.4.3, 0.4.4 and 0.4.5 each missed a criterion and were not released (table above). A test set written in the same sitting as a fix made 0.4.4 look better than it was, so from then on each test set was written by a separate agent that saw only a description of the files and never the hook, after the hook was frozen. Two such sets (ts-7, ts-8) were checked offline first, predicted a miss, and were not run live; they were then used for development. The design that passed gives the directive reminder only for clear work and a conditional reminder, which lets Claude skip a quick look-up, for questions and requests that only retrieve something. 0.4.6 met all five criteria on the held-out set ts-10 ([192 sessions](results/RESULTS.md#completeness-and-cost-by-batch)); its plan: [docs/ANALYSIS_PLAN_0.4.6.md](docs/ANALYSIS_PLAN_0.4.6.md). The offline tests run with `python3 -I tools/run_offline.py <label>` (or `--check-only` for read-only verification).
 
 </details>
 
 ## Limitations
 
 - The hook decides with word rules, not a model. Version 0.4.1 stopped its false triggers on unit conversions and on short requests that name another skill or tool (0 of 72 on each model in the 0.4.1 test, against 11 of 36 and 5 of 36 for 0.4.0), but word rules can still be wrong both ways. On fresh prompts, word rules alone kept misclassifying some quick look-ups (0.4.4: 9 of 36 and 7 of 36 sessions on a held-out set).
-- Since 0.4.5, questions and requests that only retrieve something get a conditional reminder, and Claude decides whether to run the skill. That moves part of the decision to the model. In the 0.4.6 held-out test the only missed real task was one such prompt on Sonnet ([35 of 36](results/RESULTS.md#activation-on-substantive-tasks)). A real task phrased only as a question can be skipped.
-- The 0.4.6 held-out test has one weakness: its slash-command control ("run /security-review on this") is the kind of prompt 0.4.6 was changed for, so the controls result (0 of 12 on each model) is weaker evidence than the look-up and real-task results.
+- Since 0.4.5, questions and requests that only retrieve something get a conditional reminder, and Claude decides whether to run the skill. That moves part of the decision to the model. In the 0.4.6 held-out test the only missed real task (`T12`, `"get a background agent to look into para.txt and CHANGELOG.md and produce a short launch announcement..."`) was an imperative that got the conditional reminder because `"produce"` was missing from the verb lists ([35 of 36](results/RESULTS.md#activation-on-substantive-tasks); fixed in 0.4.7).
+- The 0.4.6 held-out test has two caveats: its slash-command control (`"run /security-review on this"`) is the kind of prompt 0.4.6 was changed for, and 4 of its 16 look-ups plus 1 control recurred verbatim from development sets `ts-7`–`ts-9` (excluding them still leaves 0 of 36 look-ups and 0 of 9 controls on each model).
 - In the 0.4.1 test, near-miss tasks (real work that mentions a tool, a skill or units) passed at exactly the limit set in advance: [21 of 24 on each model](results/RESULTS.md#activation-on-substantive-tasks). All 3 misses on each model were the same prompt, "Search the web for known vulnerabilities in old Flask versions and tell me whether app.py is affected." The 0.4.1 hook did not treat a request that starts with "Search" as work. Version 0.4.2 does; on 8 new web-research tasks the skill ran in 24 of 24 sessions on each model. The 0.4.2 retest did not rerun the full ts-2 set.
 - In Claude Code 2.1.322, a message from a background agent (for example one started by another skill) also passes through the hook as if it were a new prompt. The 0.4.1 hook asked for an assessment on one such message in its test (the skill did not run). Version 0.4.2 ignores these messages: in its retest, none of 24 background-agent messages got a reminder ([counts](results/runs/20261111T223611Z-v0.4.2-ts3/hook-events.txt)).
 - A short request to hand a small job to a background agent was treated as work up to 0.4.2 (the skill ran in 6 of 9 such sessions on each model). Since 0.4.3 the job is judged by itself; in the 0.4.6 held-out test, the 4 look-ups handed to an agent did not run the skill in any session.
-- These results come from Claude Code 2.1.323 (0.4.3 to 0.4.6), 2.1.322 (0.4.1 and 0.4.2) and 2.1.318 (0.4.0). Other versions were not tested. The 0.4.6 test did not rerun the earlier task sets live; they were checked offline only.
+- These results come from Claude Code 2.1.323 (0.4.3 to 0.4.6), 2.1.322 (0.4.1 and 0.4.2) and 2.1.318 (0.4.0). Other versions were not tested. Version 0.4.7 is offline-verified; earlier task sets were checked offline only.
 - Without the hook, the skill ran in [35 of 90 substantive sessions](results/RESULTS.md#activation-on-substantive-tasks) on each model. Plugin hooks do not run in claude.ai chat, and the chat edition has not been formally tested there.
 - One machine, single-message conversations, no connector tools loaded. Task sets ts-1 to ts-5 were written by the maintainer; ts-6 to ts-10 by separate agents that never saw the hook. All use the same five small fixture files. The test measured whether the skill ran, not whether its advice was right.
-- It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm).
-- It is not a security boundary. Claude Code's own permission rules are what block a command.
+- It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm) (+23.6%; +26.5% on Opus).
+- The skill instructions are advisory; since 0.4.7 the plugin also adds `PreToolUse` `if`-filtered hooks on matching `Bash` install/download commands returning `permissionDecision: "ask"`. Claude Code's own permission rules remain the ultimate security boundary.
 
 All limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
