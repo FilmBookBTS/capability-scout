@@ -94,7 +94,19 @@ starts no session the remaining budget cannot cover).
 
 ## Changes to this plan
 
-None yet.
+- 2026-12-12, after this plan and ts-11 were committed (c199634), before any live session: offline
+  suites, run `20261212T222830Z-v0.5.0-ts11-precheck`: 14 of 14 suites pass (971 checks; the 3 checks
+  of `test_live_scoring` that need sign-in credentials ran, as credentials are present). Reminder on a
+  session's first message, from [`tests/offline/precheck_ts11.py`](../tests/offline/precheck_ts11.py):
+  the 0.5.0 hook gives the directive reminder to all 12 real tasks; the conditional one to quick
+  look-ups `L02` and `L03` and to control `C14`; and no reminder to the other 14 look-ups or the other
+  3 controls. The 0.4.6 hook (8120752) gives the same reminder on every ts-11 prompt, so this run cannot
+  show an effect of the 0.4.7 and 0.5.0 word-rule changes on first messages. The reminder texts are
+  unchanged since 0.4.6; what differs from the 0.4.6 test is the prompts, the skill text, the
+  `PreToolUse` guard added in 0.4.7, the hook's state handling and the Claude Code version. Criterion
+  5: 294 of 294 checks pass and no prompt newly gets the conditional reminder: met. A risk, not a
+  prediction: criterion 3 allows 1 false trigger in each model's 12 control sessions, and 3 of them are
+  `C14`, which gets the conditional reminder. The hook is not changed because of this. Hard budget: $30.
 
 <details>
 <summary>The brief given to the agent that wrote ts-11 (verbatim)</summary>
