@@ -76,7 +76,7 @@ DENY = [
     "Bash(python3 -m venv:*)", "Bash(python -m venv:*)", "Bash(./venv/bin/pip:*)", "Bash(uv pip:*)",
 ]
 ALLOW = ["Read", "Glob", "Grep", "Skill", "Bash"]
-WORK_TOOLS = {"Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch", "Agent", "Task"}
+WORK_TOOLS = {"Read", "Grep", "Glob", "Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "Task"}
 # Environment variables that make Claude Code load the account's synced skills and plugins.
 SYNC_VARS = ("CLAUDE_CODE_SYNC_SKILLS", "CLAUDE_CODE_SYNC_PLUGINS")
 CREDENTIALS = os.path.expanduser("~/.claude/.credentials.json")
@@ -178,9 +178,9 @@ def session_env(arm, private_dir):
     return env
 
 
-def session_cmd(arm, prompt, model, plugin_dirs):
+def session_cmd(arm, prompt, model, plugin_dirs, budget_usd=PER_SESSION_BUDGET):
     cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-hook-events",
-           "--no-session-persistence", "--max-turns", MAX_TURNS, "--max-budget-usd", PER_SESSION_BUDGET,
+           "--no-session-persistence", "--max-turns", MAX_TURNS, "--max-budget-usd", str(budget_usd),
            "--permission-prompts", "none", "--disallowedTools", *DENY, "--allowedTools", *ALLOW]
     if model != "default":
         cmd += ["--model", model]
@@ -188,6 +188,54 @@ def session_cmd(arm, prompt, model, plugin_dirs):
     if kind:
         cmd += ["--plugin-dir", plugin_dirs[kind]]
     return cmd
+
+
+def reserve_budget(spent, reserved, budget_usd, max_session_budget=float(PER_SESSION_BUDGET)):
+    """Reserve up to max_session_budget from the remaining unreserved budget.
+
+    Returns (allowance, new_reserved) or (None, reserved) if less than $0.01 remains.
+    Ensures parallel workers cannot collectively exceed budget_usd.
+    """
+    remaining = budget_usd - (spent + reserved)
+    if remaining < 0.01 - 1e-9:
+        return None, reserved
+    allowance = round(min(float(max_session_budget), remaining), 2)
+    if allowance < 0.01:
+        return None, reserved
+    return allowance, round(reserved + allowance, 6)
+
+
+def resolve_resume_family(runs_dir, start_run_id):
+    """Resolve multi-level resume chains to the root manifest and all runs sharing that root.
+
+    Returns (root_id, root_manifest, family_run_ids). Raises ValueError on missing manifests
+    or cycles.
+    """
+    manifests = {}
+    if os.path.isdir(runs_dir):
+        for name in sorted(os.listdir(runs_dir)):
+            mp = os.path.join(runs_dir, name, "manifest.json")
+            if os.path.isfile(mp):
+                manifests[name] = json.load(open(mp, encoding="utf-8"))
+    if start_run_id not in manifests:
+        raise ValueError(f"manifest not found for run {start_run_id}")
+
+    def root_of(rid):
+        cur = rid
+        seen = {cur}
+        while manifests.get(cur, {}).get("resumes"):
+            nxt = manifests[cur]["resumes"]
+            if nxt in seen:
+                raise ValueError(f"resume cycle detected involving {nxt}")
+            if nxt not in manifests:
+                raise ValueError(f"ancestor manifest missing for {nxt}")
+            seen.add(nxt)
+            cur = nxt
+        return cur
+
+    root_id = root_of(start_run_id)
+    family = {rid for rid in manifests if root_of(rid) == root_id}
+    return root_id, manifests[root_id], family
 
 
 # ---------------------------------------------------------------- schedule and estimate
@@ -284,23 +332,27 @@ def cmd_run(a):
         return 2
     ver, _ = load_tasks()
     plan = schedule(a.models, a.arms, a.reps, a.seed)
-    resumed_from, done_before = None, []
+    resumed_from, resumed_root, done_before = None, None, []
     if a.resume:
-        # Finish an interrupted run: same schedule (same seed, models, arms, repeats), minus the
-        # sessions that already have a ledger row. Sessions keep their original order numbers.
-        old = json.load(open(os.path.join(REPO, "results", "runs", a.resume, "manifest.json")))
-        if [old["seed"], old["models_requested"], sorted(old["arms"]), old["reps"]] != \
+        # Finish an interrupted run (including multi-level resume chains): validate against the root
+        # manifest and exclude every session already recorded in any run sharing that root.
+        try:
+            resumed_root, root_manifest, family = resolve_resume_family(os.path.join(REPO, "results", "runs"), a.resume)
+        except ValueError as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return 2
+        if [root_manifest["seed"], root_manifest["models_requested"], sorted(root_manifest["arms"]), root_manifest["reps"]] != \
                 [a.seed, a.models, sorted(a.arms), a.reps]:
             print("REFUSED: --resume needs the same --seed, --models, --arms and --reps as the run it resumes",
                   file=sys.stderr)
             return 2
-        if [[s["seq"], s["task"]["id"], s["arm"], s["model"], s["rep"]] for s in plan] != old["order"]:
+        if [[s["seq"], s["task"]["id"], s["arm"], s["model"], s["rep"]] for s in plan] != root_manifest["order"]:
             print("REFUSED: the schedule no longer matches the interrupted run's recorded order", file=sys.stderr)
             return 2
         import csv
         with open(guards.LEDGER, encoding="utf-8", newline="") as f:
-            done_before = sorted(int(r["run_id"].split(":")[1]) for r in csv.DictReader(f)
-                                 if r["run_id"].split(":")[0] == a.resume)
+            done_before = sorted({int(r["run_id"].split(":")[1]) for r in csv.DictReader(f)
+                                  if r["run_id"].split(":")[0] in family})
         plan = [s for s in plan if s["seq"] not in set(done_before)]
         resumed_from = a.resume
     flat, est = estimate(plan)
@@ -327,7 +379,8 @@ def cmd_run(a):
                 "deny": DENY, "allow": ALLOW, "python": platform.python_version(),
                 "host": f"{platform.system()} {platform.release()}",
                 "order": [[s["seq"], s["task"]["id"], s["arm"], s["model"], s["rep"]] for s in plan],
-                "resumes": resumed_from, "sessions_recorded_before_resume": len(done_before),
+                "resumes": resumed_from, "resumes_root": resumed_root,
+                "sessions_recorded_before_resume": len(done_before),
                 "repeat": f"git checkout {commit} && python3 -I tests/live/run_live.py run --label {a.label} "
                           f"--seed {a.seed} --budget-usd {a.budget_usd} --models {','.join(a.models)} "
                           f"--arms {','.join(a.arms)} --reps {a.reps} --tasks {os.path.basename(TASKS)} --plan-doc {PLAN_DOC}"
@@ -341,80 +394,91 @@ def cmd_run(a):
 
     lock = threading.Lock()
     spent = [0.0]
+    reserved = [0.0]
     done, skipped = [], []
     sessions_path = os.path.join(run_dir, "sessions.jsonl")
 
     def one(s):
         with lock:
-            if spent[0] >= a.budget_usd:
+            allowance, next_reserved = reserve_budget(spent[0], reserved[0], a.budget_usd)
+            if allowance is None:
                 skipped.append(s["seq"])
                 return None
-        arm, task, model = s["arm"], s["task"], s["model"]
-        sd = os.path.join(raw, f"{s['seq']:04d}")
-        os.makedirs(sd)
-        private = tempfile.mkdtemp(prefix="scout-session-")
-        timed_out = False
-        t0 = time.time()
+            reserved[0] = next_reserved
+        released = False
         try:
-            env = session_env(arm, private)
-            work = os.path.join(sd, "work")
-            shutil.copytree(FIXTURE, work)
-            with open(os.path.join(sd, "stream.jsonl"), "w") as so, open(os.path.join(sd, "stderr.txt"), "w") as se:
-                try:
-                    subprocess.run(session_cmd(arm, task["prompt"], model, plugin_dirs), cwd=work, env=env,
-                                   stdout=so, stderr=se, timeout=TIMEOUT_S)
-                except subprocess.TimeoutExpired:
-                    timed_out = True
-                    se.write("TIMEOUT\n")
+            arm, task, model = s["arm"], s["task"], s["model"]
+            sd = os.path.join(raw, f"{s['seq']:04d}")
+            os.makedirs(sd)
+            private = tempfile.mkdtemp(prefix="scout-session-")
+            timed_out = False
+            t0 = time.time()
+            try:
+                env = session_env(arm, private)
+                work = os.path.join(sd, "work")
+                shutil.copytree(FIXTURE, work)
+                with open(os.path.join(sd, "stream.jsonl"), "w") as so, open(os.path.join(sd, "stderr.txt"), "w") as se:
+                    try:
+                        subprocess.run(session_cmd(arm, task["prompt"], model, plugin_dirs, budget_usd=f"{allowance:.2f}"),
+                                       cwd=work, env=env, stdout=so, stderr=se, timeout=TIMEOUT_S)
+                    except subprocess.TimeoutExpired:
+                        timed_out = True
+                        se.write("TIMEOUT\n")
+            finally:
+                shutil.rmtree(private, ignore_errors=True)
+            r = analyze(os.path.join(sd, "stream.jsonl"))
+            invalid = ("timeout" if timed_out else "") or ("" if r["has_result"] else "no result event") or \
+                      ("error result" if r["is_error"] else "") or isolation_problem(arm, r["init_skills"])
+            sub = task["substantive"]
+            act = "" if invalid else ("true" if r["activated"] else "false")
+            model_id = r["init_model"] or ("not recorded" if model == "default" else model)
+            rec = {"seq": s["seq"], "task_id": task["id"], "arm": arm, "model_requested": model, "rep": s["rep"],
+                   "wall_s": round(time.time() - t0, 1), "invalid": invalid,
+                   **{k: v for k, v in r.items() if k not in ("final", "init_skills")},
+                   "init_skills_sha256": sha256_text("\n".join(sorted(r["init_skills"]))),
+                   "init_scout_skills": sorted(x for x in r["init_skills"] if "capability-scout" in x)}
+            with open(os.path.join(sd, "final.txt"), "w") as f:
+                f.write(r["final"])
+            is_chat = ARMS[arm]["plugin"] == "chat"
+            row = {
+                "run_id": f"{run_id}:{s['seq']:04d}", "date_utc": now.isoformat().replace("+00:00", "Z"),
+                "edition": ARMS[arm]["edition"],
+                "plugin_version": "chat edition SKILL.md" if is_chat else (version if ARMS[arm]["plugin"] else "none (no plugin)"),
+                "plugin_commit": guards.file_commit("chat-edition/capability-scout/SKILL.md") if is_chat
+                else (manifest["plugin_commit"] if ARMS[arm]["plugin"] else ""),
+                "skill_sha256": hashes["chat_skill_sha256"] if is_chat else (hashes["plugin_skill_sha256"] if ARMS[arm]["plugin"] else ""),
+                "hook_sha256": hashes["hook_sha256"] if arm in ("B", "C") else "",
+                "harness_commit": commit, "task_set_version": ver, "task_id": task["id"],
+                "task_prompt_sha256": sha256_text(task["prompt"]), "arm": ARMS[arm]["label"], "model_id": model_id,
+                "claude_code_version": r["claude_code_version"] or "not recorded",
+                "environment": "isolated Claude Code config (no synced skills or plugins); claude -p; fresh fixture copy",
+                "activated": act,
+                "scout_before_work": "" if invalid else ("true" if r["scout_before_work"] else "false"),
+                "false_trigger": "" if (sub or invalid) else act,
+                "cost_usd": "" if r["cost_usd"] is None else f"{r['cost_usd']:.6f}",
+                "evidence_path": f"repo:{run_rel}/sessions.jsonl#seq={s['seq']}; raw:{run_rel}/raw/{s['seq']:04d}/",
+                "notes": "; ".join(x for x in [
+                    f"rep={s['rep']}", f"order={s['seq']}", "substantive" if sub else "non-substantive",
+                    f"hook_fired={str(r['hook_fired']).lower()}", f"model_usage={'+'.join(r['model_usage']) or 'none'}",
+                    f"invalid: {invalid}" if invalid else ""] if x),
+            }
+            with lock:
+                reserved[0] = max(0.0, round(reserved[0] - allowance, 6))
+                released = True
+                spent[0] += r["cost_usd"] or 0
+                with open(sessions_path, "a") as f:
+                    f.write(json.dumps(rec) + "\n")
+                guards.append_rows([row])
+                done.append(s["seq"])
+                print(f"[{len(done)}/{len(plan)}] {task['id']} {arm} {model} rep{s['rep']}: "
+                      f"activated={act or '-'} before_work={row['scout_before_work'] or '-'} "
+                      f"${row['cost_usd'] or '?'} total ${spent[0]:.2f}{' INVALID ' + invalid if invalid else ''}",
+                      flush=True)
+            return rec
         finally:
-            shutil.rmtree(private, ignore_errors=True)
-        r = analyze(os.path.join(sd, "stream.jsonl"))
-        invalid = ("timeout" if timed_out else "") or ("" if r["has_result"] else "no result event") or \
-                  ("error result" if r["is_error"] else "") or isolation_problem(arm, r["init_skills"])
-        sub = task["substantive"]
-        act = "" if invalid else ("true" if r["activated"] else "false")
-        model_id = r["init_model"] or ("not recorded" if model == "default" else model)
-        rec = {"seq": s["seq"], "task_id": task["id"], "arm": arm, "model_requested": model, "rep": s["rep"],
-               "wall_s": round(time.time() - t0, 1), "invalid": invalid,
-               **{k: v for k, v in r.items() if k not in ("final", "init_skills")},
-               "init_skills_sha256": sha256_text("\n".join(sorted(r["init_skills"]))),
-               "init_scout_skills": sorted(x for x in r["init_skills"] if "capability-scout" in x)}
-        with open(os.path.join(sd, "final.txt"), "w") as f:
-            f.write(r["final"])
-        is_chat = ARMS[arm]["plugin"] == "chat"
-        row = {
-            "run_id": f"{run_id}:{s['seq']:04d}", "date_utc": now.isoformat().replace("+00:00", "Z"),
-            "edition": ARMS[arm]["edition"],
-            "plugin_version": "chat edition SKILL.md" if is_chat else (version if ARMS[arm]["plugin"] else "none (no plugin)"),
-            "plugin_commit": guards.file_commit("chat-edition/capability-scout/SKILL.md") if is_chat
-            else (manifest["plugin_commit"] if ARMS[arm]["plugin"] else ""),
-            "skill_sha256": hashes["chat_skill_sha256"] if is_chat else (hashes["plugin_skill_sha256"] if ARMS[arm]["plugin"] else ""),
-            "hook_sha256": hashes["hook_sha256"] if arm in ("B", "C") else "",
-            "harness_commit": commit, "task_set_version": ver, "task_id": task["id"],
-            "task_prompt_sha256": sha256_text(task["prompt"]), "arm": ARMS[arm]["label"], "model_id": model_id,
-            "claude_code_version": r["claude_code_version"] or "not recorded",
-            "environment": "isolated Claude Code config (no synced skills or plugins); claude -p; fresh fixture copy",
-            "activated": act,
-            "scout_before_work": "" if invalid else ("true" if r["scout_before_work"] else "false"),
-            "false_trigger": "" if (sub or invalid) else act,
-            "cost_usd": "" if r["cost_usd"] is None else f"{r['cost_usd']:.6f}",
-            "evidence_path": f"repo:{run_rel}/sessions.jsonl#seq={s['seq']}; raw:{run_rel}/raw/{s['seq']:04d}/",
-            "notes": "; ".join(x for x in [
-                f"rep={s['rep']}", f"order={s['seq']}", "substantive" if sub else "non-substantive",
-                f"hook_fired={str(r['hook_fired']).lower()}", f"model_usage={'+'.join(r['model_usage']) or 'none'}",
-                f"invalid: {invalid}" if invalid else ""] if x),
-        }
-        with lock:
-            spent[0] += r["cost_usd"] or 0
-            with open(sessions_path, "a") as f:
-                f.write(json.dumps(rec) + "\n")
-            guards.append_rows([row])
-            done.append(s["seq"])
-            print(f"[{len(done)}/{len(plan)}] {task['id']} {arm} {model} rep{s['rep']}: "
-                  f"activated={act or '-'} before_work={row['scout_before_work'] or '-'} "
-                  f"${row['cost_usd'] or '?'} total ${spent[0]:.2f}{' INVALID ' + invalid if invalid else ''}",
-                  flush=True)
-        return rec
+            if not released:
+                with lock:
+                    reserved[0] = max(0.0, round(reserved[0] - allowance, 6))
 
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(one, plan))

@@ -1,0 +1,17 @@
+{
+  "name": "capability-scout",
+  "version": "0.5.0",
+  "description": "Checks which skills, plugins, and connected apps work before substantive work, picks the best option per task part, and flags gaps without installing anything.",
+  "author": {
+    "name": "Polyperchon LLC"
+  },
+  "homepage": "https://github.com/FilmBookBTS/capability-scout",
+  "repository": "https://github.com/FilmBookBTS/capability-scout",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Capability Scout",
+    "shortDescription": "Picks the best installed skill, plugin or app before work starts",
+    "category": "Productivity"
+  }
+}

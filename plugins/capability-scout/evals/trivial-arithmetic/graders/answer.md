@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: "391"
+pattern: "\\b391\\b"
 ---

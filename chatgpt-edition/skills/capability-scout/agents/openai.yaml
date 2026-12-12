@@ -1,0 +1,5 @@
+interface:
+  display_name: "Capability Scout"
+  short_description: "Picks the best installed skill, plugin or app before work starts"
+policy:
+  allow_implicit_invocation: true

@@ -83,10 +83,18 @@ def check_ledger_append_only():
 
 
 def append_rows(rows):
+    seen = set()
+    intra_dup = []
     for r in rows:
         p = validate_row(r)
         if p:
             raise GuardError(f"invalid ledger row {r.get('run_id')}: {p}")
+        rid = r["run_id"]
+        if rid in seen:
+            intra_dup.append(rid)
+        seen.add(rid)
+    if intra_dup:
+        raise GuardError(f"duplicate run_id within batch: {intra_dup[:5]}")
     existing = set()
     import csv
     with open(LEDGER, encoding="utf-8", newline="") as f:

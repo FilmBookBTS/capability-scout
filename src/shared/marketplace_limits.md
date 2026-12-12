@@ -1,0 +1,4 @@
+- Recommend at most 3, each with a concrete benefit for this task and the setup it needs ({{var:setup_needs}}).
+- **No redundant recommendations.** Don't recommend something whose job a working installed capability already does as well. Don't recommend two items that do the same job. Don't repeat a recommendation already made or declined in this conversation.
+- **Improve what exists first.** If an installed capability would work but {{var:failing_reason}}, say what would fix it before suggesting a new one.
+- Recommending nothing is a valid outcome. Say so in one line.

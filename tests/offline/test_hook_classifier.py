@@ -94,6 +94,15 @@ SHOULD_FIRE = [
     "look up what version of requests setup.py pins and upgrade it",
     "grab the error from build.log and report back with a fix",
     "tell me what changed in CHANGES.md and draft release notes",
+    # 0.5.0: core inventory queries, external connector reads, and non-unit conversions.
+    "Which plugins are available?",
+    "What tools can you use?",
+    "What MCP servers are connected?",
+    "List my unread Slack messages",
+    "Get the latest Sentry events",
+    "Show my Linear tickets",
+    "Convert 3 pages to markdown",
+    "Convert 2 files to JSON",
 ]
 SHOULD_NOT_FIRE = [
     "What is 17 times 23?",

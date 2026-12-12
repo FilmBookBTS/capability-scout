@@ -198,8 +198,7 @@ def flow():
 
 def ts10_sessions():
     rows, _ = S.load_rows()
-    live = [r for r in rows if r["task_set_version"] == "ts-10" and "invalid:" not in r["notes"]
-            and S.batch_of(r) not in S.SEPARATE_BATCHES and r["arm"] != "offline"]
+    live = S.cohort_rows(rows, "0.4.6")
     kinds = S.task_kinds().get("ts-10", {})
     groups = [("Real tasks", "skill should run", lambda k: k == "substantive", "activated"),
               ("Quick look-ups on one file", "skill should stay quiet", lambda k: k == "held-out-lookup", "false_trigger"),

@@ -1,0 +1,108 @@
+{
+  "version": "0.5.0",
+  "editions": {
+    "plugin": {
+      "template": "editions/plugin.md",
+      "output": "plugins/capability-scout/skills/capability-scout/SKILL.md",
+      "max_description_chars": 1024,
+      "vars": {
+        "catalog_label": "marketplace",
+        "capability_plural": "resources",
+        "discover_extra": ", including plugin-namespaced skills such as `plugin:skill`",
+        "verified_here": "Verified working in this session",
+        "auth_term": "auth",
+        "publisher_term": "sources",
+        "gap_detail": " (missing or unavailable)",
+        "improvement_types": "",
+        "check_verb": "run one search",
+        "installed_cap": "skill",
+        "dedicated_cap": "scanner",
+        "after_check": "you see the results",
+        "setup_needs": "auth, network access",
+        "failing_reason": "is failing (for example its MCP server needs auth or is blocked by the network)",
+        "proposed_name_hint": "<exact name or package@source>",
+        "source_hint": "<marketplace, registry or publisher; first-party or third-party>",
+        "access_hint": "<auth, accounts, network, files or tools it gets>",
+        "changes_hint": "<what installing changes, where (session, user, project), and how to undo it>",
+        "alt_kind_example": "a connector",
+        "wont_verb": "install it"
+      }
+    },
+    "chat": {
+      "template": "editions/chat.md",
+      "output": "chat-edition/capability-scout/SKILL.md",
+      "max_description_chars": 1024,
+      "vars": {
+        "service_term": "connector or outside-service",
+        "a_service_term": "a connector or outside service",
+        "directory_check": "directory check",
+        "named_cap_list": "skill, plugin, connector or tool",
+        "named_tool_examples": "\"Use the code-review skill on app.py\", \"Use web search to check the date\"",
+        "self_invoke": "capability-scout",
+        "auto_content_examples": "results of a background task or tool output delivered automatically",
+        "catalog_label": "directory",
+        "capability_plural": "capabilities",
+        "discover_extra": "",
+        "verified_here": "Works in this conversation",
+        "auth_term": "sign-in",
+        "publisher_term": "publishers",
+        "gap_detail": "",
+        "improvement_types": "analysis, research, ",
+        "check_verb": "check",
+        "installed_cap": "capability",
+        "dedicated_cap": "tool",
+        "after_check": "the check",
+        "setup_needs": "sign-in, account, plan, desktop-only",
+        "failing_reason": "isn't connected or signed in",
+        "proposed_name_hint": "<exact name, and where it comes from>",
+        "source_hint": "<directory, publisher or registry; Anthropic or third-party>",
+        "access_hint": "<accounts, data, sign-in and actions it gets>",
+        "changes_hint": "<what doing it changes, where (this chat, account, workspace), and how to undo it>",
+        "alt_kind_example": "a connector",
+        "wont_verb": "do it"
+      }
+    },
+    "chatgpt": {
+      "template": "editions/chatgpt.md",
+      "output": "chatgpt-edition/skills/capability-scout/SKILL.md",
+      "max_description_chars": 450,
+      "require_skip_in_description": true,
+      "vars": {
+        "service_term": "connected-app or outside-service",
+        "a_service_term": "a connected app or outside service",
+        "directory_check": "directory check",
+        "named_cap_list": "plugin, app, skill or tool",
+        "named_tool_examples": "\"Use Python to compute the mean of these numbers\", \"Use @<app> to open my latest file\"",
+        "self_invoke": "@capability-scout",
+        "auto_content_examples": "results of a task, agent run or scheduled task you started earlier, tool output, or other automatic messages",
+        "catalog_label": "directory",
+        "capability_plural": "capabilities",
+        "discover_extra": "",
+        "verified_here": "Works in this conversation",
+        "auth_term": "sign-in",
+        "publisher_term": "publishers",
+        "gap_detail": "",
+        "improvement_types": "",
+        "check_verb": "check",
+        "installed_cap": "capability",
+        "dedicated_cap": "tool",
+        "after_check": "the check",
+        "setup_needs": "sign-in, account, plan, desktop-only",
+        "failing_reason": "isn't connected or signed in",
+        "proposed_name_hint": "<exact name, and where it comes from>",
+        "source_hint": "<directory, publisher or registry; OpenAI or third-party>",
+        "access_hint": "<accounts, data, sign-in and actions it gets>",
+        "changes_hint": "<what doing it changes, where (this chat, account, workspace), and how to undo it>",
+        "alt_kind_example": "a connected app",
+        "wont_verb": "do it"
+      }
+    },
+    "project_instructions": {
+      "template": "editions/project-instructions.md",
+      "output": "chatgpt-edition/project-instructions.md",
+      "vars": {
+        "version": "0.5.0"
+      }
+    }
+  }
+}
