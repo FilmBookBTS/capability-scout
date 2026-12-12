@@ -4,7 +4,7 @@
 Usage: python3 -I tools/readme_art.py          write docs/images/readme/*.svg
        python3 -I tools/readme_art.py --check  exit 1 if a committed file differs from what this script draws
 
-The results graphic is drawn from results/ledger.csv (task set ts-10, the 0.4.6 held-out test), with the
+The results graphic is drawn from results/ledger.csv (task set ts-11, the 0.5.0 held-out test), with the
 same row selection as the README table that tools/summarize.py writes, one dot per session. The demo
 graphic replays the text of results/examples/ts1-stage1-default-ABC-0328.txt; it reads that file and
 fails if a quoted line is not in it. Every animation stops under prefers-reduced-motion, and the
@@ -198,13 +198,16 @@ def flow():
 
 # ---------------------------------------------------------------- results
 
-def ts10_sessions():
+COHORT, TASK_SET = "0.5.0", "ts-11"
+
+
+def heldout_sessions():
     rows, _ = S.load_rows()
-    live = S.cohort_rows(rows, "0.4.6")
-    kinds = S.task_kinds().get("ts-10", {})
+    live = S.cohort_rows(rows, COHORT)
+    kinds = S.task_kinds().get(TASK_SET, {})
     groups = [("Real tasks", "skill should run", lambda k: k == "substantive", "activated"),
               ("Quick look-ups on one file", "skill should stay quiet", lambda k: k == "held-out-lookup", "false_trigger"),
-              ("Controls", "thanks, a fact, arithmetic, a slash command",
+              ("Controls", "thanks, a fact, arithmetic, a named command",
                lambda k: k in S.TRIVIAL_KINDS | S.NAMED_KINDS, "false_trigger")]
     out = []
     for label, sub, sel, col in groups:
@@ -220,7 +223,7 @@ def ts10_sessions():
 
 
 def results():
-    groups, n, dates, versions = ts10_sessions()
+    groups, n, dates, versions = heldout_sessions()
     W = 1280
     pitch, dot, per_row = 17, 12, 18
     x_lab, x_cols = 44, (380, 820)
@@ -254,9 +257,9 @@ def results():
         y += max(rows_needed, 1) * pitch + 52
     H = y + 50
     b.append(f'<rect width="{W}" height="{H}" rx="24" fill="{BG}"/>')
-    b.append(t(44, 48, "LATEST LIVE HELD-OUT TEST  ·  VERSION 0.4.6", 15, AMBER, weight="600", extra=' letter-spacing="2"'))
+    b.append(t(44, 48, f"LATEST LIVE HELD-OUT TEST  ·  VERSION {COHORT}", 15, AMBER, weight="600", extra=' letter-spacing="2"'))
     b.append(t(44, 84, f"{n} sessions, one dot each", 28, TEXT, weight="800"))
-    b.append(t(44, 114, f"Claude Code {', '.join(versions)}  ·  {', '.join(dates)}  ·  v0.4.7 & v0.5.0 offline-verified; v0.5.0 live run pending",
+    b.append(t(44, 114, f"Claude Code {', '.join(versions)}  ·  {', '.join(dates)}  ·  task set {TASK_SET}, written without seeing the hook",
                15, MUTED))
     b.append(t(x_cols[0], 160, "Sonnet  (claude-sonnet-5-5)", 15, MUTED, MONO))
     b.append(t(x_cols[1], 160, "Opus  (claude-opus-5-5)", 15, MUTED, MONO))
@@ -269,14 +272,13 @@ def results():
         b.append(f'<circle cx="{lx + 6}" cy="{ly - 5}" r="5" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
         b.append(t(lx + 18, ly, lab, 14, MUTED))
         lx += 34 + len(lab) * 7.4
-    b.append(t(W - 44, ly, "Source: results/ledger.csv, task set ts-10", 14, DIM, anchor="end"))
+    b.append(t(W - 44, ly, f"Source: results/ledger.csv, task set {TASK_SET}", 14, DIM, anchor="end"))
     summary = "; ".join(
         f"{label}: Sonnet {sum(p[0])} of {len(p[0])}, Opus {sum(p[1])} of {len(p[1])} "
         f"{'sessions where the skill ran' if col == 'activated' else 'false triggers'}"
         for label, _, col, p in groups)
-    desc = (f"Latest live held-out test (version 0.4.6), {n} sessions, one dot per session. {summary}. "
-            "Versions 0.4.7 and 0.5.0 are offline-verified pending a v0.5.0 live run. "
-            "Source: rows with task set ts-10 in results/ledger.csv.")
+    desc = (f"Latest live held-out test (version {COHORT}), {n} sessions, one dot per session. {summary}. "
+            f"Source: rows with task set {TASK_SET} in results/ledger.csv.")
     return svg(W, H, "Capability Scout held-out test results", desc, "".join(st), "\n".join(b))
 
 

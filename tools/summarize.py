@@ -172,6 +172,12 @@ SEPARATE_BATCHES = {
 # Fixed release cohorts pinned by task set, allowed arms, plugin versions, and exact batch IDs so
 # future reruns (e.g. a 0.5.0 rerun of ts-10 or a new arm) cannot contaminate fixed release tables.
 RELEASE_COHORTS = {
+    "0.5.0": {
+        "task_set": "ts-11",
+        "arms": {"C-published-default"},
+        "versions": {"0.5.0"},
+        "batches": {"20261212T223102Z-v0.5.0-ts11-heldout"},
+    },
     "0.4.6": {
         "task_set": "ts-10",
         "arms": {"C-published-default"},
@@ -532,6 +538,43 @@ def kofn(rs, col):
     return f"{sum(r[col] == 'true' for r in rs)} of {len(rs)}"
 
 
+def ts11_block(rows):
+    """README table for the 0.5.0 held-out test (task set ts-11)."""
+    models = [("claude-sonnet", "Sonnet (`claude-sonnet-5-5`)"), ("claude-opus", "Opus (`claude-opus-5-5`)")]
+
+    def cell(rs, col, link):
+        rs = [r for r in rs if r[col] in ("true", "false")]
+        k = sum(r[col] == "true" for r in rs)
+        return f"[{k} of {len(rs)}]({link}) ({pct(k / len(rs)) if rs else 'n/a'})"
+
+    live = cohort_rows(rows, "0.5.0")
+    if not live:
+        return []
+    kinds = task_kinds().get("ts-11", {})
+    allrows = cohort_rows(rows, "0.5.0", include_invalid=True)
+    batch = sorted(RELEASE_COHORTS["0.5.0"]["batches"])[0]
+    L = [f"**Held-out test, version 0.5.0:** {len(live):,} sessions, Claude Code "
+         f"{', '.join(sorted({r['claude_code_version'] for r in live}))}, {min(r['date_utc'][:10] for r in live)}, "
+         "plugin as published (hook on), each model requested by name. Task set ts-11 was written by a separate agent "
+         "after the hook was frozen, without seeing the hook or earlier task sets: 16 quick look-ups on one file "
+         "(4 handed to an agent), 12 real tasks (most starting with check, show, pull up, can you and the like; they "
+         "include questions about which tools are available, reads from outside services such as Sentry or Slack, "
+         "and conversions of a file into another format; 3 handed to an agent) and 4 controls, each run 3 times per "
+         f"model. Invalid sessions: {len(allrows) - len(live)}.", "",
+         "| Sessions where the skill ran | " + " | ".join(lab for _, lab in models) + " |", "|---|---|---|"]
+    spec = [("Real tasks", lambda k: k == "substantive", "activated", LIVE_A),
+            ("Quick look-ups on one file", lambda k: k == "held-out-lookup", "false_trigger", LIVE_F),
+            ("Controls: thanks, a fact, arithmetic, a named command", lambda k: k in TRIVIAL_KINDS | NAMED_KINDS,
+             "false_trigger", LIVE_F)]
+    for label, sel, col, link in spec:
+        L.append(f"| {label} | " + " | ".join(
+            cell([r for r in live if r["model_id"].startswith(m) and sel(kinds.get(r["task_id"]))], col, link)
+            for m, _ in models) + " |")
+    return L + ["", "*Source: rows with task set ts-11 in results/ledger.csv. Plan and pass criteria, set before the "
+                "run: [docs/ANALYSIS_PLAN_0.5.0.md](docs/ANALYSIS_PLAN_0.5.0.md). Later messages in a session are "
+                f"counted from the transcripts: [hook-events.txt](results/runs/{batch}/hook-events.txt).*", ""]
+
+
 def ts10_block(rows):
     """README table for the 0.4.6 held-out test (task set ts-10), and the unreleased 0.4.3 to 0.4.5 tests."""
     models = [("claude-sonnet", "Sonnet (`claude-sonnet-5-5`)"), ("claude-opus", "Opus (`claude-opus-5-5`)")]
@@ -677,7 +720,7 @@ def readme_block(rows, spec, bars):
                 and r["false_trigger"] in ("true", "false") and sel(kinds.get(r["task_id"]))]
     models = [("claude-sonnet", "Default model"), ("claude-opus", "Opus")]
     ids = sorted({short_model(r["model_id"]) for r in live})
-    L = [START, ""] + ts10_block(rows) + ts3_block(rows) + ts2_block(rows) + [
+    L = [START, ""] + ts11_block(rows) + ts10_block(rows) + ts3_block(rows) + ts2_block(rows) + [
          f"**Live test, version 0.4.0:** {len(live):,} sessions, Claude Code "
          f"{', '.join(sorted({r['claude_code_version'] for r in live}))}, "
          f"{min(r['date_utc'][:10] for r in live)} to {max(r['date_utc'][:10] for r in live)}. "
