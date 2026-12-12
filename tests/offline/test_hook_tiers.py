@@ -41,26 +41,52 @@ CASES = [
     ("try /review-pr 42", None),
     ("pls have an agent count the lines in notes.txt", None),
     ("plz write tests for utils.py", "clear"),
+    # 0.4.7: produce is a production verb; explicit self-invocation always runs.
+    ("get a background agent to look into para.txt and CHANGELOG.md and produce a short launch announcement for 2.0 based on them", "clear"),
+    ("Use capability-scout skill on app.py", "clear"),
+    ("run /capability-scout on app.py", "clear"),
 ]
 
 
 def main():
+    import time
     fails = 0
     for prompt, want in CASES:
         got = hook.tier(prompt)
         if got != want:
             fails += 1
             print(f"FAIL {prompt!r}: {got} (want {want})")
+    # 0.4.7: filenames whose stem matches LOOKUP_START / QUESTION_WORD must never crash file_lookup().
+    crash_inputs = ["read.me please", "show.py is here", "list.txt values",
+                    "check whether.py works", "have a background agent to check whether.py works"]
+    for p in crash_inputs:
+        try:
+            got = hook.tier(p)
+            if got not in (None, "maybe", "clear"):
+                fails += 1
+                print(f"FAIL unexpected tier for {p!r}: {got}")
+        except Exception as e:
+            fails += 1
+            print(f"FAIL crash on {p!r}: {e}")
     msg, st = hook.decide("Get the error logs from the staging server.", {})
-    checks = [(msg == hook.MAYBE_MSG, "maybe gets the conditional reminder"),
-              (hook.decide("Now get the error logs from the staging server again.", st)[0] is None,
-               "no retry reminder after a conditional one"),
-              (hook.decide("Review utils.py for security issues.", {})[0] == hook.FIRST_MSG, "clear gets the directive")]
+    t0 = time.perf_counter()
+    _ = hook.decide("what is " + "1 + " * 1500 + "a", {})
+    redos_ms = (time.perf_counter() - t0) * 1000
+    checks = [
+        (msg == hook.MAYBE_MSG, "maybe gets the conditional reminder"),
+        (hook.decide("Now get the error logs from the staging server again.", st)[0] is None,
+         "no retry reminder after a conditional one"),
+        (hook.decide("Fix the errors on the staging server.", st)[0] == hook.FIRST_MSG,
+         "0.4.7: clear work after a tentative lookup escalates once to directive reminder"),
+        (hook.decide("Review utils.py for security issues.", {})[0] == hook.FIRST_MSG, "clear gets the directive"),
+        (hook.decide(12345, {})[0] is None, "0.4.7: non-string prompt does not crash"),
+        (redos_ms < 200, f"0.4.7: TRIVIAL linear-time check ({redos_ms:.1f} ms < 200 ms)"),
+    ]
     for ok, label in checks:
         if not ok:
             fails += 1
             print("FAIL", label)
-    n = len(CASES) + len(checks)
+    n = len(CASES) + len(crash_inputs) + len(checks)
     print(f"{n - fails}/{n} passed")
     return 1 if fails else 0
 

@@ -90,8 +90,13 @@ def write_json(path, obj):
         return False
 
 
+def token_digest(word):
+    """Short one-way digest for a normalized keyword so plaintext prompt words aren't stored."""
+    return hashlib.sha256(word.encode("utf-8")).hexdigest()[:12]
+
+
 @contextlib.contextmanager
-def locked(d):
+def locked(d, name=".lock"):
     """Serialize read-modify-write of state within one folder. Fails closed.
 
     Raises LockUnavailable, before running the protected block, if the lock file
@@ -99,7 +104,7 @@ def locked(d):
     """
     fd = None
     try:
-        fd = os.open(os.path.join(d, ".lock"), os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        fd = os.open(os.path.join(d, name), os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
             raise OSError("unsafe lock file")

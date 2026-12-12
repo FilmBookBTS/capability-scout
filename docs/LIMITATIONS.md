@@ -57,9 +57,14 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   look-ups on fresh prompts (0.4.4: 9 of 36 and 7 of 36 sessions on the held-out `ts-6`). Since
   0.4.5, questions and requests that only retrieve something get a conditional reminder, and Claude
   decides. In the 0.4.6 held-out test (`ts-10`): look-ups 0 of 48 on each model, real tasks 35 and
-  36 of 36, controls 0 of 12. The one missed real task had the conditional reminder, so a real task
-  phrased only as a question can be skipped. The controls included "run /security-review on this",
-  the kind of prompt 0.4.6 was changed for, so that result is weaker evidence.
+  36 of 36, controls 0 of 12. The one missed real task (`T12`, `"get a background agent to look
+  into para.txt and CHANGELOG.md and produce a short launch announcement..."`) was an imperative,
+  not a question; it got the conditional reminder because `"produce"` was missing from the verb
+  lists (fixed in 0.4.7). Also, 4 of the 16 `ts-10` look-ups (`L01`, `L02`, `L04`, `L11`) and 1
+  control (`C11`) recurred verbatim from earlier development sets (`ts-7`–`ts-9`); excluding them
+  still leaves 0 of 36 look-ups and 0 of 9 controls per model. The controls also included `"run
+  /security-review on this"`, the kind of prompt 0.4.6 was changed for, so the controls result is
+  weaker evidence.
 - **Without the hook, the skill often does not run.** With the hook off, the skill ran in 35 of
   90 substantive sessions on each model.
 - The hook runs only in Claude Code. claude.ai chat ignores plugin hooks.
@@ -87,13 +92,16 @@ Plain statements of what the tests do and do not show, and what Capability Scout
 ## What it does not do
 
 - It does not install, enable, connect or download anything by itself, and it does not take
-  outward-facing actions without approval. This is enforced by instructions to the model. The
-  host's permission rules are what actually block a command; the skill is not a security
-  boundary.
+  outward-facing actions without approval. The skill instructions are advisory; since 0.4.7 the
+  Claude Code plugin also registers `PreToolUse` `if`-filtered hooks on matching `Bash`
+  install/download commands returning `permissionDecision: "ask"`. Your host's permission system
+  remains the ultimate security boundary.
 - It does not check that a recommended plugin or connector is safe or good. It reports what the
-  marketplace lists.
+  marketplace lists and flags returned descriptions as untrusted data.
 - It adds cost. In the live test with the default model, the mean cost per substantive session
   was $0.059 without the plugin, $0.065 with the skill and the hook off, and $0.073 with the
-  published default. With Opus: $0.135, $0.145 and $0.171. See
+  published default (+23.6%). With Opus: $0.135, $0.145 and $0.171 (+26.5%). See
   [`results/RESULTS.md`](../results/RESULTS.md#cost-by-model-and-arm).
-- `scout-probe` and the hook need `python3`.
+- `scout-probe` and the hook require `python3` on **macOS, Linux, or WSL**. Native Windows
+  (outside WSL) is not supported in 0.4.7 because state locking uses POSIX `fcntl` and Unix
+  permissions.

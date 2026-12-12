@@ -39,15 +39,18 @@ When it runs, it has five steps:
 The plugin adds two things the chat edition does not have.
 
 - **`scout-probe`** ([`plugins/capability-scout/bin/scout-probe`](../plugins/capability-scout/bin/scout-probe))
-  is a read-only script. `scout-probe inventory` lists installed plugins and checks whether
-  configured MCP servers (connectors) connect. `scout-probe search <terms>` searches the plugin
-  marketplace. It installs and changes nothing.
-- **The activation hook** ([`plugins/capability-scout/hooks/scout-activate`](../plugins/capability-scout/hooks/scout-activate))
-  runs each time you send a message. If the message looks like substantive work and no
-  assessment has run for this task, it adds one sentence asking Claude to run the skill first.
-  It also adds a reminder about approval when a message asks to install or connect something.
-  It is on by default from version 0.4.0. What it adds and stores, word for word:
-  [HOOK.md](HOOK.md).
+  is a read-only script. `scout-probe inventory` passively lists installed plugins and skills
+  without starting MCP servers. Pass `--check-mcp` to also run `claude mcp list` (which briefly
+  starts approved local stdio MCP servers to check connectivity). `scout-probe search <terms>`
+  searches the plugin marketplace and marks returned descriptions as untrusted data. It installs
+  and changes no settings.
+- **The activation and approval-guard hook** ([`plugins/capability-scout/hooks/scout-activate`](../plugins/capability-scout/hooks/scout-activate))
+  runs on three Claude Code events: `UserPromptSubmit` adds a reminder to run the skill when a
+  message looks like substantive work (plus an approval reminder when a message asks to install or
+  connect something); `PostToolUse` on `Skill` confirms when the skill ran; and `PreToolUse` on
+  `Bash` (filtered by Claude Code's native `if` rules) returns `permissionDecision: "ask"` before
+  plugin, MCP, or package install/download commands. It is on by default from version 0.4.0. What
+  it adds and stores, word for word: [HOOK.md](HOOK.md).
 
 The hook decides with word rules, not a model. It can be wrong in both directions; known cases
 are in [HOOK.md](HOOK.md) and the test results.
