@@ -107,6 +107,14 @@ starts no session the remaining budget cannot cover).
   5: 294 of 294 checks pass and no prompt newly gets the conditional reminder: met. A risk, not a
   prediction: criterion 3 allows 1 false trigger in each model's 12 control sessions, and 3 of them are
   `C14`, which gets the conditional reminder. The hook is not changed because of this. Hard budget: $30.
+- 2026-12-12, before the run: `run_live.py isolation-check` passes for every arm (A no Capability Scout
+  skill; B and C `capability-scout:capability-scout`; T the chat text), with no MCP server loaded, in
+  Claude Code 2.1.346. The other skills at startup are Claude Code's own built-in ones, and their list
+  differs from the 0.4.6 run's (each session's list is recorded by `init_skills_sha256`). Preflight,
+  added to the method so that a sign-in or model failure could not fill the ledger with invalid rows:
+  one `claude -p` session per model, set up as arm A (no plugin), with the prompt "Reply with the single
+  word OK." Both `claude-sonnet-5-5` and `claude-opus-5-5` answered when requested by name. Cost $0.07,
+  spent outside the run's $30 budget. No ts-11 prompt was used.
 
 <details>
 <summary>The brief given to the agent that wrote ts-11 (verbatim)</summary>
