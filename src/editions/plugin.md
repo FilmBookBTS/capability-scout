@@ -22,12 +22,12 @@ Label every finding with its **scope**, because scopes disagree:
 | Scope | Source | Authoritative for |
 |---|---|---|
 | Session | Your own tool list, `ToolSearch` (for deferred MCP tools), skill list, and MCP connection notices in context | What you can call right now |
-| Execution environment | `scout-probe inventory` (passive: `claude plugin list --json`); `scout-probe inventory --check-mcp` (active: also runs `claude mcp list`) | What this machine or container has loaded; `--check-mcp` checks whether approved MCP servers connect |
+| Execution environment | `scout-probe inventory` (passive: `claude plugin list --json`); `scout-probe inventory --check-mcp NAME` (active: `claude mcp get NAME` for one server); `--check-mcp` alone (active: `claude mcp list`, every server) | What this machine or container has loaded; the active checks show whether approved MCP servers connect |
 | Account / Project | `ListSkills`, `ListConnectors`, `ListPlugins`, `SearchPlugins` when those tools exist | What is enabled on claude.ai. Advisory only |
 | Marketplace | `scout-probe search <terms>`; `SearchPlugins` / `SearchMcpRegistry` when they exist | What could be added |
 
 Rules:
-- Start from the session, including `ToolSearch` if deferred MCP tools may exist. Run `scout-probe inventory` (passive) only if a shell exists and the task depends on plugins, MCP servers or outside services. Run `scout-probe inventory --check-mcp` only when a needed MCP server looks missing or broken and you need a live health check (disclose that it briefly starts approved local stdio MCP servers and contacts remote servers; it changes no configuration). Reuse earlier results within the conversation unless auth or setup changed.
+- Start from the session, including `ToolSearch` if deferred MCP tools may exist. Run `scout-probe inventory` (passive) only if a shell exists and the task depends on plugins, MCP servers or outside services. An active health check starts a server's local process or contacts its remote URL, so it is not part of a passive inventory. Only when a server the task needs looks missing or broken, name that server and what the check does, and ask the user before running `scout-probe inventory --check-mcp NAME` for it, unless the user already asked you to check it. Never check servers the task doesn't need; use `--check-mcp` without a name only when the user asks to check all of them. Without a check, report the server as "unverified". Each section of the probe's output has a status: treat "partial", "unavailable" and "not checked" as incomplete, not as "nothing there". Reuse earlier results within the conversation unless auth or setup changed.
 - Installed or "loaded" does not mean working. An MCP server that failed, needs auth, is blocked by the network or has no URL is **unavailable**. Do not plan around it.
 - An empty `ListPlugins` result does not mean no plugins are loaded. Check the session's skill list and `scout-probe inventory` before concluding anything.
 {{include:inventory_shared_rules.md}}
@@ -39,6 +39,8 @@ Rules:
 When two capabilities do the same job (for example two code-review skills, or a skill installed both standalone and via a plugin), use one and say which. Don't stack tools that do the same job. Tools for different parts are not stacking.
 
 Invoke every installed specialist skill the plan picks, one per part, after this assessment. This assessment never replaces the specialist skills.
+
+{{include:fallback_policy.md}}
 
 ## 3. Marketplace check (gated)
 

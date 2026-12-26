@@ -9,10 +9,13 @@ before it starts substantive work.
 
 ## The skill
 
-The instructions are in `SKILL.md`: one copy for Claude Code
-([`plugins/capability-scout/skills/capability-scout/SKILL.md`](../plugins/capability-scout/skills/capability-scout/SKILL.md))
-and one for chat
-([`chat-edition/capability-scout/SKILL.md`](../chat-edition/capability-scout/SKILL.md)).
+The instructions are in `SKILL.md`, built from the shared text in [`src/`](../src/) by
+`tools/build_editions.py`: one copy for Claude Code
+([`plugins/capability-scout/skills/capability-scout/SKILL.md`](../plugins/capability-scout/skills/capability-scout/SKILL.md)),
+one for claude.ai chat
+([`chat-edition/capability-scout/SKILL.md`](../chat-edition/capability-scout/SKILL.md)) and one for
+ChatGPT and Codex
+([`chatgpt-edition/skills/capability-scout/SKILL.md`](../chatgpt-edition/skills/capability-scout/SKILL.md)).
 The skill's description tells Claude when to use it: before a review, an audit, tests, debugging,
 research, writing, a multi-step build, work that needs an outside service, or a question about
 which tools exist. It says to skip quick questions and small edits.
@@ -32,7 +35,9 @@ When it runs, it has five steps:
    outward-facing action (post, push, publish, delete, spend) without the user approving that
    specific item. Approval has two steps: propose one named item with its source, purpose, access
    and effects; act only after the user confirms that item.
-5. **Report, then work.** Show a capability plan of five lines or fewer, then do the task.
+5. **Report, then work.** Show a capability plan of five lines or fewer, then do the task. The
+   claude.ai chat edition differs here: when it recommends adding something it sends only the plan
+   and asks first; otherwise it does the task and opens its final answer with the plan.
 
 ## The Claude Code plugin
 

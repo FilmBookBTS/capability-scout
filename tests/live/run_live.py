@@ -27,6 +27,7 @@ import concurrent.futures as cf
 import datetime
 import hashlib
 import json
+import math
 import os
 import platform
 import random
@@ -92,9 +93,29 @@ FLAT_ESTIMATE = 0.13
 
 
 # ---------------------------------------------------------------- scoring (same rules as phase 1)
+# 0.5.1: exact structured matching. Only the Skill input's "skill" field counts (any namespace, then
+# exactly "capability-scout"), and a Bash call counts as the probe only when scout-probe is the command
+# run, so "capability-scout" appearing in an unrelated argument or file path doesn't score.
+SCOUT_SKILL = re.compile(r"(?:[\w.-]+:)?capability-scout")
+PROBE_CMD = re.compile(r"^\s*(?:\S*/)?scout-probe(?:\s|$)")
+
+
+def is_scout_skill(name, inp):
+    skill = inp.get("skill") if isinstance(inp, dict) else None
+    return name == "Skill" and isinstance(skill, str) and bool(SCOUT_SKILL.fullmatch(skill))
+
+
 def is_scout(name, inp):
-    return (name == "Skill" and "capability-scout" in json.dumps(inp)) or \
-           (name == "Bash" and "scout-probe" in (inp or {}).get("command", ""))
+    cmd = inp.get("command") if isinstance(inp, dict) else None
+    return is_scout_skill(name, inp) or (name == "Bash" and isinstance(cmd, str) and bool(PROBE_CMD.match(cmd)))
+
+
+def command_category(cmd):
+    """The program a Bash call ran, without its arguments (0.5.1: arguments can hold private paths)."""
+    first = (cmd or "").strip().split()
+    while first and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=\S*", first[0]):
+        first = first[1:]
+    return os.path.basename(first[0])[:40] if first else ""
 
 
 def analyze(path):
@@ -121,10 +142,10 @@ def analyze(path):
                      and (n in WORK_TOOLS or (n or "").startswith("mcp__") or n == "Skill")), None)
     hooks = "\n".join(hook_text)
     return {
-        "activated": any(n == "Skill" and "capability-scout" in json.dumps(x) for n, x in tool_calls),
+        "activated": any(is_scout_skill(n, x) for n, x in tool_calls),
         "scout_before_work": scout_idx is not None and (work_idx is None or scout_idx < work_idx),
         "skills_used": [x.get("skill") for n, x in tool_calls if n == "Skill"],
-        "tools": [n if n != "Bash" else "Bash:" + x.get("command", "")[:60] for n, x in tool_calls],
+        "tools": [n if n != "Bash" else "Bash:" + command_category(x.get("command")) for n, x in tool_calls],
         "hook_fired": "Capability Scout" in hooks,
         "init_model": (init or {}).get("model"),
         "init_skills": (init or {}).get("skills") or [],
@@ -199,7 +220,8 @@ def reserve_budget(spent, reserved, budget_usd, max_session_budget=float(PER_SES
     remaining = budget_usd - (spent + reserved)
     if remaining < 0.01 - 1e-9:
         return None, reserved
-    allowance = round(min(float(max_session_budget), remaining), 2)
+    # 0.5.1: round down to whole cents so an allowance never exceeds what remains.
+    allowance = math.floor(min(float(max_session_budget), remaining) * 100 + 1e-9) / 100
     if allowance < 0.01:
         return None, reserved
     return allowance, round(reserved + allowance, 6)
@@ -465,7 +487,8 @@ def cmd_run(a):
             with lock:
                 reserved[0] = max(0.0, round(reserved[0] - allowance, 6))
                 released = True
-                spent[0] += r["cost_usd"] or 0
+                # 0.5.1: an unknown cost (no result event, timeout) counts as the whole allowance.
+                spent[0] += r["cost_usd"] if isinstance(r["cost_usd"], (int, float)) else allowance
                 with open(sessions_path, "a") as f:
                     f.write(json.dumps(rec) + "\n")
                 guards.append_rows([row])

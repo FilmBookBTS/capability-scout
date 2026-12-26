@@ -5,9 +5,52 @@
   "caption": "Live test, version 0.4.0, Claude Code 2.1.318. 90 sessions per bar (30 tasks, each run 3 times). Hook off means the same plugin with CAPABILITY_SCOUT_HOOK=off. Source: rows with task set ts-1 in results/ledger.csv.",
   "width": 760,
   "bars": [
-    {"label": "Default, hook off", "filter": {"task_set": "ts-1", "arm": "B-skill-hook-off", "model_prefix": "claude-sonnet"}},
-    {"label": "Default, published", "filter": {"task_set": "ts-1", "arm": "C-published-default", "model_prefix": "claude-sonnet"}},
-    {"label": "Opus, hook off", "filter": {"task_set": "ts-1", "arm": "B-skill-hook-off", "model_prefix": "claude-opus"}},
-    {"label": "Opus, published", "filter": {"task_set": "ts-1", "arm": "C-published-default", "model_prefix": "claude-opus"}}
-  ]
+    {
+      "label": "Default, hook off",
+      "filter": {
+        "task_set": "ts-1",
+        "arm": "B-skill-hook-off",
+        "model_prefix": "claude-sonnet",
+        "batches": [
+          "20261105T230924Z-ts1-stage1-default-ABC"
+        ]
+      }
+    },
+    {
+      "label": "Default, published",
+      "filter": {
+        "task_set": "ts-1",
+        "arm": "C-published-default",
+        "model_prefix": "claude-sonnet",
+        "batches": [
+          "20261105T230924Z-ts1-stage1-default-ABC"
+        ]
+      }
+    },
+    {
+      "label": "Opus, hook off",
+      "filter": {
+        "task_set": "ts-1",
+        "arm": "B-skill-hook-off",
+        "model_prefix": "claude-opus",
+        "batches": [
+          "20261105T234614Z-ts1-stage3-opus-ABC",
+          "20261106T000532Z-ts1-stage3b-opus-ABC-resume"
+        ]
+      }
+    },
+    {
+      "label": "Opus, published",
+      "filter": {
+        "task_set": "ts-1",
+        "arm": "C-published-default",
+        "model_prefix": "claude-opus",
+        "batches": [
+          "20261105T234614Z-ts1-stage3-opus-ABC",
+          "20261106T000532Z-ts1-stage3b-opus-ABC-resume"
+        ]
+      }
+    }
+  ],
+  "expected_sessions_per_bar": 90
 }

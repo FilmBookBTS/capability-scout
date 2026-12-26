@@ -1,6 +1,6 @@
 ---
 name: capability-scout
-description: Run first for substantive work (reviews, audits, debugging, tests, research, writing, builds), connector/app tasks, or tool/plugin inventory queries. Skip quick facts, arithmetic, unit conversions, one-file look-ups, named-tool requests, small edits, and follow-ups. Checks working skills, plugins, and apps, picks the best per part, and flags worthwhile gaps without installing or connecting anything.
+description: Run first for substantive work (reviews, audits, debugging, tests, research, writing, builds), connector/app tasks, or tool/plugin inventory queries. Skip quick facts, arithmetic, unit conversions, quick one-file look-ups, short single-step named-tool requests, small edits, and follow-ups. Checks working skills, plugins, and apps, picks the best per part, and flags worthwhile gaps without installing or connecting anything.
 ---
 
 # Capability Scout
@@ -26,6 +26,7 @@ Rules:
 - Installed or connected does not mean working. An app that needs sign-in, failed, or isn't authorized here is unavailable. Don't plan around it.
 - Never invent a plugin, skill or app name, and never say you used one you didn't call.
 {{include:inventory_shared_rules.md}}
+- Some tools or apps can be hidden until you search for them. If a tool-search or app-search tool exists here, run it once per main part of the task before selecting, with 2 to 4 plain terms for the job. Count something found this way as "this conversation" only once it can be called. This search is part of the inventory, separate from the directory check in section 3.
 
 ## 2. Select
 
@@ -45,7 +46,7 @@ Check once when either is true:
 {{include:marketplace_gates.md}}
 
 How to check:
-- If a tool for searching or suggesting plugins or apps exists in this conversation, use it once per gap or improvement, with 2 to 4 specific terms.
+- If a read-only tool for searching plugins or apps exists in this conversation, use it once per gap or improvement, with 2 to 4 specific terms. A tool that starts an install or connection is not a search tool: use it only after the user approves the item (section 4).
 - If no such tool exists, don't guess. Name a plugin only if you are confident it exists, and mark it "unverified: check the Plugins directory". Otherwise give the user 2 to 4 search terms for the Plugins directory.
 
 Then:

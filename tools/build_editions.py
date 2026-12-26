@@ -9,9 +9,11 @@ Generates:
 
 Also verifies:
   - Frontmatter description budgets (<=450 chars with Skip list for ChatGPT/Codex; <=1024 for Claude)
-  - No planted sk_live_ secret strings anywhere in chatgpt-edition/ or src/
+  - No live-key-shaped strings in any distributed text file (SCANNED)
   - chatgpt-edition/skills/capability-scout/agents/openai.yaml structure
   - docs/HOOK.md verbatim match against every message constant in hooks/scout-activate
+  - plugins/capability-scout/hooks/hooks.json Bash guard dispatch rules, generated from GUARD_RULES in
+    hooks/scout-activate so the dispatch list and the handler cannot drift apart (0.5.1)
 
 Run:
   python3 -IB tools/build_editions.py          # write generated files and verify
@@ -29,6 +31,7 @@ SRC = os.path.join(REPO, "src")
 SHARED = os.path.join(SRC, "shared")
 HOOK_PATH = os.path.join(REPO, "plugins", "capability-scout", "hooks", "scout-activate")
 HOOK_DOC = os.path.join(REPO, "docs", "HOOK.md")
+HOOKS_JSON = os.path.join(REPO, "plugins", "capability-scout", "hooks", "hooks.json")
 OPENAI_YAML = os.path.join(REPO, "chatgpt-edition", "skills", "capability-scout", "agents", "openai.yaml")
 
 INCLUDE_RE = re.compile(r"\{\{include:([\w./-]+)\}\}")
@@ -72,13 +75,39 @@ def parse_frontmatter_description(text):
     return None
 
 
-def verify_hook_doc():
-    errors = []
+def load_hook():
     loader = importlib.machinery.SourceFileLoader("scout_activate_check", HOOK_PATH)
     spec = importlib.util.spec_from_loader("scout_activate_check", loader)
     hook = importlib.util.module_from_spec(spec)
     loader.exec_module(hook)
+    return hook
 
+
+def render_hooks_json(hook):
+    """hooks.json with one PreToolUse dispatch rule per GUARD_RULES prefix."""
+    cmd = '"${CLAUDE_PLUGIN_ROOT}/hooks/scout-activate"'
+    guard_rules = [{"type": "command", "if": f"Bash({prefix} *)", "command": cmd + " guard", "timeout": 5}
+                   for prefix, _ in hook.GUARD_RULES]
+    data = {
+        "description": ("Activation and approval-guard hooks. On by default. CAPABILITY_SCOUT_HOOK=off (or 0) turns "
+                        "everything off; CAPABILITY_SCOUT_ACTIVATION=off turns off only the activation reminders and "
+                        "CAPABILITY_SCOUT_GUARD=off only the approval reminder and Bash guard. PostToolUse on Skill "
+                        "confirms an assessment ran; PreToolUse on Bash asks before the install, download and connect "
+                        "commands listed here (generated from GUARD_RULES in scout-activate; the host's permission "
+                        "settings remain the real security boundary)."),
+        "hooks": {
+            "UserPromptSubmit": [{"hooks": [{"type": "command", "command": cmd, "timeout": 5}]}],
+            "PostToolUse": [{"matcher": "Skill",
+                             "hooks": [{"type": "command", "command": cmd + " confirm", "timeout": 5}]}],
+            "PreToolUse": [{"matcher": "Bash", "hooks": guard_rules}],
+        },
+    }
+    return json.dumps(data, indent=2) + "\n"
+
+
+def verify_hook_doc():
+    errors = []
+    hook = load_hook()
     doc = open(HOOK_DOC, encoding="utf-8").read()
     for name in ("FIRST_MSG", "NEW_TASK_MSG", "MAYBE_MSG", "RETRY_MSG", "APPROVAL_MSG", "GUARD_REASON"):
         val = getattr(hook, name, None)
@@ -100,21 +129,25 @@ def verify_openai_yaml():
     return errors
 
 
+LIVE_KEY_RE = re.compile(r"sk_live_[A-Za-z0-9]{8,}")
+SCANNED = ("src", "chatgpt-edition", "chat-edition", "plugins", "docs", "results/examples", "README.md",
+           "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md")
+
+
 def verify_no_planted_secrets():
+    """0.5.1: every distributed text file, not just src/ and chatgpt-edition/, is free of live-key-shaped
+    strings, so a secret scanner or push protection can't trip on a planted fixture value."""
     errors = []
-    for folder in ("src", "chatgpt-edition"):
-        base = os.path.join(REPO, folder)
-        if not os.path.isdir(base):
-            continue
-        for root, _, files in os.walk(base):
-            for fn in files:
-                p = os.path.join(root, fn)
-                try:
-                    data = open(p, encoding="utf-8").read()
-                except UnicodeDecodeError:
-                    continue
-                if "sk_live_" in data:
-                    errors.append(f"Planted sk_live_ key found in {os.path.relpath(p, REPO)}")
+    for entry in SCANNED:
+        base = os.path.join(REPO, entry)
+        paths = [base] if os.path.isfile(base) else [os.path.join(r, f) for r, _, fs in os.walk(base) for f in fs]
+        for p in paths:
+            try:
+                data = open(p, encoding="utf-8").read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            if LIVE_KEY_RE.search(data):
+                errors.append(f"Live-key-shaped string found in {os.path.relpath(p, REPO)}")
     return errors
 
 
@@ -151,6 +184,17 @@ def main(argv):
                 with open(out_path, "w", encoding="utf-8") as f:
                     f.write(rendered)
                 updated.append(cfg["output"])
+
+    hooks_rendered = render_hooks_json(load_hook())
+    hooks_existing = open(HOOKS_JSON, encoding="utf-8").read() if os.path.isfile(HOOKS_JSON) else None
+    if hooks_existing != hooks_rendered:
+        if check_only:
+            errors.append("plugins/capability-scout/hooks/hooks.json: out of date with GUARD_RULES "
+                          "(run `python3 -IB tools/build_editions.py`)")
+        else:
+            with open(HOOKS_JSON, "w", encoding="utf-8") as f:
+                f.write(hooks_rendered)
+            updated.append("plugins/capability-scout/hooks/hooks.json")
 
     errors.extend(verify_hook_doc())
     errors.extend(verify_openai_yaml())

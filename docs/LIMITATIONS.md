@@ -6,7 +6,11 @@ Plain statements of what the tests do and do not show, and what Capability Scout
 
 - **One setting.** All live sessions ran in one Linux cloud container, with Claude Code 2.1.318
   (0.4.0, task set `ts-1`), 2.1.322 (0.4.1 and 0.4.2, task sets `ts-2` and `ts-3`) or 2.1.323
-  (0.4.3 to 0.4.6, task sets `ts-4` to `ts-10`), in November 2026. Each session had an empty configuration folder. No connector's tools were
+  (0.4.3 to 0.4.6, task sets `ts-4` to `ts-10`), in November 2026, and 2.1.346 (0.5.0, task set
+  `ts-11`) in December 2026. Each session had its own configuration folder with no skills,
+  plugins or settings from the machine, but with the account's sign-in copied in. Sessions could
+  run `Bash`, and some created files in their fixture copy; the test set-up is not a sandbox (see
+  [TEST_METHOD.md](TEST_METHOD.md#live-activation-test)). No connector's tools were
   loaded, and the only skills were those built into Claude Code plus four plugins that loaded in
   every setup on that machine. Claude Code's `ListConnectors` tool could still list the
   connectors of the signed-in account, and some replies mention that list. Most people's setups
@@ -97,11 +101,17 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   install/download commands returning `permissionDecision: "ask"`. Your host's permission system
   remains the ultimate security boundary.
 - It does not check that a recommended plugin or connector is safe or good. It reports what the
-  marketplace lists and flags returned descriptions as untrusted data.
+  marketplace lists and flags returned descriptions as untrusted data. Its "first-party" mark only
+  means the source URL is exactly `https://github.com/anthropics/<repo>`; it is a hint, not a
+  verified publisher identity.
+- The install guard matches command text. Commands built at run time, scripts that install
+  something, aliases, and tools other than `Bash` are not caught (see [HOOK.md](HOOK.md)).
+- The hook's word rules are written for English. Other languages are not tested and are more
+  likely to be missed.
 - It adds cost. In the live test with the default model, the mean cost per substantive session
   was $0.059 without the plugin, $0.065 with the skill and the hook off, and $0.073 with the
-  published default (+23.6%). With Opus: $0.135, $0.145 and $0.171 (+26.5%). See
+  published default (+23.7%). With Opus: $0.135, $0.145 and $0.171 (+26.5%). See
   [`results/RESULTS.md`](../results/RESULTS.md#cost-by-model-and-arm).
 - `scout-probe` and the hook require `python3` on **macOS, Linux, or WSL**. Native Windows
-  (outside WSL) is not supported in 0.4.7 because state locking uses POSIX `fcntl` and Unix
+  (outside WSL) is not supported because state locking uses POSIX `fcntl` and Unix
   permissions.

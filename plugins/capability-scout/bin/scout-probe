@@ -10,23 +10,32 @@ Side effect outside that storage: `search` runs `claude plugin list --available
 ~/.claude/plugins/ (plugin-catalog-cache.json; on newer versions also
 plugin-directory-cache-v2.json) if they don't exist yet.
 Note: `inventory` is passive by default (plugins and skills only; no MCP server
-processes are started). Pass `--check-mcp` to run `claude mcp list`, whose health
-check briefly starts each approved local stdio MCP server and contacts remote
-servers. It changes no configuration.
+processes are started). `--check-mcp NAME` runs `claude mcp get NAME`, which
+health-checks that one server (it may start its local process or contact its
+remote URL). `--check-mcp` with no name runs `claude mcp list`, which starts every
+approved local stdio server and contacts every remote one. Neither changes any
+configuration, but both start processes or make network calls, so the skill asks
+the user before running them unless the user already asked for that check.
 
 Usage:
-  scout-probe inventory                plugins and skills (passive, no MCP launch)
-  scout-probe inventory --check-mcp    also run live MCP health check (starts stdio servers)
-  scout-probe inventory --costs        also per-plugin always-on token estimate
-  scout-probe search TERM [TERM..]     rank uninstalled marketplace plugins
+  scout-probe inventory                    plugins and skills (passive, no MCP launch)
+  scout-probe inventory --check-mcp NAME   also health-check one named MCP server
+  scout-probe inventory --check-mcp        also health-check every MCP server (starts stdio servers)
+  scout-probe inventory --costs            also per-plugin always-on token estimate (bounded time)
+  scout-probe search TERM [TERM..]         rank uninstalled marketplace plugins
+
+Every section reports a status: "complete", "partial" (some output could not be
+parsed or a time budget ran out), "unavailable" or "not checked".
 """
 import contextlib
+import hashlib
 import json
 import os
 import posixpath
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 
 sys.dont_write_bytecode = True  # keep the plugin folder free of __pycache__
@@ -34,6 +43,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..
 import scout_store  # noqa: E402
 
 CACHE_TTL_S = 6 * 3600
+CATALOG_SCHEMA = 2  # 0.5.1: sources are reduced before caching; older caches are refetched
+COSTS_BUDGET_S = 45.0
 CATALOG_LOCK = ".catalog.lock"
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 TAG_RE = re.compile(r"<[^>]{0,200}>")
@@ -42,12 +53,14 @@ CTRL_RE = re.compile(r"[\x00-\x1f\x7f]+")
 
 def run(args, timeout=60):
     try:
-        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, errors="replace")
         return p.returncode, p.stdout
     except FileNotFoundError:
         return 127, ""
     except subprocess.TimeoutExpired:
         return 124, ""
+    except (OSError, ValueError):
+        return 126, ""  # not executable, permission denied, bad arguments
 
 
 def plugins():
@@ -77,13 +90,39 @@ def plugin_skills(install_path):
         return []
 
 
+def custom_skill_dirs(install_path):
+    """Extra skill folders a plugin declares with "skills" in .claude-plugin/plugin.json (0.5.1).
+    Only relative paths inside the plugin are followed."""
+    manifest = os.path.join(install_path, ".claude-plugin", "plugin.json")
+    try:
+        with open(manifest, encoding="utf-8") as f:
+            data = json.loads(f.read(256 * 1024))
+    except (OSError, ValueError):
+        return []
+    raw = data.get("skills") if isinstance(data, dict) else None
+    paths = [raw] if isinstance(raw, str) else [x for x in raw if isinstance(x, str)] if isinstance(raw, list) else []
+    root = os.path.realpath(install_path)
+    out = []
+    for rel in paths:
+        full = os.path.realpath(os.path.join(install_path, rel))
+        if full.startswith(root + os.sep) and full != os.path.join(root, "skills"):
+            out.append(full)
+    return out
+
+
 def plugin_skill_list(install_path):
     if not isinstance(install_path, str) or not os.path.isabs(install_path):
         return []
     names = plugin_skills(install_path)
+    for d in custom_skill_dirs(install_path):
+        if os.path.isfile(os.path.join(d, "SKILL.md")):
+            names.append(os.path.basename(d))
+            continue
+        with contextlib.suppress(OSError):
+            names.extend(n for n in sorted(os.listdir(d)) if os.path.isfile(os.path.join(d, n, "SKILL.md")))
     if not names and os.path.isfile(os.path.join(install_path, "SKILL.md")):
         names = ["(root SKILL.md)"]
-    return names
+    return sorted(set(names))
 
 
 # Greedy target group splits on the LAST " - " so stdio command flags containing " - " stay in target.
@@ -105,6 +144,12 @@ def classify_mcp_status(status_text):
         return "not-configured"
     if "pending approval" in s_low:
         return "pending-approval"
+    if re.search(r"\bdisabled\b", s_low):
+        return "disabled"
+    if "policy" in s_low or "enterprise" in s_low or "managed" in s_low:
+        return "blocked-by-policy"
+    if "not checked" in s_low or "not started" in s_low:
+        return "not-checked"
     if "proxy" in s_low:
         return "blocked-by-network"
     if "403" in s_low:
@@ -114,13 +159,11 @@ def classify_mcp_status(status_text):
     return "unknown"
 
 
-def mcp_health():
-    code, out = run(["claude", "mcp", "list"], timeout=90)
-    if code != 0:
-        return None
+def parse_mcp_list(out):
+    """(rows, unparsed_count) from `claude mcp list` text output."""
     rows = []
     unparsed = 0
-    for raw in out.splitlines():
+    for raw in (out or "").splitlines():
         line = raw.strip()
         if not line or "Checking MCP" in line or line.lower().startswith("no mcp servers"):
             continue
@@ -129,28 +172,54 @@ def mcp_health():
             unparsed += 1
             continue
         rows.append((m.group("name").strip(), classify_mcp_status(m.group("status"))))
+    return rows, unparsed
+
+
+def mcp_health():
+    """(rows, unparsed) for every configured server, or None if the command failed."""
+    code, out = run(["claude", "mcp", "list"], timeout=90)
+    if code != 0:
+        return None
+    rows, unparsed = parse_mcp_list(out)
     if not rows and unparsed:
         return None
-    return rows
+    return rows, unparsed
 
 
-def always_on_tokens(plugin_id):
+MCP_STATUS_LINE = re.compile(r"^\s*Status:\s*(?P<status>.+?)\s*$", re.M)
+
+
+def mcp_get(name):
+    """(name, state) for one named server via `claude mcp get NAME`, or None if it can't be read."""
+    if not isinstance(name, str) or not name.strip() or name.startswith("-"):
+        return None
+    code, out = run(["claude", "mcp", "get", name], timeout=60)
+    m = MCP_STATUS_LINE.search(out or "")
+    if code != 0 or not m:
+        return None
+    return name, classify_mcp_status(m.group("status"))
+
+
+def always_on_tokens(plugin_id, timeout=60):
     if not isinstance(plugin_id, str) or not plugin_id.strip():
         return "?"
-    code, out = run(["claude", "plugin", "details", plugin_id])
+    code, out = run(["claude", "plugin", "details", plugin_id], timeout=timeout)
     if code != 0:
         return "?"
     m = re.search(r"Always-on:\s+~?([\d.,]+k?)\s*tok", out or "")
     return m.group(1) if m else "?"
 
 
-def inventory(costs, check_mcp=False):
-    out = {"scope": "execution-environment (this machine/container, via claude CLI)"}
+def inventory(costs, check_mcp=False, mcp_name=None):
+    out = {"scope": "execution-environment (this machine/container, via claude CLI)", "status": {}}
     pl = plugins()
     if pl is None:
         out["plugins"] = "unavailable: claude CLI not found or failed"
+        out["status"]["plugins"] = "unavailable"
     else:
         out["plugins"] = []
+        deadline = time.monotonic() + COSTS_BUDGET_S
+        costs_complete = True
         for p in pl:
             row = {
                 "id": p.get("id"),
@@ -159,39 +228,98 @@ def inventory(costs, check_mcp=False):
                 "skills": plugin_skill_list(p.get("installPath")),
             }
             if costs:
-                row["always_on_tok"] = always_on_tokens(p.get("id"))
+                remaining = deadline - time.monotonic()
+                if remaining > 1:
+                    row["always_on_tok"] = always_on_tokens(p.get("id"), timeout=min(30, remaining))
+                else:
+                    row["always_on_tok"] = "?"
+                    costs_complete = False
             out["plugins"].append(row)
+        out["status"]["plugins"] = "complete"
+        if costs:
+            out["status"]["costs"] = "complete" if costs_complete else "partial (time budget ran out)"
     if not check_mcp:
-        out["mcp"] = ("not checked (passive inventory; run 'scout-probe inventory --check-mcp' to "
-                      "health-check approved MCP servers, which briefly starts local stdio servers)")
-    else:
-        rows = mcp_health()
-        if rows is None:
+        out["mcp"] = ("not checked (passive inventory; 'scout-probe inventory --check-mcp NAME' health-checks one "
+                      "server, '--check-mcp' alone checks all; both start processes or contact services, so ask first)")
+        out["status"]["mcp"] = "not checked"
+    elif mcp_name:
+        row = mcp_get(mcp_name)
+        if row is None:
             out["mcp"] = "unavailable"
+            out["status"]["mcp"] = "unavailable"
         else:
+            out["mcp"] = {row[1]: [row[0]]}
+            out["status"]["mcp"] = "complete (one server)"
+    else:
+        res = mcp_health()
+        if res is None:
+            out["mcp"] = "unavailable"
+            out["status"]["mcp"] = "unavailable"
+        else:
+            rows, unparsed = res
             summary = {}
             for name, state in rows:
                 summary.setdefault(state, []).append(name)
             out["mcp"] = {k: (v if k == "ok" or len(v) <= 6 else v[:6] + [f"+{len(v) - 6} more"])
                           for k, v in summary.items()}
             out["mcp_counts"] = {k: len(v) for k, v in summary.items()}
+            out["status"]["mcp"] = "complete" if not unparsed else f"partial ({unparsed} unparsed lines)"
     out["note"] = ("Session tool list and ToolSearch in context are authoritative for what is callable now. "
                    "'loaded' plugins can still have failing MCP servers.")
     print(json.dumps(out, separators=(",", ":")))
 
 
 def valid_catalog(c):
-    return (isinstance(c, dict) and isinstance(c.get("installed"), list)
+    return (isinstance(c, dict) and c.get("v") == CATALOG_SCHEMA and isinstance(c.get("installed"), list)
             and isinstance(c.get("available"), list)
             and all(isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("d"), str)
                     and isinstance(p.get("src"), str) for p in c["available"]))
 
 
+SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+
+
+def safe_source(raw):
+    """A short, non-sensitive label for a marketplace source (0.5.1).
+
+    URLs keep only scheme, host and the first two path segments (owner/repo), with user info, port,
+    query and fragment dropped; local paths become "local path"; anything else becomes "". This runs
+    before anything is cached or printed, so a token in a URL or a private folder name never reaches
+    the cache file or the model."""
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    raw = raw.strip()
+    if raw.startswith(("/", "./", "../", "~")) or re.match(r"^[A-Za-z]:[\\/]", raw) or raw.startswith("file:"):
+        return "local path"
+    m = re.match(r"^git@([A-Za-z0-9.-]+):([^/\s]+)/([^/\s]+?)(?:\.git)?$", raw)
+    if m:
+        raw = f"https://{m.group(1)}/{m.group(2)}/{m.group(3)}"
+    try:
+        u = urllib.parse.urlsplit(raw)
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return ""
+    if u.scheme.lower() not in ("https", "http") or not host:
+        return ""
+    segs = [seg for seg in u.path.split("/") if seg][:2]
+    if segs and segs[-1].endswith(".git"):
+        segs[-1] = segs[-1][:-4]
+    if not all(SAFE_SEGMENT.match(seg) for seg in segs):
+        return ""
+    return "/".join([f"{u.scheme.lower()}://{host}"] + segs)
+
+
 def extract_source(raw_source):
     if isinstance(raw_source, dict):
-        return str(raw_source.get("url") or raw_source.get("path") or "")
+        if isinstance(raw_source.get("repo"), str) and raw_source.get("source") in ("github", None):
+            repo = raw_source["repo"].strip().strip("/")
+            parts = repo.split("/")
+            if len(parts) == 2 and all(SAFE_SEGMENT.match(x) for x in parts):
+                return f"https://github.com/{parts[0]}/{parts[1]}"
+            return ""
+        return safe_source(str(raw_source.get("url") or raw_source.get("path") or ""))
     if isinstance(raw_source, str):
-        return raw_source
+        return safe_source(raw_source)
     return ""
 
 
@@ -211,12 +339,21 @@ def fetch_catalog():
         "d": str(p.get("description") or "")[:300],
         "src": extract_source(p.get("source")),
     } for p in raw_available if isinstance(p, dict) and isinstance(p.get("pluginId"), str) and p.get("pluginId")]
-    return {"installed": installed, "available": available}
+    return {"v": CATALOG_SCHEMA, "installed": installed, "available": available}
+
+
+def cache_name():
+    """catalog-<fingerprint>.json: one cache per Claude config folder, so switching CLAUDE_CONFIG_DIR or
+    HOME doesn't reuse another configuration's marketplace list. The fingerprint is a digest."""
+    cfg = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return "catalog-" + hashlib.sha256(os.path.abspath(cfg).encode()).hexdigest()[:16] + ".json"
 
 
 def catalog():
+    """(catalog, from_cache). from_cache is True, False, or "stale" when another probe is fetching and
+    an older cache was used instead of fetching the same list twice."""
     d = scout_store.private_dir()
-    path = os.path.join(d, "catalog.json") if d else None
+    path = os.path.join(d, cache_name()) if d else None
     if path:
         cached = scout_store.read_json(path, max_age_s=CACHE_TTL_S)
         if valid_catalog(cached):
@@ -232,28 +369,37 @@ def catalog():
                 scout_store.write_json(path, slim)
                 return slim, False
         except scout_store.LockUnavailable:
-            pass
+            stale = scout_store.read_json(path)
+            if valid_catalog(stale):
+                return stale, "stale"
+            return None, False  # another probe is fetching; report unavailable rather than fetch twice
     slim = fetch_catalog()
     return (slim, False) if slim is not None else (None, False)
 
 
 def is_first_party_source(url):
-    """True only for canonical HTTPS github.com/anthropics/<repo> URLs without traversal or @ tricks."""
+    """A hint, not verified identity: True only for exactly https://github.com/anthropics/<repo>
+    (optional .git or trailing slash), with no port, user info, query, fragment, traversal or subpage."""
     if not isinstance(url, str) or not url.strip():
         return False
     try:
-        u = urllib.parse.urlparse(url.strip())
+        u = urllib.parse.urlsplit(url.strip())
+        port = u.port
     except ValueError:
         return False
-    if u.scheme.lower() != "https" or "@" in u.netloc:
+    if u.scheme.lower() != "https" or "@" in u.netloc or port is not None or u.query or u.fragment:
         return False
-    if (u.hostname or "").lower() != "github.com":
+    if u.netloc.lower() != "github.com":
         return False
     raw_parts = [seg for seg in u.path.split("/") if seg]
     if any(seg in (".", "..") or "@" in seg for seg in raw_parts):
         return False
-    norm_parts = [seg for seg in posixpath.normpath(u.path).split("/") if seg and seg != "."]
-    return len(norm_parts) >= 2 and norm_parts[0].lower() == "anthropics"
+    if posixpath.normpath(u.path or "/") != u.path.rstrip("/") and u.path not in ("", "/"):
+        return False
+    if raw_parts and raw_parts[-1].endswith(".git"):
+        raw_parts[-1] = raw_parts[-1][:-4]
+    return (len(raw_parts) == 2 and raw_parts[0].lower() == "anthropics"
+            and bool(SAFE_SEGMENT.match(raw_parts[1])))
 
 
 def sanitize_desc(text):
@@ -304,17 +450,19 @@ def search(terms):
             continue
         score = score_plugin(clean_terms, p["id"], p["d"])
         if score:
-            fp = is_first_party_source(p["src"])
-            hits.append((score + (1 if fp else 0), p, fp))
-    hits.sort(key=lambda h: (-h[0], h[1]["id"]))
+            # 0.5.1: no score bonus for an Anthropic-looking URL; it only breaks ties, since a URL is not
+            # proof of publisher identity.
+            hits.append((score, p, is_first_party_source(p["src"])))
+    hits.sort(key=lambda h: (-h[0], not h[2], h[1]["id"]))
     print(json.dumps({
         "scope": "marketplace (configured marketplaces only)",
         "catalog_size": len(cat["available"]),
         "from_cache": cached,
         "installed": installed,
         "untrusted_descriptions": True,
+        "first_party_is_a_hint": True,
         "top": [{
-            "id": p["id"],
+            "id": sanitize_desc(p["id"])[:100],
             "first_party": fp,
             "source": p["src"] or "unknown",
             "desc": sanitize_desc(p["d"]),
@@ -329,7 +477,13 @@ def main(argv):
         print(__doc__)
         return 0
     if argv[1] == "inventory":
-        inventory("--costs" in argv[2:], check_mcp="--check-mcp" in argv[2:])
+        rest = argv[2:]
+        name = None
+        if "--check-mcp" in rest:
+            i = rest.index("--check-mcp")
+            if i + 1 < len(rest) and not rest[i + 1].startswith("--"):
+                name = rest[i + 1]
+        inventory("--costs" in rest, check_mcp="--check-mcp" in rest, mcp_name=name)
     elif argv[1] == "search" and len(argv) > 2:
         search(argv[2:])
     else:

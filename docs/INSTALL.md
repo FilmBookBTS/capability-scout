@@ -105,7 +105,9 @@ The plugin writes no settings, permissions, plugin records or marketplace entrie
 ## Uninstall
 
 - Chat edition: delete the skill in **Settings**, **Capabilities**.
-- ChatGPT / Codex edition: disable or remove `capability-scout` in Plugins / Codex (`codex plugin marketplace remove capability-scout`).
+- ChatGPT / Codex edition: disable or remove `capability-scout` in **Plugins**. In Codex, run
+  `codex plugin remove capability-scout@capability-scout`, then, to drop the marketplace too,
+  `codex plugin marketplace remove capability-scout`.
 - Plugin: `claude plugin uninstall capability-scout`. This deletes the plugin's data folder.
   Also delete `<temp folder>/capability-scout-<user id>` if it exists (the probe's cache when run
   from a shell).

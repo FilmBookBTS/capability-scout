@@ -17,6 +17,7 @@ committed summary can never disagree with the ledger.
 Rates use the Wilson score interval at 95%. Repeated runs of the same task are not independent,
 so the interval is narrower than it should be; RESULTS.md says so next to every table.
 """
+import contextlib
 import csv
 import json
 import math
@@ -117,6 +118,8 @@ def bar_rows(rows, flt):
     for r in rows:
         if flt.get("batch") and batch_of(r) != flt["batch"]:
             continue
+        if flt.get("batches") and batch_of(r) not in flt["batches"]:
+            continue  # 0.5.1: historical bars are pinned to their batches, so later reruns can't join them
         if flt.get("batch_contains") and flt["batch_contains"] not in batch_of(r):
             continue
         if flt.get("task_set") and r["task_set_version"] != flt["task_set"]:
@@ -373,17 +376,26 @@ def live_section(rows):
                  f"{sum('invalid:' in r['notes'] for r in rs)} | {cost:.2f} | {cost / len(rs):.4f} |")
         if m.get("order") and not m.get("resumes"):
             rs = rs + [r for c in children.get(bt, []) for r in by_batch[c]]
-            want = defaultdict(int)
-            for _, task, arm, model, _rep in m["order"]:
-                want[(task, arm, model)] += 1
-            got = defaultdict(int)
+            # 0.5.1 (Codex audit F17): reconcile by planned sequence number, so a missing model's cell
+            # can't be hidden by the other model's rows for the same task and arm.
             arm_label = {k: v["label"] for k, v in m.get("arms", {}).items()}
+            got_seq = defaultdict(int)
             for r in rs:
-                got[(r["task_id"], r["arm"])] += 1
-            for (task, arm, model), n in sorted(want.items()):
-                g = got[(task, arm_label.get(arm, arm))]
-                if g < n:
-                    missing_cells.append(f"| {bt} | {model} | {arm_label.get(arm, arm)} | {task} | {g} of {n} |")
+                with contextlib.suppress(ValueError, IndexError):
+                    got_seq[int(r["run_id"].rsplit(":", 1)[1])] += 1
+            want = defaultdict(int)
+            have = defaultdict(int)
+            for seq, task, arm, model, _rep in m["order"]:
+                cell = (task, arm, model)
+                want[cell] += 1
+                have[cell] += min(1, got_seq.get(seq, 0))
+            for cell, n in sorted(want.items()):
+                task, arm, model = cell
+                if have[cell] < n:
+                    missing_cells.append(f"| {bt} | {model} | {arm_label.get(arm, arm)} | {task} | {have[cell]} of {n} |")
+            dupes = sorted(q for q, n in got_seq.items() if n > 1)
+            if dupes:
+                missing_cells.append(f"| {bt} | - | - | duplicate sequence numbers: {', '.join(map(str, dupes[:10]))} | - |")
     L.append("")
     if missing_cells:
         L += ["Incomplete cells (fewer sessions recorded than planned):", "",
@@ -402,6 +414,9 @@ def svg_chart(spec, rows):
     bars = []
     for b in spec["bars"]:
         rs = bar_rows(rows, b["filter"])
+        if spec.get("expected_sessions_per_bar") and len(rs) != spec["expected_sessions_per_bar"]:
+            raise SystemExit(f"chart bar {b['label']!r} has {len(rs)} sessions; its caption says "
+                             f"{spec['expected_sessions_per_bar']}")
         k = sum(r["activated"] == "true" for r in rs)
         bars.append((b["label"], k, len(rs)))
     W, H, left, bottom, top = spec.get("width", 640), 400, 70, 70, 70

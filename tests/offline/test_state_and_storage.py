@@ -184,7 +184,10 @@ try:
 
     # Catalog cache poisoning: malformed cache is rejected.
     check(not probe.valid_catalog({"installed": [], "available": [{"id": 1}]}), "malformed catalog cache is rejected")
-    check(probe.valid_catalog({"installed": [], "available": [{"id": "x@y", "d": "", "src": ""}]}), "well-formed catalog accepted")
+    check(probe.valid_catalog({"v": probe.CATALOG_SCHEMA, "installed": [], "available": [{"id": "x@y", "d": "", "src": ""}]}),
+          "well-formed catalog accepted")
+    check(not probe.valid_catalog({"installed": [], "available": [{"id": "x@y", "d": "", "src": ""}]}),
+          "0.5.1: a catalog cached by an older version (no schema version) is refetched")
 
     # End to end: real hook processes, concurrent sessions sharing a session id.
     env = dict(os.environ, CAPABILITY_SCOUT_HOOK="on", CLAUDE_PLUGIN_DATA=os.path.join(root, "e2e"))
