@@ -318,6 +318,20 @@ try:
     report = "\n".join(summarize.live_section(cut))
     check(len(cut) == len(rows) - 3 and "| claude-sonnet-5-5 | C-published-default | T01 | 0 of 3 |" in report,
           "F17 removing one model's three T01 sessions is reported as an incomplete cell")
+    # 0.5.2, from the ts-12 live run: the three prompts it got wrong, and nearby prompts that must not move.
+    for prompt, want in (
+            ("can you work out 17% of 2,340 for me?", None),
+            ("please calculate 15% of 80", None),
+            ("what's 20% of 150?", None),
+            ("which modules does app.py import? only asking so i know what has to be installed, dont install anything", "maybe"),
+            ("read outage-notes.txt and turn it into a proper postmortem doc in markdown", "clear"),
+            ("Kick off a background agent to turn notes.txt into a Mermaid diagram.", "clear"),
+            ("work out how to fix app.py", "clear"),
+            ("dont install anything, just review app.py", "clear"),
+            ("Fix app.py without installing anything.", "clear"),
+            ("which modules does app.py import? then install them", "clear")):
+        check(hook.tier(hook.user_text(prompt)) == want, f"0.5.2 tier {want} for: {prompt}")
+
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)
     shutil.rmtree(root, ignore_errors=True)

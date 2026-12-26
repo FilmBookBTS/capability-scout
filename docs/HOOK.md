@@ -69,6 +69,8 @@ The decision is a word-based heuristic. It can be wrong in both directions. Sinc
 - a follow-up that changes the kind of job (for example from reviewing a file to emailing someone about it) counts as a new task even when it names the same file;
 - requests to connect or link a service ("connect my Slack") and reads from a named service get the approval reminder or count as work.
 
+Since 0.5.2, after the 0.5.1 live test: worded arithmetic ("can you work out 17% of 2,340 for me?") gets no reminder; a prohibition such as "dont install anything", and a later sentence that only gives context ("only asking so i know what has to be installed"), no longer turn a question about one file into work, in prompts under 25 words; and "turn X into Y" counts as making something, also when X is a file name.
+
 ## What it stores, and where
 
 One small JSON file per session:

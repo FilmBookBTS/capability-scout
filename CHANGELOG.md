@@ -2,6 +2,15 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## 0.5.2 - 2026-12-26
+
+Hook fixes for the three ts-12 prompts that the 0.5.1 live test got wrong. Not tested live; ts-12 is no longer a held-out set for this version, because these fixes were made after seeing it.
+
+- Worded arithmetic ("can you work out 17% of 2,340 for me?", "calculate 15% of 80") is trivial: no reminder (ts-12 `C13`, 1 false trigger in 6 sessions).
+- A prohibition ("dont install anything") is left out before deciding, and in prompts under 25 words a later sentence with no action, judgement, question or named thing is left out too, so a question about one file stays a look-up (ts-12 `L07`, 4 false triggers in 6 sessions; now the conditional reminder).
+- "turn X into Y" counts as making something, and also matches when X is a file name ("turn notes.txt into"): ts-12 `T06` and ts-7 `H05` now get the directive reminder (Sonnet skipped the skill in all 3 `T06` sessions under the conditional one). `test_hook_tiers` expectation for "grab report.txt and turn it into a summary of the root cause" changed from maybe to clear accordingly.
+- Checked offline against every task set (ts-1 to ts-12): apart from the prompts above, only ts-12 `L04` and `L11` (look-ups) change, from the conditional reminder to none; no substantive prompt loses a reminder.
+
 ## 0.5.1 - 2026-12-26
 
 Fixes from an independent audit of 0.5.0 run with OpenAI's Codex CLI (read-only) on 2026-12-26. Finding numbers (F01 to F25) refer to that report. Live held-out test on 2026-12-26 (task set ts-12, 192 sessions): all five pass criteria met; see `docs/ANALYSIS_PLAN_0.5.1.md`.

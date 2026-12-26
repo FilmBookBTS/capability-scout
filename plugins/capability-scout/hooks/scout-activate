@@ -44,6 +44,9 @@ tool-use ids are stored as digests); approval reminders survive storage failures
 reset instead of crashing; pasted_content blocks are treated as pasted material; connector requests
 that name a file, "Connect Slack", inventory questions with lists, mixed "What is X? Install it."
 messages, polite conversions and same-file/different-purpose follow-ups are handled.
+0.5.2 (from the ts-12 live run): worded arithmetic ("can you work out 17% of 2,340") is trivial; a
+prohibition ("dont install anything") and a later context-only sentence no longer make a one-file
+question into work; "turn X into Y" counts as making something, also when X is a file name.
 
 Only the user's own request counts: pasted material (commands, code, quotes, tables, long
 documents) and prohibitions ("don't install anything") trigger neither message. Approving or
@@ -89,7 +92,10 @@ ARTIFACT = re.compile(
 TRIVIAL = re.compile(
     r"^\s*(hi|hello|hey|thanks|thank you|ok|okay|yes|no|yep|nope|sure|great|cool|got it|"
     r"sounds good|go ahead|do it|continue|stop)\b[\s.!?]*$|^\s*[\d\s+\-*/().x×÷=^%]+\??\s*$|"
-    r"^\s*what(?:'s| is)\s+\(*[\d.,]+\)*(?:\s*(?:[+\-*/x×÷=^%]|times|plus|minus|divided by)\s*\(*[\d.,]+\)*)*\s*\??\s*$",
+    r"^\s*what(?:'s| is)\s+\(*[\d.,]+\)*(?:\s*(?:[+\-*/x×÷=^%]|times|plus|minus|divided by)\s*\(*[\d.,]+\)*)*\s*\??\s*$|"
+    # 0.5.2: "work out 17% of 2,340 for me", "calculate 15% of 80", "what's 20% of 150?"
+    r"^\s*(?:work\s+out|calculate|compute|figure\s+out|what(?:'s| is))\s+\(*[\d.,]+%?\)*"
+    r"(?:\s*(?:%|[+\-*/x×÷^]|of|times|plus|minus|divided by)\s*\(*[\d.,]+%?\)*)+(?:\s+for\s+me)?\s*[?.!]*\s*$",
     re.I)
 STOP = set("""a an the and or but for with this that these those our your my their its from into
 onto then than them they what which who why how when where is are was were be been being do does
@@ -445,7 +451,7 @@ def is_question(c):
     return c.rstrip().endswith("?") or bool(QUESTION.match(c) and not IMPERATIVE_DO.match(c))
 
 
-TURN_INTO = re.compile(r"\bturn\s+(?:\w+\s+){0,3}?into\b", re.I)
+TURN_INTO = re.compile(r"\bturn\s+(?:\S+\s+){0,3}?into\b", re.I)  # 0.5.2: \S, so "turn notes.txt into"
 TAIL = re.compile(r"([.?!])\s+([^.?!]{1,60})[.?!]?\s*$")
 
 
@@ -514,7 +520,7 @@ def maybe_work(p):
     """Not counted as work by the word rules, but asks for something to be made: let Claude judge."""
     p = p.strip()
     bare = PLEASE_LEAD.sub("", POLITE.sub("", p))
-    if not p or is_trivial(p) or CONVERSION.match(bare) or names_capability(bare) or len(p.split()) < 4:
+    if not p or is_trivial(p) or is_trivial(bare) or CONVERSION.match(bare) or names_capability(bare) or len(p.split()) < 4:
         return False
     c = core_text(p)
     if file_lookup(c) or file_lookup(base_verbs(c)) or (is_question(c) and not POLITE.match(p)):
@@ -522,19 +528,38 @@ def maybe_work(p):
     return makes_something(c)
 
 
+# 0.5.2: a prohibition ("dont install anything") asks for nothing, and a later sentence that only
+# gives context ("only asking so i know what has to be installed") does not turn a one-file question
+# into work. Prompts of 25 words or more keep every sentence. A later sentence is kept when it has an action word, a judgement word, starts a question
+# or names something concrete.
+ANY_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
+
+
+def focus(text):
+    """A short prompt without prohibitions and without later sentences that only give context."""
+    t = NEG_OBTAIN.sub(" ", text)
+    t = re.sub(r"\s*,\s*(?=[.?!]|$)", "", re.sub(r"[ \t]{2,}", " ", t)).strip()
+    parts = [x for x in ANY_SENTENCE_SPLIT.split(t) if x.strip()]
+    if len(parts) < 2 or len(text.split()) >= 25:  # a request this long counts as work anyway
+        return t or text
+    kept = [parts[0]] + [x for x in parts[1:] if ACTION.search(x) or QUALITY.search(x) or QUESTION.match(x)
+                         or ARTIFACT.search(x) or SPECIFIC.search(x)]
+    return " ".join(kept)
+
+
 def tier(prompt):
     """'clear', 'maybe' or None, for the user's own text."""
     if is_request(prompt):
         if is_long(prompt):
             return "clear"
-        text = instruction_text(prompt)
+        text = focus(instruction_text(prompt))
         core = without_tail(core_text(text))
         if inventory_query(core) or external_connector_read(core):
             return "clear"
         if file_lookup(core_text(text)) or file_lookup(base_verbs(core_text(text))):
             return None
         return "clear" if clear_work(text) else "maybe"
-    return "maybe" if maybe_work(instruction_text(prompt)) else None
+    return "maybe" if maybe_work(focus(instruction_text(prompt))) else None
 
 
 def names_capability(p):
@@ -592,7 +617,7 @@ def is_request(prompt):
     so a pasted procedure or document doesn't count just because it is long."""
     if is_long(prompt):
         return bool(request_lines(prompt))
-    return is_substantive(instruction_text(prompt))
+    return is_substantive(focus(instruction_text(prompt)))
 
 
 def request_lines(prompt):
@@ -651,6 +676,9 @@ def is_substantive(prompt):
     if LOOKUP.match(p) and not (artifact or THE_ARTIFACT.search(p)):
         return False
     action = bool(ACTION.search(p))
+    # 0.5.2: "read notes.txt and turn it into a postmortem doc" makes something.
+    if TURN_INTO.search(p) and (artifact or THE_ARTIFACT.search(p)):
+        return True
     # An imperative ("Audit our dependencies.") is a task even when it is short.
     if len(words) >= 3 and ACTION.match(p) and (artifact or not SOFT_VERB.match(p)):
         return True

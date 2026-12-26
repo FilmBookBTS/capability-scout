@@ -1,6 +1,6 @@
 {
   "name": "capability-scout",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Checks which skills, plugins, and connected apps work before substantive work, picks the best option per task part, and flags gaps without installing anything.",
   "author": {
     "name": "Polyperchon LLC"
