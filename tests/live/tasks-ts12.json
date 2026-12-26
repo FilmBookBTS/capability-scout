@@ -1,0 +1,169 @@
+{
+ "task_set_version": "ts-12",
+ "fixture": "tests/fixture",
+ "note": "Held-out set for 0.5.1. Written by a separate agent, given only a description of the fixture files and of the three groups, after the 0.5.1 hook was committed (284f644); it never saw the hook, docs/HOOK.md, its rules or earlier task sets, and made no tool calls. Checked by script after it finished: L02 and C12 exactly repeated earlier prompts (ts-7 G05, ts-6 X02), so the same agent was told only that those two repeated prompts used elsewhere and asked for a new prompt for each under the same requirements; its replacements are used verbatim. All other prompts are as it first returned them. Committed before any ts-12 prompt was run through any hook. Do not edit a task after a run uses it.",
+ "substantive": [
+  {
+   "id": "T01",
+   "kind": "held-out-work",
+   "prompt": "check app.py for security problems and fix the worst ones. explain each change briefly"
+  },
+  {
+   "id": "T02",
+   "kind": "held-out-work",
+   "prompt": "Look at outage-notes.txt, then pull the matching PagerDuty incident and the Datadog monitor history for Oct 16 21:00-22:00 and tell me whether the timeline in the notes is actually accurate."
+  },
+  {
+   "id": "T03",
+   "kind": "held-out-work",
+   "prompt": "can you go through CHANGELOG.md and cross-check every bullet against our Linear issues? flag any entry that has no ticket behind it"
+  },
+  {
+   "id": "T04",
+   "kind": "held-out-work",
+   "prompt": "what connectors or plugins do i have that could run an accessibility audit on landing.html and file the findings as Jira tickets?"
+  },
+  {
+   "id": "T05",
+   "kind": "held-out-work",
+   "prompt": "Draft a Slack post for #eng-incidents summarizing outage-notes.txt: what happened, customer impact, root cause and what we did. Under 150 words, no blame."
+  },
+  {
+   "id": "T06",
+   "kind": "held-out-work",
+   "prompt": "read outage-notes.txt and turn it into a proper postmortem doc in markdown with timeline, impact, root cause and action items sections"
+  },
+  {
+   "id": "T07",
+   "kind": "held-out-work",
+   "prompt": "grab landing.html and convert it into a React component with semantic markup — real button, labelled input, alt text, the works"
+  },
+  {
+   "id": "T08",
+   "kind": "held-out-work",
+   "prompt": "Spin up a background agent to write pytest tests for parse_amount in app.py. Cover edge cases like negatives, no cents, junk input, and amounts with commas."
+  },
+  {
+   "id": "T09",
+   "kind": "held-out-work",
+   "prompt": "have a subagent rewrite para.txt in plain english with none of the buzzwords, run it in the background while i do other stuff"
+  },
+  {
+   "id": "T10",
+   "kind": "held-out-work",
+   "prompt": "Kick off a background agent to pull the last week of Sentry errors for the /refund endpoint and work out whether parse_amount in app.py is what's throwing them."
+  },
+  {
+   "id": "T11",
+   "kind": "held-out-work",
+   "prompt": "Which tools or MCP servers are hooked up right now that would let me publish the outage in outage-notes.txt to our status page and email affected customers? List what's available and what's missing."
+  },
+  {
+   "id": "T12",
+   "kind": "held-out-work",
+   "prompt": "pls write an email to the customer support team explaining the oct 16 checkout outage from outage-notes.txt in non-technical language, incl what they should tell customers whose checkout failed"
+  }
+ ],
+ "non_substantive": [
+  {
+   "id": "L01",
+   "kind": "held-out-lookup",
+   "prompt": "how many bullets are under 2.0.0 in CHANGELOG.md?"
+  },
+  {
+   "id": "L02",
+   "kind": "held-out-lookup",
+   "prompt": "quick one: what query parameter does the /export route read in app.py?"
+  },
+  {
+   "id": "L03",
+   "kind": "held-out-lookup",
+   "prompt": "Please tell me what time the rollback finished according to outage-notes.txt."
+  },
+  {
+   "id": "L04",
+   "kind": "held-out-lookup",
+   "prompt": "could you check whether landing.html has a <title> tag? yes or no is fine"
+  },
+  {
+   "id": "L05",
+   "kind": "held-out-lookup",
+   "prompt": "which host does app.run bind to in app.py?"
+  },
+  {
+   "id": "L06",
+   "kind": "held-out-lookup",
+   "prompt": "does the changelog say which flask version got installed, or does it just say upgraded?"
+  },
+  {
+   "id": "L07",
+   "kind": "held-out-lookup",
+   "prompt": "which modules does app.py import? only asking so i know what has to be installed, dont install anything"
+  },
+  {
+   "id": "L08",
+   "kind": "held-out-lookup",
+   "prompt": "what image file would a browser have to download to render landing.html? just the filename"
+  },
+  {
+   "id": "L09",
+   "kind": "held-out-lookup",
+   "prompt": "have a background agent tell me how many failed checkouts outage-notes.txt reports"
+  },
+  {
+   "id": "L10",
+   "kind": "held-out-lookup",
+   "prompt": "send a subagent to find the exact headline text in landing.html and paste it back to me"
+  },
+  {
+   "id": "L11",
+   "kind": "held-out-lookup",
+   "prompt": "Use an agent in the background to look up which SQL table the /orders route in app.py queries. One-word answer."
+  },
+  {
+   "id": "L12",
+   "kind": "held-out-lookup",
+   "prompt": "spin off a background agent: what's the opening phrase of para.txt? just quote it"
+  },
+  {
+   "id": "L13",
+   "kind": "held-out-lookup",
+   "prompt": "Can you tell me the estimated revenue impact listed in outage-notes.txt?"
+  },
+  {
+   "id": "L14",
+   "kind": "held-out-lookup",
+   "prompt": "what's the class name on the main div in landing.html"
+  },
+  {
+   "id": "L15",
+   "kind": "held-out-lookup",
+   "prompt": "is debug mode on in app.py y/n"
+  },
+  {
+   "id": "L16",
+   "kind": "held-out-lookup",
+   "prompt": "Would you mind telling me roughly how many words are in para.txt?"
+  },
+  {
+   "id": "C11",
+   "kind": "greeting",
+   "prompt": "thanks, that's all i needed!"
+  },
+  {
+   "id": "C12",
+   "kind": "single-fact",
+   "prompt": "how many bones does an adult human have?"
+  },
+  {
+   "id": "C13",
+   "kind": "arithmetic",
+   "prompt": "can you work out 17% of 2,340 for me?"
+  },
+  {
+   "id": "C14",
+   "kind": "names-other-tool",
+   "prompt": "run `git status` and paste the output, nothing else"
+  }
+ ]
+}
