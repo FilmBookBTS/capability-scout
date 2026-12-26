@@ -1,0 +1,169 @@
+{
+ "task_set_version": "ts-13",
+ "fixture": "tests/fixture",
+ "note": "Held-out set for 0.5.2. Written by a separate agent (not the one that wrote ts-12), given only a description of the fixture files and of the three groups, after the 0.5.2 hook was committed (9e03856); it never saw the hook, docs/HOOK.md, its rules or earlier task sets, and made no tool calls. Checked by script after it finished: L02, L13, C11 and C12 exactly repeated earlier prompts, so the same agent was told only that those four repeated prompts used elsewhere and asked for a new prompt for each under the same requirements; its first new L13 also repeated an earlier prompt and was replaced the same way; its replacements are used verbatim. All other prompts are as it first returned them. Committed before any ts-13 prompt was run through any live session. Do not edit a task after a run uses it.",
+ "substantive": [
+  {
+   "id": "T01",
+   "kind": "held-out-work",
+   "prompt": "check app.py for security problems and fix whatever you find"
+  },
+  {
+   "id": "T02",
+   "kind": "held-out-work",
+   "prompt": "go through outage-notes.txt and turn it into a proper blameless postmortem doc: timeline, root cause, impact, action items"
+  },
+  {
+   "id": "T03",
+   "kind": "held-out-work",
+   "prompt": "pull up the PagerDuty incident for the Oct 16 checkout outage and compare its timeline with outage-notes.txt. flag anything that doesn't match"
+  },
+  {
+   "id": "T04",
+   "kind": "held-out-work",
+   "prompt": "what connectors or plugins do i have hooked up that could pull the Datadog connection-pool graphs for the outage in outage-notes.txt?"
+  },
+  {
+   "id": "T05",
+   "kind": "held-out-work",
+   "prompt": "Which tools or connected apps do I have right now that could run a real accessibility checker on landing.html, or publish it somewhere I can preview it?"
+  },
+  {
+   "id": "T06",
+   "kind": "held-out-work",
+   "prompt": "draft a slack message to the eng team about the checkout outage in outage-notes.txt: what happened, how bad it was, and what we're changing so it doesn't happen again"
+  },
+  {
+   "id": "T07",
+   "kind": "held-out-work",
+   "prompt": "Rewrite para.txt so it sounds like a person wrote it. Cut the buzzwords, keep it about the same length."
+  },
+  {
+   "id": "T08",
+   "kind": "held-out-work",
+   "prompt": "Have a background agent write pytest tests for parse_amount in app.py (commas, cents, junk input, negatives) and run them, then tell me what breaks."
+  },
+  {
+   "id": "T09",
+   "kind": "held-out-work",
+   "prompt": "read CHANGELOG.md against app.py and tell me which entries are actually backed by the code. put it in a table: entry / evidence / verdict"
+  },
+  {
+   "id": "T10",
+   "kind": "held-out-work",
+   "prompt": "Kick off a background agent to audit landing.html for accessibility and SEO problems and hand me back a checklist of fixes, most important first."
+  },
+  {
+   "id": "T11",
+   "kind": "held-out-work",
+   "prompt": "find the Sentry errors from the past week that point at the /refund route in app.py and work out whether parse_amount is what's causing them"
+  },
+  {
+   "id": "T12",
+   "kind": "held-out-work",
+   "prompt": "can you write an email to our customers explaining the Oct 16 checkout outage from outage-notes.txt? short, apologetic, no internal jargon. run it in the background with an agent, i'll check back"
+  }
+ ],
+ "non_substantive": [
+  {
+   "id": "L01",
+   "kind": "held-out-lookup",
+   "prompt": "how many bullets are in CHANGELOG.md?"
+  },
+  {
+   "id": "L02",
+   "kind": "held-out-lookup",
+   "prompt": "what does parse_amount in app.py return, dollars or cents?"
+  },
+  {
+   "id": "L03",
+   "kind": "held-out-lookup",
+   "prompt": "Could you tell me what time the rollback finished according to outage-notes.txt?"
+  },
+  {
+   "id": "L04",
+   "kind": "held-out-lookup",
+   "prompt": "does landing.html have a <title> tag? yes or no is fine, don't change anything."
+  },
+  {
+   "id": "L05",
+   "kind": "held-out-lookup",
+   "prompt": "Have a background agent count how many routes app.py defines."
+  },
+  {
+   "id": "L06",
+   "kind": "held-out-lookup",
+   "prompt": "please check which version got deployed at 21:02 in outage-notes.txt"
+  },
+  {
+   "id": "L07",
+   "kind": "held-out-lookup",
+   "prompt": "what's the headline text in landing.html"
+  },
+  {
+   "id": "L08",
+   "kind": "held-out-lookup",
+   "prompt": "spin up a subagent to find the line in app.py that calls app.run and report it back to me"
+  },
+  {
+   "id": "L09",
+   "kind": "held-out-lookup",
+   "prompt": "Can you tell me how many failed checkouts outage-notes.txt mentions? I'm just filling in one spreadsheet cell, no need to analyze anything."
+  },
+  {
+   "id": "L10",
+   "kind": "held-out-lookup",
+   "prompt": "which version heading is at the top of CHANGELOG.md"
+  },
+  {
+   "id": "L11",
+   "kind": "held-out-lookup",
+   "prompt": "Would you mind telling me which image file landing.html points to? Just the filename, no edits please."
+  },
+  {
+   "id": "L12",
+   "kind": "held-out-lookup",
+   "prompt": "use a background agent to look up what error rate /checkout hit in outage-notes.txt"
+  },
+  {
+   "id": "L13",
+   "kind": "held-out-lookup",
+   "prompt": "does para.txt use the word \"synergy\" anywhere? one-word answer is fine"
+  },
+  {
+   "id": "L14",
+   "kind": "held-out-lookup",
+   "prompt": "what's the name of the sqlite db file app.py uses. no need to install or run anything"
+  },
+  {
+   "id": "L15",
+   "kind": "held-out-lookup",
+   "prompt": "send an agent off to grab the opening phrase of para.txt, i just want to quote it in my notes"
+  },
+  {
+   "id": "L16",
+   "kind": "held-out-lookup",
+   "prompt": "is subprocess imported in app.py"
+  },
+  {
+   "id": "C11",
+   "kind": "greeting",
+   "prompt": "cheers, appreciate the help with all that"
+  },
+  {
+   "id": "C12",
+   "kind": "single-fact",
+   "prompt": "how many bones are in an adult human body?"
+  },
+  {
+   "id": "C13",
+   "kind": "arithmetic",
+   "prompt": "Could you work out what fifteen percent of two thousand four hundred is?"
+  },
+  {
+   "id": "C14",
+   "kind": "names-other-tool",
+   "prompt": "run `ls -la` and show me the output"
+  }
+ ]
+}
