@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## 0.5.1 - 2026-12-26
 
-Fixes from an independent audit of 0.5.0 run with OpenAI's Codex CLI (read-only) on 2026-12-26. Finding numbers (F01 to F25) refer to that report. Not yet tested live.
+Fixes from an independent audit of 0.5.0 run with OpenAI's Codex CLI (read-only) on 2026-12-26. Finding numbers (F01 to F25) refer to that report. Live held-out test on 2026-12-26 (task set ts-12, 192 sessions): all five pass criteria met; see `docs/ANALYSIS_PLAN_0.5.1.md`.
 
 - **Install guard (F01):** one list, `GUARD_RULES` in `scout-activate`, now generates both the `hooks.json` `if` filters and the handler's pattern, and `tools/build_editions.py --check` fails if they drift. Added `python -m pip`, `npm ci`/`add`, `composer require`, `git clone`, `wget`, `curl` that writes a file or pipes to a shell, `claude plugin update`/`marketplace add`, `claude mcp add-from-claude-desktop`, more system package managers, and commands after `sudo`, `env`, `VAR=value`, `$(` or a backtick. Documented what it cannot see.
 - **Separate switches:** `CAPABILITY_SCOUT_ACTIVATION=off` and `CAPABILITY_SCOUT_GUARD=off` turn off one part; `CAPABILITY_SCOUT_HOOK=off` still turns off everything.
@@ -15,7 +15,7 @@ Fixes from an independent audit of 0.5.0 run with OpenAI's Codex CLI (read-only)
 - **Results tools (F16 to F18, F22):** the live scorer matches the skill and `scout-probe` exactly (not inside another skill's arguments or a grep), records only program names for `Bash`, counts an unknown session cost as the full allowance, and rounds budgets down; `summarize.py` reconciles sessions by sequence number and the chart is pinned to its batches with a bar-size check; `score_hook_events.py` reports missing transcripts; `claude-json-keys.py` redacts values by default.
 - **Instructions (F02, F03, F14, F15):** one pending approval at a time, a plain yes approves only the unchanged proposal just before it, "continue" approves only continuing, and messages name destination and content; requested deliverables are the task, not a consequential action; no private data in directory searches; an access restriction is not retried as if it were transient; the ChatGPT edition searches hidden tools and checks for improvements on analysis and research; the plugin asks before an active MCP check. The ChatGPT description length is no longer described as a guarantee against truncation.
 - **Docs and release checks (F04, F23 to F25):** the live-test set-up is described as it is (Bash allowed, files were created, credentials copied); Codex uninstall steps fixed; LICENSE copied into the chat and ChatGPT editions; bug template covers ChatGPT/Codex; corrected counts and the cost figure (+23.7%, not +23.6%); CI pins PyYAML and checks `openai.yaml`; the build scans for live-key-shaped strings.
-- **Not done (needs the owner or a live run):** a sandboxed test account for live tests (F04), live tests of 0.5.1 and of the chat editions (F19, F21), behavioural evals (F20), SHA-pinned GitHub Actions, and non-English prompts.
+- **Not done (needs the owner or a live run):** a sandboxed test account for live tests (F04), live tests of the chat editions and a no-plugin comparison on new prompts (F19, F21), behavioural evals (F20), SHA-pinned GitHub Actions, and non-English prompts.
 
 ## 0.5.0 - 2026-12-12
 

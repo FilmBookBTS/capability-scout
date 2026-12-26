@@ -147,6 +147,29 @@ Criterion 5: met (323 of 323). Predictions from part 1, not judged until the run
 - `T06` gets only the conditional reminder from both hooks, which leaves the call to the model.
 - `T04` changed from conditional (0.5.0) to directive (0.5.1).
 
+## Changes to this plan
+
+- 2026-12-26, before the run, after this plan and ts-12 were committed (6bd3c88): `run_live.py
+  isolation-check --arms C` passes in Claude Code 2.1.358 (only `capability-scout:capability-scout`
+  of the Capability Scout skills; 18 skills at startup). Preflight, one arm-A session per model
+  with "Reply with the single word OK.": both `claude-sonnet-5-5` and `claude-opus-5-5` answered.
+  Cost $0.47, outside the budget (run from the test machine's own configuration, not an empty one).
+  No ts-12 prompt was used. The first start was refused before any session because no backup target
+  was configured; two were configured and the run started again with the same command.
+- 2026-12-26, after the run, no scoring rule changed: run `20261226T201418Z-v0.5.1-ts12-heldout`, 192
+  sessions, 0 invalid, $16.83 (Sonnet $5.25, Opus $11.59), Claude Code 2.1.358. Per model (Sonnet,
+  Opus): quick look-ups 3 and 1 of 48 (pass; all from `L07`); real tasks 33 and 36 of 36 (pass; Sonnet
+  at the limit, all 3 misses are `T06`, which gets only the conditional reminder; in every session
+  where the skill ran it ran before any other work tool); controls 1 and 0 of 12 (pass; Sonnet's is
+  `C13`, predicted above); later `UserPromptSubmit` events 17 and 17, none with a reminder (pass,
+  `score_hook_events.py` on the run's raw folder); offline regression none (pass, above). **0.5.1
+  passes.** Reported, not judged: the predicted `C13` miss happened in 1 of 6 sessions; the predicted
+  `L07` misses in 4 of 6; `T06` got the conditional reminder and Sonnet skipped the skill in all 3
+  sessions while Opus ran it in all 3. Caveats: Sonnet's real-task rate is exactly at the threshold,
+  so a small change could fail it; Claude Code 2.1.358 differs from the 2.1.346 of the 0.5.0 test; one
+  machine, single-message sessions, no connector tools loaded; arm C only, so no comparison with no
+  plugin on these prompts.
+
 <details>
 <summary>The brief given to the agent that wrote ts-12 (verbatim), and the follow-up message</summary>
 

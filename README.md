@@ -37,7 +37,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.5.1 (fixes from an independent Codex audit on 2026-12-26; 15 offline test suites, 1,107 reported checks, all passing on Linux with Python 3.13. Two suites report prompts rather than judge them, see [TEST_METHOD.md](docs/TEST_METHOD.md#offline-suites)). 0.5.1 has not had a live test yet. Last live held-out test: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
+> **Status:** version 0.5.1 (fixes from an independent Codex audit on 2026-12-26; 15 offline test suites, 1,107 reported checks, all passing on Linux with Python 3.13. Two suites report prompts rather than judge them, see [TEST_METHOD.md](docs/TEST_METHOD.md#offline-suites)). Last live held-out test: 2026-12-26 on v0.5.1 (task set ts-12, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, Sonnet at the limit on real tasks; see [docs/ANALYSIS_PLAN_0.5.1.md](docs/ANALYSIS_PLAN_0.5.1.md)). Before that: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
 
 <details>
 <summary><b>Contents</b></summary>
