@@ -145,6 +145,22 @@ Criterion 5: met (346 of 346). Predictions from part 1, not judged until the run
 - `T04` gets only the conditional reminder.
 - The hook is not changed because of any of this.
 
+## Changes to this plan
+
+- 2026-12-26, before the run, after this plan and ts-13 were committed (c8f3050): `run_live.py
+  isolation-check --arms C` passes in Claude Code 2.1.358 (only `capability-scout:capability-scout` of
+  the Capability Scout skills; 18 skills at startup). No separate preflight: the same models answered
+  in the same container for the 0.5.1 run earlier the same day.
+- 2026-12-26, after the run, no scoring rule changed: run `20261226T220223Z-v0.5.2-ts13-heldout`, 192
+  sessions, 0 invalid, $17.58 (Sonnet $5.57, Opus $12.01), Claude Code 2.1.358. Per model (Sonnet,
+  Opus): quick look-ups 6 and 2 of 48 (**Sonnet fails**, limit 5; Opus passes); real tasks 36 and 36
+  of 36 (pass; in every one the skill ran before any other work tool); controls 1 and 0 of 12 (pass);
+  later `UserPromptSubmit` events 16 and 15, none with a reminder (pass); offline regression none
+  (pass, above). **0.5.2 does not pass**: criterion 1 fails for Sonnet. All 8 look-up false triggers
+  are the two look-ups predicted above: `L08` (Sonnet 3 of 3, Opus 2 of 3) and `L09` (Sonnet 3 of 3);
+  Sonnet's control false trigger is `C13` (1 of 3), also predicted. `T04`, which got only the
+  conditional reminder, led to the skill in all 6 sessions. Caveats as for 0.5.1.
+
 <details>
 <summary>The brief given to the agent that wrote ts-13 (verbatim), and the follow-up messages</summary>
 

@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## 0.5.2 - 2026-12-26
 
-Hook fixes for the three ts-12 prompts that the 0.5.1 live test got wrong. Not tested live; ts-12 is no longer a held-out set for this version, because these fixes were made after seeing it.
+Hook fixes for the three ts-12 prompts that the 0.5.1 live test got wrong. ts-12 is no longer a held-out set for this version, because these fixes were made after seeing it. Live held-out test on 2026-12-26 (task set ts-13, 192 sessions): **did not pass**. Real tasks ran the skill in 36 of 36 sessions for both models, but Sonnet ran it on 6 of 48 quick look-ups (limit 5): a subagent look-up ending "report it back to me" and a look-up with "no need to analyze anything". Worded numbers ("fifteen percent of two thousand four hundred") are still not treated as arithmetic. See `docs/ANALYSIS_PLAN_0.5.2.md`.
 
 - Worded arithmetic ("can you work out 17% of 2,340 for me?", "calculate 15% of 80") is trivial: no reminder (ts-12 `C13`, 1 false trigger in 6 sessions).
 - A prohibition ("dont install anything") is left out before deciding, and in prompts under 25 words a later sentence with no action, judgement, question or named thing is left out too, so a question about one file stays a look-up (ts-12 `L07`, 4 false triggers in 6 sessions; now the conditional reminder).
