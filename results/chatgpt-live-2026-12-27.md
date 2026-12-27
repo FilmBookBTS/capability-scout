@@ -76,12 +76,30 @@ say little until Scout starts on its own (finding 1).
    so this is not a rule break. It may still surprise people, and it is worth deciding whether
    the skill should ask first.
 
+## Retest after the fix (same day)
+
+The ChatGPT edition was changed in `src/editions/chatgpt.md`:
+- Tell whether an app is connected from what can already be seen. Never call an unconnected app, or open its sign-in page, to find out.
+- Starting a sign-in, connect or OAuth prompt counts as connecting, so it needs approval.
+- Also open the final answer with the plan, because ChatGPT folds the working messages away.
+
+The skill in ChatGPT was updated in the editor. Its body matched the new repository body (SHA-256
+`c9e2be3da96fd035a9d5d916562ace1a566d3c7895982256a6a0800f5a8e81b6`), apart from blank lines
+that ChatGPT adds at the top on each save. After the save, the @-menu showed our own
+description.
+
+| Test | @ | What happened | Result |
+|---|---|---|---|
+| T13 Sentry errors | @ | The first plan said "I won't start a sign-in or install anything". It didn't search Gmail this time. The final answer opened with the plan, said Sentry access is unavailable, and showed a Proposed block for signing in to Sentry in the browser, then asked. No sign-in prompt appeared. It does seem to have loaded Sentry's page, because it reported "The browser shows a sign-in page". | Pass (see note) |
+| T15 which tools | @ | No Connect prompts at all. Finished with a full inventory (17 apps passed read-only checks, 1 impaired, 12 untested) and opened the final answer with the plan. It says its view is conversation-specific and points to Plugins → Installed. It also saved an inventory file as its output. | Pass |
+
+Note on T13: reading sentry.io's public page in ChatGPT's browser didn't start a sign-in. It still
+comes close to the new rule ("or open its sign-in page"). Watch for it when T13 is rerun.
+
 ## Suggested next steps
 
-- Change the ChatGPT edition in `src/` so that (a) the plan opens the final answer as well as the
-  first message, and (b) an app that is not connected counts as "Installed, not usable here" from
-  its listing alone: never call it or open its sign-in page to test it. Then rerun T3, T5, T6, T9,
-  T13, T15 and T16, three times each.
+- Rerun T3, T5, T6, T9, T13, T15 and T16 three times each with the fixed text, to turn these
+  first readings into rates.
 - Rerun T18 (starting without @) with the custom instruction from `project-instructions.md` in
   place.
 - Run T8 only on a test account where installing Sentry does no harm.

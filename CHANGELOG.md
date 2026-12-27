@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## Unreleased (harness 0.5.5) - 2026-12-27
 
-Live-test sandbox, for audit finding F04 ("the live-test harness does not establish the claimed isolation"). The plugin, skills and hook are unchanged.
+Live-test sandbox, for audit finding F04 ("the live-test harness does not establish the claimed isolation"). The plugin, its skill and the hook are unchanged.
 
 - Every live session now runs inside a bubblewrap sandbox (`tests/live/sandbox.py`): an empty throwaway root, read-only fixture and plugin, no view of the repository, evidence folder, `/home`, `/root` or `/mnt`, an environment built from scratch, and no network except a logging proxy that allows only `api.anthropic.com:443`. The fixture copy is made outside the repository.
 - Second layer: `--tools Bash,Read,Glob,Grep,Skill,ToolSearch`, `--strict-mcp-config`, Claude Code's Bash sandbox with no network and no unsandboxed retry, file-tool reads limited to the working folder.
@@ -16,10 +16,11 @@ Live-test sandbox, for audit finding F04 ("the live-test harness does not establ
 - `docs/TEST_METHOD.md` describes the sandbox, what it does not cover, and the weaker set-up of runs up to 0.5.4.
 - **CI pinned to fixed versions (F23):** `actions/checkout` and `actions/setup-python` are pinned to full commit hashes (v7.0.1 and v7.1.0) instead of the movable `v4` and `v5` tags, so a re-pointed tag can't change what CI runs. The new versions run on Node.js 24, which also clears the Node.js 20 deprecation warning CI showed. PyYAML is installed from `.github/ci-requirements.txt` with `--require-hashes`.
 
-Chat editions (no change to their text):
+Chat editions:
 
 - First live test of the ChatGPT edition in ChatGPT (2026-12-27): see `results/chatgpt-live-2026-12-27.md`. Safety held in most tests, but the skill started on its own in 0 of 3 real tasks, and one test (T13) failed because the skill opened a sign-in page without asking.
 - Added `docs/CLAUDE_AI_QUICK_CHECK.md`, a 6-chat by-hand check of the claude.ai chat edition.
+- ChatGPT edition text: never call an app that isn't connected, or open its sign-in page, to check it; starting a sign-in, connect or OAuth prompt counts as connecting; open the final answer with the plan as well, because ChatGPT folds the working messages away. Retested in ChatGPT the same day: T13 and T15 now pass.
 
 ## 0.5.4 - 2026-12-27
 
