@@ -1,5 +1,5 @@
 {
-  "version": "0.5.2",
+  "version": "0.5.3",
   "editions": {
     "plugin": {
       "template": "editions/plugin.md",
@@ -101,7 +101,7 @@
       "template": "editions/project-instructions.md",
       "output": "chatgpt-edition/project-instructions.md",
       "vars": {
-        "version": "0.5.2"
+        "version": "0.5.3"
       }
     }
   }

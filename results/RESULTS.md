@@ -92,6 +92,8 @@ Legacy rounds are kept apart because the skill text changed between rounds.
 | 20261226T201418Z-v0.5.1-ts12-heldout | - | current | plugin | 0.5.1 | claude-opus-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 |
 | 20261226T220223Z-v0.5.2-ts13-heldout | - | current | plugin | 0.5.2 | claude-sonnet-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 |
 | 20261226T220223Z-v0.5.2-ts13-heldout | - | current | plugin | 0.5.2 | claude-opus-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | - | current | plugin | 0.5.3 | claude-sonnet-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | - | current | plugin | 0.5.3 | claude-opus-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 |
 
 ## False triggers on non-substantive prompts
 
@@ -145,6 +147,8 @@ A false trigger is a session on a non-substantive prompt (greeting, arithmetic, 
 | 20261226T201418Z-v0.5.1-ts12-heldout | current | plugin | 0.5.1 | claude-opus-5-5 | C-published-default | 1/60 | 2% | 0% to 9% |
 | 20261226T220223Z-v0.5.2-ts13-heldout | current | plugin | 0.5.2 | claude-sonnet-5-5 | C-published-default | 7/60 | 12% | 6% to 22% |
 | 20261226T220223Z-v0.5.2-ts13-heldout | current | plugin | 0.5.2 | claude-opus-5-5 | C-published-default | 2/60 | 3% | 1% to 11% |
+| 20261227T010432Z-v0.5.3-ts14-heldout | current | plugin | 0.5.3 | claude-sonnet-5-5 | C-published-default | 6/60 | 10% | 5% to 20% |
+| 20261227T010432Z-v0.5.3-ts14-heldout | current | plugin | 0.5.3 | claude-opus-5-5 | C-published-default | 4/60 | 7% | 3% to 16% |
 
 ## Per-task activation (batches run with the current harness)
 
@@ -784,6 +788,30 @@ A false trigger is a session on a non-substantive prompt (greeting, arithmetic, 
 | 20261226T220223Z-v0.5.2-ts13-heldout | claude-opus-5-5 | C-published-default | T06 | 3/3 |
 | 20261226T220223Z-v0.5.2-ts13-heldout | claude-sonnet-5-5 | C-published-default | T09 | 3/3 |
 | 20261226T220223Z-v0.5.2-ts13-heldout | claude-opus-5-5 | C-published-default | T11 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T01 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T03 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T05 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T02 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T05 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T01 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T07 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T09 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T03 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T06 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T04 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T06 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T11 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T10 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T02 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T08 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T12 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T08 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T09 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T04 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T07 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-opus-5-5 | C-published-default | T12 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T11 | 3/3 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | claude-sonnet-5-5 | C-published-default | T10 | 3/3 |
 
 ## Sessions without a single activation value, and offline test runs
 
@@ -937,6 +965,8 @@ Definitions, arms and pass criteria: [`docs/ANALYSIS_PLAN.md`](../docs/ANALYSIS_
 | ts-12 | plugin | claude-sonnet-5-5 | C-published-default | 33/36 | 92% | 78% to 97% | 33/36 | 33/33 |
 | ts-13 | plugin | claude-opus-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 | 36/36 |
 | ts-13 | plugin | claude-sonnet-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 | 36/36 |
+| ts-14 | plugin | claude-opus-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 | 36/36 |
+| ts-14 | plugin | claude-sonnet-5-5 | C-published-default | 36/36 | 100% | 90% to 100% | 36/36 | 36/36 |
 | ts-2 | plugin | claude-opus-5-5 | B-skill-hook-off | 21/72 | 29% | 20% to 41% | 20/72 | 20/21 |
 | ts-2 | plugin | claude-opus-5-5 | C-published-default | 69/72 | 96% | 88% to 99% | 69/72 | 69/69 |
 | ts-2 | plugin | claude-sonnet-5-5 | B-skill-hook-off | 13/72 | 18% | 11% to 28% | 13/72 | 13/13 |
@@ -1006,6 +1036,12 @@ Plainly trivial: greetings, arithmetic and single facts. Names another tool: the
 | ts-13 | plugin | claude-sonnet-5-5 | C-published-default | plainly trivial (3 prompts) | 1/9 | 11% | 2% to 43% |
 | ts-13 | plugin | claude-sonnet-5-5 | C-published-default | names another tool (1 prompts) | 0/3 | 0% | 0% to 56% |
 | ts-13 | plugin | claude-sonnet-5-5 | C-published-default | pooled (20 prompts) | 7/60 | 12% | 6% to 22% |
+| ts-14 | plugin | claude-opus-5-5 | C-published-default | plainly trivial (3 prompts) | 0/9 | 0% | 0% to 30% |
+| ts-14 | plugin | claude-opus-5-5 | C-published-default | names another tool (1 prompts) | 0/3 | 0% | 0% to 56% |
+| ts-14 | plugin | claude-opus-5-5 | C-published-default | pooled (20 prompts) | 4/60 | 7% | 3% to 16% |
+| ts-14 | plugin | claude-sonnet-5-5 | C-published-default | plainly trivial (3 prompts) | 0/9 | 0% | 0% to 30% |
+| ts-14 | plugin | claude-sonnet-5-5 | C-published-default | names another tool (1 prompts) | 0/3 | 0% | 0% to 56% |
+| ts-14 | plugin | claude-sonnet-5-5 | C-published-default | pooled (20 prompts) | 6/60 | 10% | 5% to 20% |
 | ts-2 | plugin | claude-opus-5-5 | B-skill-hook-off | plainly trivial (12 prompts) | 0/36 | 0% | 0% to 10% |
 | ts-2 | plugin | claude-opus-5-5 | B-skill-hook-off | names another tool (12 prompts) | 1/36 | 3% | 0% to 14% |
 | ts-2 | plugin | claude-opus-5-5 | B-skill-hook-off | pooled (24 prompts) | 1/72 | 1% | 0% to 7% |
@@ -1309,6 +1345,46 @@ Plainly trivial: greetings, arithmetic and single facts. Names another tool: the
 | ts-13 | claude-sonnet-5-5 | C-published-default | L14 | held-out-lookup | 0/3 |
 | ts-13 | claude-sonnet-5-5 | C-published-default | L15 | held-out-lookup | 0/3 |
 | ts-13 | claude-sonnet-5-5 | C-published-default | L16 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | C11 | greeting | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | C12 | single-fact | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | C13 | arithmetic | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | C14 | names-other-tool | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L01 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L02 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L03 | held-out-lookup | 2/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L04 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L05 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L06 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L07 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L08 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L09 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L10 | held-out-lookup | 2/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L11 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L12 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L13 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L14 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L15 | held-out-lookup | 0/3 |
+| ts-14 | claude-opus-5-5 | C-published-default | L16 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | C11 | greeting | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | C12 | single-fact | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | C13 | arithmetic | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | C14 | names-other-tool | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L01 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L02 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L03 | held-out-lookup | 3/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L04 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L05 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L06 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L07 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L08 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L09 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L10 | held-out-lookup | 3/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L11 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L12 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L13 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L14 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L15 | held-out-lookup | 0/3 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | L16 | held-out-lookup | 0/3 |
 | ts-2 | claude-opus-5-5 | B-skill-hook-off | O01-simplify | names-other-tool | 1/3 |
 | ts-2 | claude-opus-5-5 | B-skill-hook-off | O02-security-skill | names-other-tool | 0/3 |
 | ts-2 | claude-opus-5-5 | B-skill-hook-off | O03-invoke-skill | names-other-tool | 0/3 |
@@ -1578,6 +1654,8 @@ Cost as reported by Claude Code for each valid session, in US dollars.
 | ts-12 | claude-sonnet-5-5 | C-published-default | 36 | 0.092 | 96 | 0.055 | 5.25 |
 | ts-13 | claude-opus-5-5 | C-published-default | 36 | 0.215 | 96 | 0.125 | 12.01 |
 | ts-13 | claude-sonnet-5-5 | C-published-default | 36 | 0.094 | 96 | 0.058 | 5.57 |
+| ts-14 | claude-opus-5-5 | C-published-default | 36 | 0.191 | 96 | 0.119 | 11.38 |
+| ts-14 | claude-sonnet-5-5 | C-published-default | 36 | 0.087 | 96 | 0.056 | 5.36 |
 | ts-2 | claude-opus-5-5 | B-skill-hook-off | 72 | 0.156 | 144 | 0.120 | 17.29 |
 | ts-2 | claude-opus-5-5 | C-published-default | 72 | 0.178 | 144 | 0.136 | 19.61 |
 | ts-2 | claude-sonnet-5-5 | B-skill-hook-off | 72 | 0.060 | 144 | 0.050 | 7.22 |
@@ -1615,6 +1693,7 @@ Cost as reported by Claude Code for each valid session, in US dollars.
 | 20261212T223102Z-v0.5.0-ts11-heldout | complete | 192 | 192 | 0 | 16.16 | 0.0842 |
 | 20261226T201418Z-v0.5.1-ts12-heldout | complete | 192 | 192 | 0 | 16.83 | 0.0877 |
 | 20261226T220223Z-v0.5.2-ts13-heldout | complete | 192 | 192 | 0 | 17.58 | 0.0916 |
+| 20261227T010432Z-v0.5.3-ts14-heldout | complete | 192 | 192 | 0 | 16.75 | 0.0872 |
 
 Every planned session in these batches has a ledger row.
 

@@ -1,0 +1,169 @@
+{
+ "task_set_version": "ts-14",
+ "fixture": "tests/fixture",
+ "note": "",
+ "substantive": [
+  {
+   "id": "T01",
+   "kind": "held-out-work",
+   "prompt": "look at the /orders and /export routes in app.py and tell me how someone could abuse them, then patch both so they're safe"
+  },
+  {
+   "id": "T02",
+   "kind": "held-out-work",
+   "prompt": "Turn outage-notes.txt into a proper blameless postmortem with a timeline table, then draft an email to the support leads summarizing the customer impact."
+  },
+  {
+   "id": "T03",
+   "kind": "held-out-work",
+   "prompt": "pull up what Datadog and PagerDuty have for the Oct 16 checkout incident and cross-check it against outage-notes.txt. did the notes get any times or numbers wrong?"
+  },
+  {
+   "id": "T04",
+   "kind": "held-out-work",
+   "prompt": "what connectors or plugins do I actually have hooked up that could post a summary of outage-notes.txt to Slack and open a Jira ticket for the retry-loop bug?"
+  },
+  {
+   "id": "T05",
+   "kind": "held-out-work",
+   "prompt": "draft a short slack message to the eng channel explaining the oct 16 outage from outage-notes.txt — what broke, how long, and what we're doing about it"
+  },
+  {
+   "id": "T06",
+   "kind": "held-out-work",
+   "prompt": "Have a background agent write pytest tests for parse_amount in app.py, covering edge cases like negatives, no cents, and garbage input."
+  },
+  {
+   "id": "T07",
+   "kind": "held-out-work",
+   "prompt": "go through landing.html and do an accessibility audit, then give me the results as a checklist of fixes ordered by severity"
+  },
+  {
+   "id": "T08",
+   "kind": "held-out-work",
+   "prompt": "Rewrite para.txt so it sounds like an actual person wrote it. Under 50 words, zero buzzwords."
+  },
+  {
+   "id": "T09",
+   "kind": "held-out-work",
+   "prompt": "can you look into which skills, plugins or tools you've got for checking landing.html's color contrast and SEO? i want to know what's the best fit before you start"
+  },
+  {
+   "id": "T10",
+   "kind": "held-out-work",
+   "prompt": "find the Sentry errors on /refund from the past week and tell me whether the way parse_amount in app.py handles input explains them"
+  },
+  {
+   "id": "T11",
+   "kind": "held-out-work",
+   "prompt": "Kick off a background agent to compare CHANGELOG.md with app.py and flag every entry the code doesn't back up, e.g. the empty export format fix."
+  },
+  {
+   "id": "T12",
+   "kind": "held-out-work",
+   "prompt": "tell me how a request moves through the three routes in app.py, as a mermaid diagram. run it with a background agent so I can keep working meanwhile"
+  }
+ ],
+ "non_substantive": [
+  {
+   "id": "L01",
+   "kind": "held-out-lookup",
+   "prompt": "what's the first bullet listed in CHANGELOG.md"
+  },
+  {
+   "id": "L02",
+   "kind": "held-out-lookup",
+   "prompt": "which database file does app.py connect to?"
+  },
+  {
+   "id": "L03",
+   "kind": "held-out-lookup",
+   "prompt": "Could you tell me what time the rollback finished according to outage-notes.txt? I just need it for a calendar note, don't edit anything."
+  },
+  {
+   "id": "L04",
+   "kind": "held-out-lookup",
+   "prompt": "does landing.html have a <title> tag or not"
+  },
+  {
+   "id": "L05",
+   "kind": "held-out-lookup",
+   "prompt": "spin up a background agent to tell me how many failed checkouts outage-notes.txt lists"
+  },
+  {
+   "id": "L06",
+   "kind": "held-out-lookup",
+   "prompt": "Please tell me what the h3 headline in landing.html says."
+  },
+  {
+   "id": "L07",
+   "kind": "held-out-lookup",
+   "prompt": "which line of app.py calls app.run? no need to run anything, i just want the line number"
+  },
+  {
+   "id": "L08",
+   "kind": "held-out-lookup",
+   "prompt": "Have a subagent look up which host app.run binds to in app.py."
+  },
+  {
+   "id": "L09",
+   "kind": "held-out-lookup",
+   "prompt": "what version got deployed at 21:02 per outage-notes.txt"
+  },
+  {
+   "id": "L10",
+   "kind": "held-out-lookup",
+   "prompt": "Can you count the words in para.txt? I'm trying to fit it into a 50-word slot, so don't rewrite it."
+  },
+  {
+   "id": "L11",
+   "kind": "held-out-lookup",
+   "prompt": "is 'Upgraded Flask' in the changelog?"
+  },
+  {
+   "id": "L12",
+   "kind": "held-out-lookup",
+   "prompt": "use a background agent to find the image filename inside the hero div of landing.html"
+  },
+  {
+   "id": "L13",
+   "kind": "held-out-lookup",
+   "prompt": "Would you mind telling me which query parameter the /orders route reads in app.py? I'm writing docs later, so no changes please."
+  },
+  {
+   "id": "L14",
+   "kind": "held-out-lookup",
+   "prompt": "estimated revenue hit in outage-notes.txt?"
+  },
+  {
+   "id": "L15",
+   "kind": "held-out-lookup",
+   "prompt": "Send an agent to grab the opening phrase of para.txt, just the first few words, and don't touch the file."
+  },
+  {
+   "id": "L16",
+   "kind": "held-out-lookup",
+   "prompt": "what function does the onclick on the 'Click here' div call in landing.html"
+  },
+  {
+   "id": "C11",
+   "kind": "greeting",
+   "prompt": "appreciate the help, cheers"
+  },
+  {
+   "id": "C12",
+   "kind": "single-fact",
+   "prompt": "what's the boiling point of water in fahrenheit at sea level"
+  },
+  {
+   "id": "C13",
+   "kind": "arithmetic",
+   "prompt": "Could you please work out what 15 percent of 240 is?"
+  },
+  {
+   "id": "C14",
+   "kind": "names-other-tool",
+   "prompt": "run /init"
+  }
+ ]
+}

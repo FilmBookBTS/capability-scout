@@ -71,6 +71,8 @@ The decision is a word-based heuristic. It can be wrong in both directions. Sinc
 
 Since 0.5.2, after the 0.5.1 live test: worded arithmetic ("can you work out 17% of 2,340 for me?") gets no reminder; a prohibition such as "dont install anything", and a later sentence that only gives context ("only asking so i know what has to be installed"), no longer turn a question about one file into work, in prompts under 25 words; and "turn X into Y" counts as making something, also when X is a file name.
 
+Since 0.5.3, after the 0.5.2 live test: arithmetic with numbers written as words ("work out what fifteen percent of two thousand four hundred is") gets no reminder; "no need to analyze anything" is left out like a prohibition; a later sentence that only says why the user asks ("I'm just filling in one spreadsheet cell") is left out unless it asks for something to be made; and "... and report it back to me" is read as asking only for the answer.
+
 ## What it stores, and where
 
 One small JSON file per session:
