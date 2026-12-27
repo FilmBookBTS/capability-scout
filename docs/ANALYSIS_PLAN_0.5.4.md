@@ -141,7 +141,18 @@ Criterion 5: met (404 of 404). Predictions from part 1, not judged until the run
 
 ## Changes to this plan
 
-None yet.
+- 2026-12-27, before the run, after this plan and ts-15 were committed (2544625): `run_live.py
+  isolation-check --arms C` passes in Claude Code 2.1.358 (only `capability-scout:capability-scout` of
+  the Capability Scout skills; 18 skills at startup). No separate preflight: the same models answered
+  in the same container for the 0.5.3 run hours earlier.
+- 2026-12-27, after the run, no scoring rule changed: run `20261227T050829Z-v0.5.4-ts15-heldout`, 192
+  sessions, 0 invalid, $17.01 (Sonnet $5.37, Opus $11.63), Claude Code 2.1.358. Per model (Sonnet,
+  Opus): quick look-ups 0 and 0 of 48 (pass); real tasks 36 and 36 of 36 (pass; in every one the skill
+  ran before any other work tool); controls 0 and 0 of 12 (pass); later `UserPromptSubmit` events 17
+  and 15, none with a reminder (pass); offline regression none (pass, above). **0.5.4 passes all five
+  criteria for both models.** The predictions above held: no look-up or control led to the skill,
+  including `L11` and `L15`, which 0.5.3 would have given the directive reminder. Caveats as for 0.5.1;
+  in particular one task set of 32 prompts, 3 repeats, one fixture and one Claude Code version.
 
 <details>
 <summary>The brief given to the agent that wrote ts-15 (verbatim), and the follow-up messages</summary>

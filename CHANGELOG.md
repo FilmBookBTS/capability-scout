@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## 0.5.4 - 2026-12-27
 
-Hook fix for the two ts-14 look-ups that the 0.5.3 live test got wrong. ts-14 is no longer a held-out set for this version.
+Hook fix for the two ts-14 look-ups that the 0.5.3 live test got wrong. ts-14 is no longer a held-out set for this version. Live held-out test on 2026-12-27 (task set ts-15, 192 sessions): **all five pass criteria met** for both models. Real tasks ran the skill in 36 of 36 sessions, and no quick look-up (0 of 48) or control (0 of 12) did. See `docs/ANALYSIS_PLAN_0.5.4.md`.
 
 - A prohibition on changing things ("don't edit anything", "so don't rewrite it", "don't touch the file") is left out before deciding, like "don't install anything", so a look-up that ends with one gets no reminder (ts-14 `L03` and `L10`, 10 false triggers in 12 sessions). A request that also asks for work ("fix app.py but don't change the API") still gets the directive reminder.
 - Checked offline against every task set (ts-1 to ts-14): only those two prompts change.
