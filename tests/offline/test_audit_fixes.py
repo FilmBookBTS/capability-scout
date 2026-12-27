@@ -331,6 +331,18 @@ try:
             ("Fix app.py without installing anything.", "clear"),
             ("which modules does app.py import? then install them", "clear")):
         check(hook.tier(hook.user_text(prompt)) == want, f"0.5.2 tier {want} for: {prompt}")
+    # 0.5.3, from the ts-13 live run.
+    for prompt, want in (
+            ("Could you work out what fifteen percent of two thousand four hundred is?", None),
+            ("what is one hundred and twenty plus forty-five?", None),
+            ("Can you tell me how many failed checkouts notes.txt mentions? I'm just filling in one spreadsheet cell, "
+             "no need to analyze anything.", None),
+            ("spin up a subagent to find the line in app.py that calls app.run and report it back to me", "maybe"),
+            ("no need to test it, just fix app.py", "clear"),
+            ("Review app.py. I'm just worried about SQL injection.", "clear"),
+            ("Fix the bug in app.py. I'm just going to deploy it after.", "clear"),
+            ("work out what went wrong in app.py", "clear")):
+        check(hook.tier(hook.user_text(prompt)) == want, f"0.5.3 tier {want} for: {prompt}")
 
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)

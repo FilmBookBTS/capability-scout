@@ -2,6 +2,15 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## 0.5.3 - 2026-12-27
+
+Hook fixes for the ts-13 prompts that the 0.5.2 live test got wrong. ts-13 is no longer a held-out set for this version.
+
+- Arithmetic with numbers written as words ("Could you work out what fifteen percent of two thousand four hundred is?") is trivial (ts-13 `C13`).
+- "no need to analyze anything" and similar phrases are left out like a prohibition, and a later sentence that only says why the user asks ("I'm just filling in one spreadsheet cell") is left out unless it asks for something to be made (ts-13 `L09`, 3 Sonnet false triggers; now no reminder).
+- "... and report it back to me" is an answer clause (ts-13 `L08`, 5 false triggers; now the conditional reminder).
+- Checked offline against every task set (ts-1 to ts-13): only those three prompts change.
+
 ## 0.5.2 - 2026-12-26
 
 Hook fixes for the three ts-12 prompts that the 0.5.1 live test got wrong. ts-12 is no longer a held-out set for this version, because these fixes were made after seeing it. Live held-out test on 2026-12-26 (task set ts-13, 192 sessions): **did not pass**. Real tasks ran the skill in 36 of 36 sessions for both models, but Sonnet ran it on 6 of 48 quick look-ups (limit 5): a subagent look-up ending "report it back to me" and a look-up with "no need to analyze anything". Worded numbers ("fifteen percent of two thousand four hundred") are still not treated as arithmetic. See `docs/ANALYSIS_PLAN_0.5.2.md`.

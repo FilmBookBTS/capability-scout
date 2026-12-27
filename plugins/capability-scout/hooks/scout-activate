@@ -47,6 +47,9 @@ messages, polite conversions and same-file/different-purpose follow-ups are hand
 0.5.2 (from the ts-12 live run): worded arithmetic ("can you work out 17% of 2,340") is trivial; a
 prohibition ("dont install anything") and a later context-only sentence no longer make a one-file
 question into work; "turn X into Y" counts as making something, also when X is a file name.
+0.5.3 (from the ts-13 live run): arithmetic with numbers written as words is trivial; "no need to
+analyze anything" is dropped like a prohibition; a later sentence that only says why the user asks
+("I'm just filling in a cell") is dropped; "and report it back to me" is an answer clause.
 
 Only the user's own request counts: pasted material (commands, code, quotes, tables, long
 documents) and prohibitions ("don't install anything") trigger neither message. Approving or
@@ -89,13 +92,21 @@ ARTIFACT = re.compile(
     r"crash|incidents?|outage|logs?|deployment|plugins?|connectors?|mcp|integration|dependencies|"
     r"docs?|copy|landing page|migration|channel|code|pasted text)\b)",
     re.I)
+_NUM_WORD = (r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+             r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|"
+             r"ninety|hundred|thousand|million|billion|half|a|[\d.,]+)")
+_NUMW = r"(?:" + _NUM_WORD + r"(?:[\s-]+(?:and\s+)?" + _NUM_WORD + r")*)"
 TRIVIAL = re.compile(
-    r"^\s*(hi|hello|hey|thanks|thank you|ok|okay|yes|no|yep|nope|sure|great|cool|got it|"
+    (r"^\s*(hi|hello|hey|thanks|thank you|ok|okay|yes|no|yep|nope|sure|great|cool|got it|"
     r"sounds good|go ahead|do it|continue|stop)\b[\s.!?]*$|^\s*[\d\s+\-*/().x×÷=^%]+\??\s*$|"
     r"^\s*what(?:'s| is)\s+\(*[\d.,]+\)*(?:\s*(?:[+\-*/x×÷=^%]|times|plus|minus|divided by)\s*\(*[\d.,]+\)*)*\s*\??\s*$|"
     # 0.5.2: "work out 17% of 2,340 for me", "calculate 15% of 80", "what's 20% of 150?"
     r"^\s*(?:work\s+out|calculate|compute|figure\s+out|what(?:'s| is))\s+\(*[\d.,]+%?\)*"
-    r"(?:\s*(?:%|[+\-*/x×÷^]|of|times|plus|minus|divided by)\s*\(*[\d.,]+%?\)*)+(?:\s+for\s+me)?\s*[?.!]*\s*$",
+    r"(?:\s*(?:%|[+\-*/x×÷^]|of|times|plus|minus|divided by)\s*\(*[\d.,]+%?\)*)+(?:\s+for\s+me)?\s*[?.!]*\s*$|")
+    # 0.5.3: numbers written as words ("work out what fifteen percent of two thousand four hundred is")
+    + r"^\s*(?:work\s+out|calculate|compute|figure\s+out|what(?:'s| is))\s+(?:what\s+)?" + _NUMW
+    + r"(?:\s+(?:percent|per\s+cent|%))?(?:\s+(?:of|plus|minus|times|divided\s+by)\s+" + _NUMW + r")+"
+    + r"(?:\s+is)?(?:\s+for\s+me)?\s*[?.!]*\s*$",
     re.I)
 STOP = set("""a an the and or but for with this that these those our your my their its from into
 onto then than them they what which who why how when where is are was were be been being do does
@@ -390,7 +401,9 @@ LOOKUP_START = re.compile(
 # for the result to be given, so it does not make the look-up a second step.
 ANSWER_CLAUSE = re.compile(
     r"\s*(?:,\s*)?(?:and|then)\s+(?:tell\s+me|report\s+back|let\s+me\s+know|show\s+me|give\s+me|"
-    r"say|print|list)\b[^.?!;]*[.?!]?\s*$|\s+(?:and\s+)?report\s+back\b[.?!]?\s*$",
+    r"say|print|list)\b[^.?!;]*[.?!]?\s*$|\s+(?:and\s+)?report\s+back\b[.?!]?\s*$|"
+    # 0.5.3: "... and report it back to me", "... and paste it back to me"
+    r"\s*(?:,\s*)?(?:and|then)\s+(?:report|paste|send|pass)\s+(?:it|that|them|the\s+\w+)\s+back(?:\s+to\s+me)?\b[.?!]?\s*$",
     re.I)
 RETRIEVAL = re.compile(r"(?:check|show|get|list|find|look up|pull up|look at|look into|look through)$", re.I)
 FILE_NAME = re.compile(r"\b[\w./-]+\.[a-z]{1,5}\b", re.I)
@@ -535,15 +548,23 @@ def maybe_work(p):
 ANY_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
 
 
+# 0.5.3: "no need to analyze anything", "don't need you to review it": the user rules work out.
+NO_NEED = re.compile(r"\b(?:no\s+need\s+to|(?:i\s+)?(?:don'?t|do\s+not)\s+need\s+(?:you\s+)?to)\s+"
+                     r"(?:[a-z'-]+\s+){0,2}?[a-z'-]+(?:\s+(?:anything|it|this|that|them))?\b", re.I)
+# A later sentence that opens like this only says why the user asks ("I'm just filling in a cell").
+CONTEXT_OPENER = re.compile(r"^\s*(?:i'?m|i\s+am|i\s+just|just|only|it'?s\s+for|this\s+is\s+for)\b", re.I)
+
+
 def focus(text):
     """A short prompt without prohibitions and without later sentences that only give context."""
-    t = NEG_OBTAIN.sub(" ", text)
+    t = NO_NEED.sub(" ", NEG_OBTAIN.sub(" ", text))
     t = re.sub(r"\s*,\s*(?=[.?!]|$)", "", re.sub(r"[ \t]{2,}", " ", t)).strip()
     parts = [x for x in ANY_SENTENCE_SPLIT.split(t) if x.strip()]
     if len(parts) < 2 or len(text.split()) >= 25:  # a request this long counts as work anyway
         return t or text
-    kept = [parts[0]] + [x for x in parts[1:] if ACTION.search(x) or QUALITY.search(x) or QUESTION.match(x)
-                         or ARTIFACT.search(x) or SPECIFIC.search(x)]
+    kept = [parts[0]] + [x for x in parts[1:] if not (CONTEXT_OPENER.match(x) and not makes_something(x))
+                         and (ACTION.search(x) or QUALITY.search(x) or QUESTION.match(x)
+                              or ARTIFACT.search(x) or SPECIFIC.search(x))]
     return " ".join(kept)
 
 
