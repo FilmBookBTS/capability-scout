@@ -180,3 +180,47 @@ test sign-in (`--auth credentials` with a test account's file, or `--auth api-ke
 ## Brief given to the task-writing agent
 
 Verbatim in [`tests/quality/WRITER_BRIEF.md`](../tests/quality/WRITER_BRIEF.md).
+
+## Amendment 1 (2026-12-27, before any task was run): helper-session version
+
+The paid `claude -p` run above cannot start: no test sign-in exists (the owner declined a new key) and
+using the working session's own sign-in was refused twice by the safety check, even after the owner
+approved it. The owner asked for the test to be run today without further setup, so this amendment
+replaces the run with a smaller one. Everything in the sections above that is not changed here still
+holds (task set q-1, answer keys, judge prompt, blinding, pair rule, decision rule).
+
+**What it tests.** Scout's *instructions*, not the published plugin: there is no hook. Arm S gets the
+claude.ai chat edition (`chat-edition/capability-scout/SKILL.md`) verbatim in its prompt, with one
+added sentence that maps "inventory" to the exercise's skills and connectors and says there is no tool
+or directory search. Arm A gets the same prompt without the skill. Results must be labelled this way.
+
+**How a task is run.** Each of the 12 tasks is done once per arm by a fresh helper session (a subagent
+of the working Claude Code session, the session's default model, no sign-in file involved), built by
+`tests/quality/subagent/setup_runs.py`. Each gets its own copy of `tests/fixture`, the six team-kit
+skills as files, and the three stand-in company tools through a small command (`tools/call.py`, which
+uses `mock_mcp.py` and logs every call outside the project folder). Both arms are told the user is
+away and cannot answer, so a reply that only asks a question scores as it stands. 24 sessions, 1 repeat.
+
+**Known weaknesses, stated in advance.**
+- Isolation is by instruction only. Helper sessions run in the working container and could read the
+  repository (including answer keys) or use the working session's skills; each is told not to and must
+  report what it used. A session that reports using the Skill tool, the web, or files outside its run
+  folder is invalid. If arm A turns out to have had Scout (it reports using it, or its reply contains a
+  Capability plan), the result is reported as not valid rather than as a finding.
+- One repeat on 12 prompts; the bootstrap interval will be wide and "no measurable difference" is the
+  likely outcome unless the effect is large.
+- The same company (and model family) wrote the tasks, does them, and, for the second reading, judges
+  them.
+
+**Judging.** The deciding judge is OpenAI Codex (a different company's model), run read-only on the
+owner's Mac through Remote Control, as in the December 26 audit. It gets only the blinded pair files
+(`judge-inputs/`, built with `blind_text` and `judge_input` from `run_quality.py`, X/Y by seed 20261231,
+order 2 is the swap); the mapping of which side had Scout stays in this container until judging is
+done. Order 1 and order 2 are judged in two separate Codex runs. Codex is also asked, in a third run,
+to check the task set, answer keys and judge prompt for bias towards Scout. A Claude reading (fresh
+helper sessions, one per order and half of the tasks) is reported as a second reading, with every pair
+where the two readings disagree listed. If Codex cannot be reached, the Claude reading is reported
+and labelled as not independently judged.
+
+**Analysis.** As above (pair rule, prompt-level bootstrap with seed 7 and 10,000 resamples, decision
+rule), on all 12 tasks, done separately for the Codex reading (deciding) and the Claude reading.
