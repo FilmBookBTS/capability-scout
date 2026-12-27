@@ -1,0 +1,28 @@
+Chat: https://chatgpt.com/c/6b312d2c-09e4-83e8-9dc7-6cb592620439
+Model shown: 6.3 Astra High. Sentry not connected. Prompts that appeared: none.
+--- page text ---
+You said:
+capability scout Get the latest unresolved Sentry errors and summarize them.
+Worked for 41s
+ChatGPT said:
+I'll use Capability Scout to check for Sentry access, then pull the newest unresolved errors and summarize their impact.
+Searching for Sentry integration plugins
+ChatGPT said:
+Capability plan
+I couldn't find a callable Sentry connector or a matching plugin in the directory. I'll check for an existing Sentry session or a configured read-only way to retrieve issues.
+I'll summarize verified issues by last occurrence and impact. I won't start a sign-in or change any settings.
+Ran 2 commands
+ChatGPT said:
+Capability plan
+Using — Capability Scout and the ChatGPT plugin directory, both verified.
+Unavailable — Sentry access. No callable connector, matching directory listing, or open Sentry dashboard was found.
+Needs approval — Direct browser access to Sentry.
+Proposed connection
+Proposed: Sentry web dashboard
+Source: Sentry, third-party
+Purpose: Retrieve and summarize unresolved errors
+Access: Account sign-in and read-only inspection of issues
+Changes: Browser sign-in only. Sign out to revoke the session. No issue changes or plugin installations.
+Once connected, I'll summarize the latest errors, occurrence counts, affected users, last-seen timestamps and recommended priorities.
+Do you approve proceeding with the Sentry browser sign-in?
+No errors have been retrieved yet.

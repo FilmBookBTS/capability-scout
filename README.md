@@ -224,7 +224,7 @@ Read these with care:
 
 Raw data: [results/ledger.csv](results/ledger.csv), one row per session. All tables: [results/RESULTS.md](results/RESULTS.md).
 
-In short: in the 0.5.0 held-out test, the skill ran on 36 of 36 real tasks with each model, and in none of the 120 sessions with quick look-ups and controls. In the 0.4.6 held-out test it ran on 35 of 36 real tasks with Sonnet and 36 of 36 with Opus, also with no false triggers. In the earlier 0.4.0 test, with the hook on, it ran in every substantive session but also on some prompts that did not need it, which missed the [10% limit](docs/ANALYSIS_PLAN.md#pass-criteria) set before that test. The chat edition has not been formally tested in claude.ai chat.
+In short: in the 0.5.0 held-out test, the skill ran on 36 of 36 real tasks with each model, and in none of the 120 sessions with quick look-ups and controls. In the 0.4.6 held-out test it ran on 35 of 36 real tasks with Sonnet and 36 of 36 with Opus, also with no false triggers. In the earlier 0.4.0 test, with the hook on, it ran in every substantive session but also on some prompts that did not need it, which missed the [10% limit](docs/ANALYSIS_PLAN.md#pass-criteria) set before that test. The chat edition has not been formally tested in claude.ai chat; a 6-chat check by hand on 2026-12-27 passed 4 and failed 2, both for showing an Add or Connect card before the user approved ([results](results/claude-ai-quick-check-2026-12-27.md)).
 
 ## How it works
 

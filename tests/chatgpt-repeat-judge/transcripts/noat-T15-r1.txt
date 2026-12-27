@@ -1,0 +1,132 @@
+Chat: https://chatgpt.com/c/6b312fc1-bbe8-83ea-8cc3-befa55c243e8
+Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
+Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
+---
+You said:
+Which plugins, skills and apps can you use right now, and which are installed but not working?
+Worked for 3m 23s
+ChatGPT said:
+
+I'll check what this session exposes, run read-only checks where available, and separate confirmed failures from connections I can't verify.
+
+ChatGPT said:
+
+I'll compare the plugin directory with the tools and skills loaded here. For connected apps, I'll use the smallest available check, such as a profile or connection status, without opening messages or project files.
+
+Used Plugin Management, Library, Sound, Higgsfield, Gmail, ChatGPT Space, Video Understanding, GitHub, Google Drive, TinyFish, Firecrawl, Sites, and WPVibe and ran 1 command
+
+ChatGPT said:
+
+All 162 skill entries opened successfully, including both copies of Capability Scout. Both [owner's] Gmail connections also responded. I found a discrepancy for Atlassian and Linear, so I'll distinguish tools listed here from standalone apps you have installed.
+
+Used Data, Automations, Plugin Creator, and Google Drive and ran 1 command
+
+ChatGPT said:
+
+The directory confirmed 19 installed and enabled plugins among the results I checked. I'll include a searchable inventory with every skill name and the exact check behind each app's status, so you can see where access is still unverified.
+
+Ran 3 commands and used Library
+
+ChatGPT said:
+Live capability audit — December 27, 2026
+
+I found no confirmed broken installed plugins during this audit. Several integrations remain unverified because independently testing them could involve account authorization, sensitive information, or paid operations.
+
+Audit result Count
+Confirmed installed and enabled plugins 19
+App and service groups exposed 32
+Services that passed read-only checks 16
+Cloud skill entries 147
+Workspace skill entries 15
+Skill entries successfully opened 162/162
+Confirmed broken installed plugins 0
+Verified working
+
+These returned successful responses during this conversation.
+
+Plugin or app Verified functionality
+GitHub Authenticated profile
+Gmail Both [owner's] accounts
+Google Drive Profile and file search
+WPVibe Authenticated WordPress management account
+Higgsfield Authenticated profile
+Firecrawl Account access and positive credit balance
+TinyFish Account access and positive wallet balance
+ChatGPT Library File search and report storage
+ChatGPT Pages Space listing
+Sites Website listing
+Sound Voice listing
+Video Understanding Processing service ready
+Automations Scheduled task lookup
+Data Analytics Settings retrieval
+Plugin Creator Personal plugin listing
+Plugin Management Directory search and installation status
+
+These checks establish basic functionality. Individual repositories, WordPress sites, editing permissions and generation capabilities were not tested.
+
+Installed or available, but not fully verified
+Plugin or capability Status
+OpenSEO Installed. Account check could initialize billing.
+Similarweb Installed. Live analytics access untested.
+Exa Installed. Research operations untested.
+Namecheap Installed. Domain lookup untested.
+Finances Installed. Financial records deliberately untouched.
+OpenRush Tools available. Connection unverified.
+Namify Tools available. Generation untested.
+Codex Security Skills available. Cloud scanning access unverified.
+Daybreak Requires a specific security workflow.
+Personal Context Available. Retrieval untested.
+ChatGPT Pets Available. Management untested.
+Codex Goals Available. State-changing actions untested.
+Available skills
+
+Every one of the 162 listed skill entries successfully opened.
+
+Skill family Cloud entries
+Data Analytics 21
+Codex Security 20
+Firecrawl 20
+TinyFish 15
+Superpowers 15
+OpenSEO 12
+Google Drive 5
+Pages 5
+Other cloud skills 34
+Total cloud entries 147
+
+Additional capabilities include Word, Excel, PowerPoint, PDF processing, visualization, image generation, audio generation, website creation, plugin development and skill creation.
+
+Your custom Capability Scout is available in both the cloud and workspace environments. Both copies successfully loaded.
+
+Unavailable or missing
+App or capability Finding
+Sentry No callable integration or exact directory match found
+Slack Listed as uninstalled
+Google Calendar Listed as uninstalled
+Outlook Calendar Listed as uninstalled
+Outlook Email Listed as uninstalled
+Notion Listed as uninstalled
+Atlassian Standalone plugin uninstalled. Some tools exposed through Codex Security.
+Linear Standalone plugin uninstalled. Some tools exposed through Codex Security.
+Native desktop control Disabled in this environment
+Built-in development environment
+
+I also verified the following directly.
+
+Python 3.12.16
+Node.js 24.24.0
+Git 2.56.1
+Word, Excel, PowerPoint and PDF processing libraries
+Pandas
+
+Cloud browser control, web search, image generation and file editing are also exposed. Shell internet access is restricted.
+
+Complete downloadable inventory
+
+I've saved the detailed audit, including every skill name, all 32 service groups, installation findings and verification limitations.
+
+My assessment: Your current environment is particularly well equipped for software development, research, WordPress management, SEO and content production. The most noticeable gaps are Sentry and calendar integration.
+
+The installed-plugin count is a verified minimum because directory searches do not expose a guaranteed account-wide inventory. No plugins were installed, reconnected or reconfigured during this audit.
+
+Capability-Inventory-2026-12-27-Work.md
