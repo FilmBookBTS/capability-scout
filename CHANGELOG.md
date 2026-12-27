@@ -13,6 +13,7 @@ Live-test sandbox, for audit finding F04 ("the live-test harness does not establ
 - New commands: `sandbox-check` (no model; `run` requires it to pass) and `breach-check` (one session, capped at $0.30, that tries to write, read the sign-in file and go online). Each session's evidence gains `sandbox.json` (proxy log, fixture hashes, secrets found), and its record gains write attempts and blocked results.
 - New offline suite `test_sandbox.py`. `test_live_scoring.py` no longer reads a real sign-in file.
 - `docs/TEST_METHOD.md` describes the sandbox, what it does not cover, and the weaker set-up of runs up to 0.5.4.
+- **CI pinned to fixed versions (F23):** `actions/checkout` and `actions/setup-python` are pinned to full commit hashes (v7.0.1 and v7.1.0) instead of the movable `v4` and `v5` tags, so a re-pointed tag can't change what CI runs. The new versions run on Node.js 24, which also clears the Node.js 20 deprecation warning CI showed. PyYAML is installed from `.github/ci-requirements.txt` with `--require-hashes`.
 
 Chat editions (no change to their text):
 
