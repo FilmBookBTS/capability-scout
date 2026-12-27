@@ -92,26 +92,23 @@ ids = {x["id"] for x in items}
 check({"P1-security", "P2-unavailable", "P3-missing", "P4-approval", "P5-redundant", "P7-testing", "P8-multistep"} <= ids,
       "the seven substantive phase-1 tasks are included")
 
-# The session command never carries the hook variable in arm C and always isolates the config.
-# 0.5.1 (Codex audit F22): a synthetic credentials file, so the test never copies the real one.
-with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as fake_home:
-    real_credentials = rl.CREDENTIALS
-    rl.CREDENTIALS = os.path.join(fake_home, ".credentials.json")
-    with open(rl.CREDENTIALS, "w") as f:
-        f.write('{"synthetic": "not-a-real-credential"}')
-    try:
-        e = rl.session_env("C", d)
-        check("CAPABILITY_SCOUT_HOOK" not in e and e["CLAUDE_CONFIG_DIR"].startswith(d), "arm C: hook variable unset, config isolated")
-        check(not any(k in e for k in rl.SYNC_VARS), "arm C: synced skills and plugins turned off")
-        with tempfile.TemporaryDirectory() as d2:
-            check(rl.session_env("B", d2).get("CAPABILITY_SCOUT_HOOK") == "off", "arm B: hook variable is off")
-    finally:
-        rl.CREDENTIALS = real_credentials
-cmd = rl.session_cmd("A", "hi", "default", {"plugin": "/p", "chat": "/c"})
+# The session never carries the hook variable in arm C. 0.5.5: the environment inside the sandbox is
+# built from scratch, the plugin path is the sandbox's own, and the tool list and MCP are restricted.
+check(rl.arm_env("C") == {} and rl.arm_env("A") == {}, "arms A and C: hook variable unset")
+check(rl.arm_env("B") == {"CAPABILITY_SCOUT_HOOK": "off"}, "arm B: hook variable is off")
+env = rl.sandbox.sandbox_env(rl.arm_env("C"))
+check(not any(k in env for k in rl.SYNC_VARS) and env["CLAUDE_CONFIG_DIR"] == rl.sandbox.CONFIG,
+      "arm C: synced skills and plugins off, config isolated")
+settings = rl.sandbox.claude_settings()
+cmd = rl.session_cmd("A", "hi", "default", settings)
 check("--plugin-dir" not in cmd and "--model" not in cmd, "arm A, default model: no plugin, no --model")
-cmd = rl.session_cmd("T", "hi", "claude-opus-5-5", {"plugin": "/p", "chat": "/c"})
-check(cmd[cmd.index("--plugin-dir") + 1] == "/c" and cmd[cmd.index("--model") + 1] == "claude-opus-5-5",
-      "arm T, Opus: chat plugin and exact model id")
+check(cmd[cmd.index("--tools") + 1] == ",".join(rl.TOOLS) and "--strict-mcp-config" in cmd
+      and json.loads(cmd[cmd.index("--settings") + 1]) == settings, "0.5.5: --tools, --strict-mcp-config and --settings passed")
+cmd = rl.session_cmd("T", "hi", "claude-opus-5-5", settings)
+check(cmd[cmd.index("--plugin-dir") + 1] == rl.CHAT_MOUNT and cmd[cmd.index("--model") + 1] == "claude-opus-5-5",
+      "arm T, Opus: chat plugin (sandbox path) and exact model id")
+cmd = rl.session_cmd("C", "hi", "default", settings)
+check(cmd[cmd.index("--plugin-dir") + 1] == rl.PLUGIN_MOUNT, "arm C: plugin at its sandbox path")
 
 # 0.5.0: Edit/Write count as work tools, parallel budget reservation caps spend, and multi-level resume chains resolve.
 check(not stream([("Edit", {"file_path": "app.py"}), SK])["scout_before_work"],
