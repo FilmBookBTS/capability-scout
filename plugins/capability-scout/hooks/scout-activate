@@ -36,6 +36,17 @@ TRIVIAL linear-time regex, broader approval checks + PreToolUse ask guard, and t
 0.5.0: prioritize core inventory queries and external connector reads, restrict CONVERSION to known
 measurement/currency units, per-session locks with bounded timeout, parse-before-lock, and confirm()
 binding to exact namespace, task generation, and agent_id.
+0.5.1 (Codex audit fixes): one reviewed list drives the Bash guard and its hooks.json dispatch rules
+(adds npm ci, python -m pip, composer, gem, conda, apt, git clone, curl/wget downloads, leading env
+assignments); separate CAPABILITY_SCOUT_ACTIVATION / CAPABILITY_SCOUT_GUARD switches; confirm() binds
+to the host's prompt_id when it is available; state schema v2 (older state is discarded, agent and
+tool-use ids are stored as digests); approval reminders survive storage failures; malformed state is
+reset instead of crashing; pasted_content blocks are treated as pasted material; connector requests
+that name a file, "Connect Slack", inventory questions with lists, mixed "What is X? Install it."
+messages, polite conversions and same-file/different-purpose follow-ups are handled.
+0.5.2 (from the ts-12 live run): worded arithmetic ("can you work out 17% of 2,340") is trivial; a
+prohibition ("dont install anything") and a later context-only sentence no longer make a one-file
+question into work; "turn X into Y" counts as making something, also when X is a file name.
 
 Only the user's own request counts: pasted material (commands, code, quotes, tables, long
 documents) and prohibitions ("don't install anything") trigger neither message. Approving or
@@ -76,12 +87,15 @@ ARTIFACT = re.compile(
     r"pull request|pr|issues?|tickets?|pipeline|ci|endpoints?|api|database|schema|server|"
     r"service|app|website|site|dashboard|spreadsheet|deck|report(?!\s+back)|tests?|bugs?|errors?|"
     r"crash|incidents?|outage|logs?|deployment|plugins?|connectors?|mcp|integration|dependencies|"
-    r"docs?|copy|landing page|migration|channel|code)\b)",
+    r"docs?|copy|landing page|migration|channel|code|pasted text)\b)",
     re.I)
 TRIVIAL = re.compile(
     r"^\s*(hi|hello|hey|thanks|thank you|ok|okay|yes|no|yep|nope|sure|great|cool|got it|"
     r"sounds good|go ahead|do it|continue|stop)\b[\s.!?]*$|^\s*[\d\s+\-*/().x×÷=^%]+\??\s*$|"
-    r"^\s*what(?:'s| is)\s+\(*[\d.,]+\)*(?:\s*(?:[+\-*/x×÷=^%]|times|plus|minus|divided by)\s*\(*[\d.,]+\)*)*\s*\??\s*$",
+    r"^\s*what(?:'s| is)\s+\(*[\d.,]+\)*(?:\s*(?:[+\-*/x×÷=^%]|times|plus|minus|divided by)\s*\(*[\d.,]+\)*)*\s*\??\s*$|"
+    # 0.5.2: "work out 17% of 2,340 for me", "calculate 15% of 80", "what's 20% of 150?"
+    r"^\s*(?:work\s+out|calculate|compute|figure\s+out|what(?:'s| is))\s+\(*[\d.,]+%?\)*"
+    r"(?:\s*(?:%|[+\-*/x×÷^]|of|times|plus|minus|divided by)\s*\(*[\d.,]+%?\)*)+(?:\s+for\s+me)?\s*[?.!]*\s*$",
     re.I)
 STOP = set("""a an the and or but for with this that these those our your my their its from into
 onto then than them they what which who why how when where is are was were be been being do does
@@ -97,7 +111,7 @@ THE_ARTIFACT = re.compile(r"\bthe\s+(\w+\s+)?(repo|repository|codebase|database|
 LOOKUP = re.compile(r"^\s*(get|list|show|pull\s+(\w+\s+)?up)\b", re.I)
 # Requests to obtain something: install, download, enable or connect a tool, package or integration.
 OBTAIN = re.compile(
-    r"\b(install(?:ing|ed|s)?|reinstall(?:ing|ed|s)?|download(?:ing|ed|s)?|"
+    r"\b(install(?:ing|s)?|reinstall(?:ing|s)?|download(?:ing|s)?|"
     r"claude\s+mcp\s+add(?:-json)?|claude\s+plugin\s+(?:install|enable|marketplace\s+add)|"
     r"pip3?\s+install|uv\s+(?:pip\s+install|tool\s+(?:run|install))|"
     r"npm\s+(?:install|i|ci)|(?:yarn|pnpm|bun|poetry)\s+add|composer\s+require|"
@@ -125,14 +139,65 @@ INFO_QUESTION = re.compile(
     r"^\s*(?:how\s+(?:do|does|would|to)|what(?:'s|\s+is|\s+are|\s+does)|"
     r"why\s+(?:does|is|do|did)|when\s+(?:does|is)|where\s+(?:is|are|does)|is\s+there)\b",
     re.I)
-# PreToolUse Bash guard: matches commands that install, enable, add or download software/integrations.
+# PreToolUse Bash guard. GUARD_RULES is the single reviewed list: each entry is the command prefix
+# Claude Code's `if` filter dispatches on (hooks.json is generated from it by tools/build_editions.py
+# and checked in CI) and the regular expression the handler applies after dispatch. The `if` filter is
+# best-effort, so the handler re-checks the whole command line. Coverage is limited to these command
+# families; non-Bash tools, scripts that install indirectly and unlisted package managers are not seen.
+GUARD_RULES = [
+    ("claude plugin install", r"claude\s+plugin\s+install"),
+    ("claude plugin enable", r"claude\s+plugin\s+enable"),
+    ("claude plugin update", r"claude\s+plugin\s+update"),
+    ("claude plugin marketplace add", r"claude\s+plugin\s+marketplace\s+add"),
+    ("claude mcp add", r"claude\s+mcp\s+add(?:-json|-from-claude-desktop)?"),
+    ("claude mcp add-json", None),
+    ("claude mcp add-from-claude-desktop", None),
+    ("pip install", r"pip3?\s+install"),
+    ("pip3 install", None),
+    ("python -m pip", r"python[\d.]*\s+-m\s+pip\s+install"),
+    ("python3 -m pip", None),
+    ("uv pip install", r"uv\s+(?:pip\s+install|add|tool\s+(?:run|install))"),
+    ("uv add", None),
+    ("uv tool", None),
+    ("npm install", r"npm\s+(?:install|i|ci|add)"),
+    ("npm i", None),
+    ("npm ci", None),
+    ("npm add", None),
+    ("yarn add", r"(?:yarn|pnpm|bun|poetry)\s+add"),
+    ("pnpm add", None),
+    ("bun add", None),
+    ("poetry add", None),
+    ("composer require", r"composer\s+require"),
+    ("brew install", r"(?:brew|cargo|go|gem|conda|mamba|apt|apt-get|dnf|yum|snap|winget|choco)\s+install|pacman\s+-S[a-zA-Z]*|apk\s+add"),
+    ("cargo install", None),
+    ("go install", None),
+    ("gem install", None),
+    ("conda install", None),
+    ("apt install", None),
+    ("apt-get install", None),
+    ("mamba install", None),
+    ("dnf install", None),
+    ("yum install", None),
+    ("apk add", None),
+    ("pacman", None),
+    ("snap install", None),
+    ("winget install", None),
+    ("choco install", None),
+    ("docker pull", r"docker\s+pull"),
+    ("git clone", r"git\s+clone"),
+    ("curl", r"curl\b[^|;&]*(?:\s-[a-zA-Z]*[oO]\b|\s--output\b|\s--remote-name)|curl\b[^;&]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b"),
+    ("wget", r"wget\b"),
+    ("npx", r"npx"),
+    ("uvx", r"uvx"),
+    ("pipx", r"pipx"),
+    ("sudo", None),
+]
+# Leading "sudo", "env" and VAR=value assignments are skipped before matching ("FOO=1 pip install x").
+_GUARD_PREFIX = r"(?:(?:sudo|env|command|nohup|time)\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
 GUARD_CMD = re.compile(
-    r"(?:^|[;&|]\s*|\$\(\s*|`\s*)(?:sudo\s+)?"
-    r"(?:claude\s+(?:plugin\s+(?:install|enable|marketplace\s+add)|mcp\s+add(?:-json)?)|"
-    r"(?:python3?\s+-m\s+)?pip3?\s+install|uv\s+(?:pip\s+install|tool\s+(?:run|install))|"
-    r"npm\s+(?:install|i|ci)|(?:yarn|pnpm|bun|poetry)\s+add|composer\s+require|"
-    r"(?:brew|cargo|go|gem|conda|apt(?:-get)?)\s+install|docker\s+pull|npx|uvx|pipx)\b",
-    re.I)
+    r"(?:^|[;&|(]\s*|\$\(\s*|`\s*)" + _GUARD_PREFIX +
+    r"(?:" + "|".join(rx for _, rx in GUARD_RULES if rx) + r")\b",
+    re.I | re.M)
 # Pasted material: fenced blocks, shell commands, quoted lines, table rows and indented code.
 FENCE = re.compile(r"```.*?(?:```|\Z)", re.S)
 PASTED_LINE = re.compile(
@@ -186,12 +251,13 @@ CONVERSION = re.compile(
 # are core Capability Scout triggers and should be prioritized rather than skipped or demoted.
 _INVENTORY_NOUN = (
     r"(?:plugins?|skills?|tools?|connectors?|integrations?|mcp(?:\s+servers?)?|"
-    r"capabilities|extensions?|slash\s+commands?)"
+    r"capabilities|extensions?|slash\s+commands?|(?:connected\s+)?apps)"
 )
+_INV_LIST = r"(?:\s*(?:,|and|or|&|/)\s*(?:\w+\s+)?" + _INVENTORY_NOUN + r")*"
 INVENTORY_QUERY = re.compile(
-    r"(?:^\s*(?:what|which)\s+(?:\w+\s+){0,2}?" + _INVENTORY_NOUN +
-    r"\s+(?:are\s+(?:available|installed|enabled|connected|configured|loaded|active|present)|"
-    r"(?:do|can)\s+(?:you|we|i|this\s+session|claude)\s+(?:have|use|access|see|run))\b"
+    r"(?:^\s*(?:what|which)\s+(?:\w+\s+){0,2}?" + _INVENTORY_NOUN + _INV_LIST +
+    r"\s+(?:are\s+(?:available|installed|enabled|connected|configured|loaded|active|present|working|usable)|"
+    r"(?:do|can)\s+(?:you|we|i|this\s+session|claude)\s+(?:have|use|access|see|run|call))\b"
     r"|^\s*(?:list|show(?:\s+me)?|check|tell\s+me)\s+"
     r"(?:(?:what|which|all|the|my|our)\s+)?(?:(?:available|installed|enabled|connected|configured)\s+)?"
     + _INVENTORY_NOUN + r"\b)",
@@ -203,6 +269,18 @@ EXTERNAL_SERVICE = re.compile(
     r"dropbox|vercel|netlify|cloudflare|supabase|snowflake|bigquery|posthog|mixpanel|"
     r"amplitude|gitlab|bitbucket|github)\b",
     re.I)
+# 0.5.1: a filename alone doesn't make a request local. "Read budget.xlsx from Google Drive" and
+# "Get the latest Slack messages about app.py" still go to a service; "Check whether app.py imports
+# github" does not, because nothing ties the service to the request.
+EXTERNAL_RELATION = re.compile(
+    r"\b(?:from|in|on|via|at|into|my|our|the|latest|recent|unread|new|open)\s+(?:\w+\s+){0,2}?" +
+    EXTERNAL_SERVICE.pattern + r"|" + EXTERNAL_SERVICE.pattern + r"\s+(?:\w+\s+)?(?:messages?|events?|issues?|"
+    r"tickets?|errors?|alerts?|incidents?|emails?|inbox|channels?|pages?|docs?|files?|folders?|tasks?|cards?|"
+    r"deals?|deployments?|notifications?|prs?|pull\s+requests?|comments?|threads?|boards?|repos?)\b",
+    re.I)
+CONNECT_SERVICE = re.compile(
+    r"^\s*(?:connect|link|hook\s+up|integrate|enable|set\s*up|add|install)\s+(?:(?:my|our|the|a|to)\s+)?"
+    r"(?:\w+\s+){0,1}?" + EXTERNAL_SERVICE.pattern, re.I)
 EXTERNAL_READ_VERB = re.compile(
     r"^\s*(?:get|list|show|fetch|pull(?:\s+up)?|check|find|read|grab|search|look\s+up|check\s+for)\b",
     re.I)
@@ -222,7 +300,9 @@ NAMED_CAPABILITY = re.compile(
     r"|(?:(?:run|use|try|invoke|call|do)\s+)?/[a-z][\w:-]*(?:\s|$))",
     re.I)
 MULTI_STEP = re.compile(r"\bthen\b|;|[.!?]\s+\S|,\s*and\b|\band\s+(?:also\s+)?(?:explain|write|add|fix|tell|"
-                        r"summari[sz]e|plan|create|produce|recommend|propose|rewrite|draft|open|send|post)\b", re.I)
+                        r"summari[sz]e|plan|create|produce|recommend|propose|rewrite|draft|open|send|post|"
+                        r"prepare|compose|generate|build|make|review|audit|document|implement|test|refactor|"
+                        r"translate|convert|compare|analy[sz]e|email|publish|commit|push|report|deploy|update)\b", re.I)
 NAMED_MAX_WORDS = 20
 
 
@@ -236,6 +316,23 @@ HARNESS_BLOCK = re.compile(
     re.S | re.I | re.M)
 
 
+# 0.5.1: Claude Code can mark expanded pasted text with a `<pasted_content id="...">` line and a
+# `</pasted_content id="...">` line (hooks reference, UserPromptSubmit input). The block is the user's
+# material, not their request: it is replaced by a placeholder so "Review this: <paste>" still reads as
+# a request about something, and nothing inside it can ask for an install. An unclosed opening line
+# swallows the rest of the prompt only when nothing follows on its own line, so a stray tag can't hide
+# user text written after it.
+PASTE_BLOCK = re.compile(
+    r"^[ \t]*<pasted_content\b[^>\n]*>[ \t]*\n.*?^[ \t]*</pasted_content\b[^>\n]*>[ \t]*$"
+    r"|^[ \t]*<pasted_content\b[^>\n]*>[ \t]*\n(?:(?!^[ \t]*</pasted_content).)*\Z",
+    re.S | re.M | re.I)
+PASTE_PLACEHOLDER = " (pasted text) "
+# A quoted sentence inside the user's line ('Summarize: "Install the Sentry plugin now."') is material.
+QUOTED_SPAN = re.compile(r'"[^"\n]*\s[^"\n]*\s[^"\n]*"')
+QUOTED_LINE = re.compile(r'^\s*(?:>|"[^"]*"\s*[.!?]?\s*$)')
+SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+(?=[A-Z])")
+
+
 def normalize_quotes(text):
     return text.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
 
@@ -244,7 +341,7 @@ def user_text(prompt):
     """The prompt without blocks that Claude Code adds on its own (background-agent results and the like)."""
     if not isinstance(prompt, str):
         return ""
-    return HARNESS_BLOCK.sub("\n", normalize_quotes(prompt))
+    return PASTE_BLOCK.sub(PASTE_PLACEHOLDER, HARNESS_BLOCK.sub("\n", normalize_quotes(prompt)))
 
 
 def is_trivial(p):
@@ -354,7 +451,7 @@ def is_question(c):
     return c.rstrip().endswith("?") or bool(QUESTION.match(c) and not IMPERATIVE_DO.match(c))
 
 
-TURN_INTO = re.compile(r"\bturn\s+(?:\w+\s+){0,3}?into\b", re.I)
+TURN_INTO = re.compile(r"\bturn\s+(?:\S+\s+){0,3}?into\b", re.I)  # 0.5.2: \S, so "turn notes.txt into"
 TAIL = re.compile(r"([.?!])\s+([^.?!]{1,60})[.?!]?\s*$")
 
 
@@ -378,7 +475,8 @@ def makes_something(c):
 
 
 def inventory_query(p):
-    """Core capability-inventory queries ('Which plugins are available?', 'What tools can you use?')."""
+    """Core capability-inventory queries ('Which plugins are available?', 'What tools can you use?',
+    'Which plugins, skills and apps can you use right now?')."""
     c = PLEASE_LEAD.sub("", POLITE.sub("", p.strip()))
     if not c or FILE_NAME.search(c):
         return False
@@ -387,9 +485,15 @@ def inventory_query(p):
 
 def external_connector_read(p):
     """Reads targeting an external SaaS/connector service ('List my unread Slack messages',
-    'Get the latest Sentry events')."""
+    'Get the latest Sentry events', 'Read budget.xlsx from Google Drive'), and requests to connect one
+    ('Connect Slack.')."""
     c = PLEASE_LEAD.sub("", POLITE.sub("", p.strip()))
-    if not c or FILE_NAME.search(c) or not EXTERNAL_SERVICE.search(c):
+    if not c or not EXTERNAL_SERVICE.search(c):
+        return False
+    if CONNECT_SERVICE.match(c):
+        return True
+    # With a filename in the request, the service must be tied to it ("from Google Drive", "Slack messages").
+    if FILE_NAME.search(c) and not EXTERNAL_RELATION.search(c):
         return False
     if EXTERNAL_READ_VERB.match(c):
         return True
@@ -415,7 +519,8 @@ def clear_work(p):
 def maybe_work(p):
     """Not counted as work by the word rules, but asks for something to be made: let Claude judge."""
     p = p.strip()
-    if not p or is_trivial(p) or CONVERSION.match(p) or names_capability(p) or len(p.split()) < 4:
+    bare = PLEASE_LEAD.sub("", POLITE.sub("", p))
+    if not p or is_trivial(p) or is_trivial(bare) or CONVERSION.match(bare) or names_capability(bare) or len(p.split()) < 4:
         return False
     c = core_text(p)
     if file_lookup(c) or file_lookup(base_verbs(c)) or (is_question(c) and not POLITE.match(p)):
@@ -423,16 +528,38 @@ def maybe_work(p):
     return makes_something(c)
 
 
+# 0.5.2: a prohibition ("dont install anything") asks for nothing, and a later sentence that only
+# gives context ("only asking so i know what has to be installed") does not turn a one-file question
+# into work. Prompts of 25 words or more keep every sentence. A later sentence is kept when it has an action word, a judgement word, starts a question
+# or names something concrete.
+ANY_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
+
+
+def focus(text):
+    """A short prompt without prohibitions and without later sentences that only give context."""
+    t = NEG_OBTAIN.sub(" ", text)
+    t = re.sub(r"\s*,\s*(?=[.?!]|$)", "", re.sub(r"[ \t]{2,}", " ", t)).strip()
+    parts = [x for x in ANY_SENTENCE_SPLIT.split(t) if x.strip()]
+    if len(parts) < 2 or len(text.split()) >= 25:  # a request this long counts as work anyway
+        return t or text
+    kept = [parts[0]] + [x for x in parts[1:] if ACTION.search(x) or QUALITY.search(x) or QUESTION.match(x)
+                         or ARTIFACT.search(x) or SPECIFIC.search(x)]
+    return " ".join(kept)
+
+
 def tier(prompt):
     """'clear', 'maybe' or None, for the user's own text."""
     if is_request(prompt):
         if is_long(prompt):
             return "clear"
-        text = instruction_text(prompt)
+        text = focus(instruction_text(prompt))
+        core = without_tail(core_text(text))
+        if inventory_query(core) or external_connector_read(core):
+            return "clear"
         if file_lookup(core_text(text)) or file_lookup(base_verbs(core_text(text))):
             return None
         return "clear" if clear_work(text) else "maybe"
-    return "maybe" if maybe_work(instruction_text(prompt)) else None
+    return "maybe" if maybe_work(focus(instruction_text(prompt))) else None
 
 
 def names_capability(p):
@@ -442,11 +569,25 @@ def names_capability(p):
     return bool(NAMED_CAPABILITY.match(p)) and len(p.split()) < NAMED_MAX_WORDS and not MULTI_STEP.search(p.strip())
 
 
-def enabled():
-    """On unless CAPABILITY_SCOUT_HOOK is "off" or "0" (case and surrounding spaces ignored)."""
+def _env_off(name):
+    return os.environ.get(name, "").strip().lower() in OFF_VALUES
+
+
+def enabled(part=None):
+    """On unless CAPABILITY_SCOUT_HOOK is "off" or "0" (case and surrounding spaces ignored).
+
+    0.5.1: part="activation" can also be turned off alone with CAPABILITY_SCOUT_ACTIVATION=off, and
+    part="guard" (the approval reminder and the PreToolUse Bash guard) with CAPABILITY_SCOUT_GUARD=off,
+    so a user can drop the activation reminders and keep the approval guard, or the reverse."""
     if os.environ.get("EVAL_CAPABILITY_SCOUT_HOOK", "").strip().lower() in ON_VALUES:
         return True
-    return os.environ.get("CAPABILITY_SCOUT_HOOK", "").strip().lower() not in OFF_VALUES
+    if _env_off("CAPABILITY_SCOUT_HOOK"):
+        return False
+    if part == "activation":
+        return not _env_off("CAPABILITY_SCOUT_ACTIVATION")
+    if part == "guard":
+        return not _env_off("CAPABILITY_SCOUT_GUARD")
+    return True
 
 
 def instruction_text(prompt):
@@ -457,8 +598,11 @@ def instruction_text(prompt):
     code are dropped. Long prompts are narrowed further by request_lines().
     """
     text = prompt if isinstance(prompt, str) else ""
-    if len([l for l in text.splitlines() if l.strip()]) < 3 and "```" not in text:
-        return text
+    nonblank = [l for l in text.splitlines() if l.strip()]
+    if len(nonblank) < 3 and "```" not in text:
+        own = [l for l in nonblank if not QUOTED_LINE.match(l)]
+        # 0.5.1: in a two-line prompt, a quoted line is material when the other line is the request.
+        return "\n".join(own) if own and len(own) < len(nonblank) else text
     lines = [l for l in FENCE.sub("\n", text).splitlines() if l.strip() and not PASTED_LINE.match(l)]
     return "\n".join(lines)
 
@@ -473,7 +617,7 @@ def is_request(prompt):
     so a pasted procedure or document doesn't count just because it is long."""
     if is_long(prompt):
         return bool(request_lines(prompt))
-    return is_substantive(instruction_text(prompt))
+    return is_substantive(focus(instruction_text(prompt)))
 
 
 def request_lines(prompt):
@@ -508,7 +652,8 @@ def keywords(text):
 def is_substantive(prompt):
     """Cheap heuristic: an action on something concrete, or a long request."""
     p = POLITE.sub("", prompt.strip())  # "Could you fix the failing tests?" is an instruction
-    if not p or is_trivial(p) or CONVERSION.match(p) or names_capability(p):
+    bare = PLEASE_LEAD.sub("", p)  # 0.5.1: "Please convert 5 miles to km." is still a conversion
+    if not p or is_trivial(p) or is_trivial(bare) or CONVERSION.match(bare) or names_capability(bare):
         return False
     if SELF_SKILL.search(p) and NAMED_CAPABILITY.match(p):
         return True
@@ -531,6 +676,9 @@ def is_substantive(prompt):
     if LOOKUP.match(p) and not (artifact or THE_ARTIFACT.search(p)):
         return False
     action = bool(ACTION.search(p))
+    # 0.5.2: "read notes.txt and turn it into a postmortem doc" makes something.
+    if TURN_INTO.search(p) and (artifact or THE_ARTIFACT.search(p)):
+        return True
     # An imperative ("Audit our dependencies.") is a task even when it is short.
     if len(words) >= 3 and ACTION.match(p) and (artifact or not SOFT_VERB.match(p)):
         return True
@@ -540,6 +688,39 @@ def is_substantive(prompt):
     if action and len(re.findall(r",|;|\bthen\b|\band\b", p, re.I)) >= 2:
         return True
     return False
+
+
+# 0.5.1: a coarse purpose for each task, so a security review of app.py and release notes for app.py
+# are different tasks even though they share the file name. Reviewing and fixing the same thing are
+# treated as one task (a remediation follow-up), as are prompts with no clear purpose.
+INTENTS = (
+    ("communicate", re.compile(r"\b(?:release\s+notes?|changelog|announce\w*|press\s+release|blog\s+post|newsletter|"
+                               r"email|e-mail|post\s+(?:to|in|on)|tweet|document\w*|docs?\b|readme|tutorial|"
+                               r"guide|explain\w*\s+(?:to|for)|for\s+beginners|write-?up|draft)\b", re.I)),
+    ("research", re.compile(r"\b(?:research\w*|compare|comparison|evaluate|alternatives?|market|benchmark\w*|"
+                            r"literature|survey)\b", re.I)),
+    ("assess", re.compile(r"\b(?:review\w*|audit\w*|scan\w*|security|vulnerab\w*|investigat\w*|diagnos\w*|"
+                          r"debug\w*|triage|analy[sz]\w*|profile|test\s+plan|why)\b", re.I)),
+    ("change", re.compile(r"\b(?:fix\w*|implement\w*|refactor\w*|build|add|migrat\w*|upgrad\w*|patch\w*|"
+                          r"rewrite|optimi[sz]\w*|harden\w*|deploy\w*|configure|set\s*up)\b", re.I)),
+    ("retrieve", re.compile(r"^\s*(?:get|list|show|fetch|pull|read|grab|find|look\s+up|check)\b", re.I)),
+)
+CONTINUING_INTENTS = {frozenset(("assess", "change"))}
+
+
+def intent(text):
+    """The first matching coarse purpose of a request, or None."""
+    t = text if isinstance(text, str) else ""
+    for name, rx in INTENTS:
+        if rx.search(t):
+            return name
+    return None
+
+
+def intent_changed(prev, new):
+    if not prev or not new or prev == new or prev == "retrieve" or new == "retrieve":
+        return False
+    return frozenset((prev, new)) not in CONTINUING_INTENTS
 
 
 def is_new_task(prev_kw, kw):
@@ -591,18 +772,66 @@ def asks_to_obtain(prompt):
     text = instruction_text(normalize_quotes(prompt) if isinstance(prompt, str) else "")
     parts = request_lines(prompt) if is_long(prompt) else [text]
     for part in parts:
-        p = POLITE.sub("", part.strip())
-        if p and not INFO_QUESTION.match(p) and OBTAIN.search(NEG_OBTAIN.sub(" ", p)):
-            return True
+        # 0.5.1: judge each sentence, so "What is Sentry? Install the plugin." asks for an install
+        # and "How do I install X? Just the command." does not.
+        for sentence in SENTENCE_SPLIT.split(QUOTED_SPAN.sub(" ", part.strip())):
+            p = PLEASE_LEAD.sub("", POLITE.sub("", sentence.strip()))
+            if not p or INFO_QUESTION.match(p):
+                continue
+            if OBTAIN.search(NEG_OBTAIN.sub(" ", p)) or CONNECT_SERVICE.match(p):
+                return True
     return False
 
 
+STATE_VERSION = 2
+
+
 def _norm_agent_id(raw):
+    """None for the main session, a short digest for a subagent id (0.5.1: ids are not stored as plaintext)."""
     if raw is None or raw == "":
         return None
     if isinstance(raw, str):
-        return raw
+        return scout_store.token_digest("agent:" + raw)
     return "__invalid__"
+
+
+def _id_digest(raw, kind):
+    return scout_store.token_digest(f"{kind}:{raw}") if isinstance(raw, str) and raw else None
+
+
+def clean_state(state):
+    """A state dict in the current schema, or a fresh one (0.5.1).
+
+    State from an older version (no "v": 2), or with fields of the wrong type, is discarded rather than
+    migrated: older versions stored plaintext task words, and a malformed field must not crash the hook.
+    Losing it costs at most one extra assessment reminder."""
+    if not isinstance(state, dict) or state.get("v") != STATE_VERSION:
+        return {"v": STATE_VERSION}
+    out = {"v": STATE_VERSION}
+    for key in ("task_gen", "requested_total", "confirmed_total", "confirmed_gen", "unbound_confirmations"):
+        val = state.get(key)
+        if isinstance(val, int) and not isinstance(val, bool) and val >= 0:
+            out[key] = val
+    ids = state.get("confirmed_tool_use_ids")
+    if isinstance(ids, list):
+        out["confirmed_tool_use_ids"] = [i for i in ids if isinstance(i, str) and re.fullmatch(r"[0-9a-f]{12}", i)][-32:]
+    task = state.get("task")
+    if isinstance(task, dict):
+        kw = task.get("kw")
+        if (isinstance(task.get("gen"), int) and isinstance(kw, list)
+                and all(isinstance(k, str) and re.fullmatch(r"[0-9a-f]{12}", k) for k in kw)):
+            t = {"gen": task["gen"], "kw": kw[:120],
+                 "requests": task["requests"] if isinstance(task.get("requests"), int) else 0,
+                 "tentative": task.get("tentative") is True, "confirmed": task.get("confirmed") is True}
+            for key in ("agent_id", "prompt_id"):
+                if isinstance(task.get(key), str) and re.fullmatch(r"[0-9a-f]{12}", task[key]):
+                    t[key] = task[key]
+            if isinstance(task.get("confirmed_gen"), int):
+                t["confirmed_gen"] = task["confirmed_gen"]
+            if task.get("intent") in {name for name, _ in INTENTS}:
+                t["intent"] = task["intent"]
+            out["task"] = t
+    return out
 
 
 def _task_confirmed(task):
@@ -614,23 +843,27 @@ def _task_confirmed(task):
     return True
 
 
-def _decide_parsed(level, text, kw, state, agent_id=None):
+def _decide_parsed(level, text, kw, state, agent_id=None, prompt_id=None):
     """Apply state transition for a pre-parsed prompt (runs under session lock)."""
     if level is None:
         return None, state
     norm_agent = _norm_agent_id(agent_id)
     if norm_agent == "__invalid__":
         norm_agent = None
-    state = dict(state)
-    state.pop("last_kw", None)
+    state = clean_state(state)
     task = state.get("task")
-    same_vocab = bool(task) and not is_new_task(set(task.get("kw", [])), kw)
+    purpose = intent(text)
+    same_vocab = (bool(task) and not is_new_task(set(task.get("kw", [])), kw)
+                  and not intent_changed(task.get("intent"), purpose))
     # Approving or acting on what the current task's assessment proposed continues that task,
     # even when it shares few words with it; unrelated new install tasks start a new task (0.4.7).
     follow_up = bool(task) and bool(FOLLOWUP.search(text))
     if task and (follow_up or same_vocab):
         # Same task: fold the follow-up's keyword digests in so a conversation can drift without re-firing.
         task = dict(task, kw=sorted(set(task.get("kw", [])) | kw)[:120])
+        pid = _id_digest(prompt_id, "prompt")
+        if pid and not _task_confirmed(task):
+            task["prompt_id"] = pid  # the retry reminder is answered under this prompt
         state["task"] = task
         if _task_confirmed(task) or task.get("requests", 0) >= MAX_REQUESTS or level == "maybe":
             return None, state  # assessed, retries used up, or Claude was left to judge: don't nag
@@ -648,29 +881,39 @@ def _decide_parsed(level, text, kw, state, agent_id=None):
         if level == "maybe":
             msg = MAYBE_MSG
             task = {"gen": next_gen, "kw": sorted(kw)[:60], "requests": 0,
-                    "tentative": True, "confirmed": False, "agent_id": norm_agent}
+                    "tentative": True, "confirmed": False}
         else:
             msg = NEW_TASK_MSG if state.get("confirmed_total") else FIRST_MSG
             task = {"gen": next_gen, "kw": sorted(kw)[:60], "requests": 1,
-                    "tentative": False, "confirmed": False, "agent_id": norm_agent}
+                    "tentative": False, "confirmed": False}
+        if norm_agent:
+            task["agent_id"] = norm_agent
+        if purpose:
+            task["intent"] = purpose
+        pid = _id_digest(prompt_id, "prompt")
+        if pid:
+            task["prompt_id"] = pid
     state["task"] = task
     state["requested_total"] = state.get("requested_total", 0) + 1
     return msg, state
 
 
-def decide(prompt, state, agent_id=None):
+def decide(prompt, state, agent_id=None, prompt_id=None):
     """Return (message or None, new_state). Pure function, unit-tested.
 
-    state = {"task": {"gen": int, "kw": [...], "requests": n, "confirmed": bool,
-                      "tentative": bool, "agent_id": str|None} or None,
-             "task_gen": int, "requested_total": n, "confirmed_total": n}
+    state = {"v": 2,
+             "task": {"gen": int, "kw": [digest...], "requests": n, "confirmed": bool, "tentative": bool,
+                      "agent_id": digest (subagents only), "prompt_id": digest (when the host sends one),
+                      "intent": str} or absent,
+             "task_gen": int, "requested_total": n, "confirmed_total": n,
+             "unbound_confirmations": n, "confirmed_tool_use_ids": [digest...]}
     """
     clean = user_text(prompt)
     level = tier(clean)
     if level is None:
         return None, state
     text = instruction_text(clean)
-    return _decide_parsed(level, text, keywords(text), state, agent_id=agent_id)
+    return _decide_parsed(level, text, keywords(text), state, agent_id=agent_id, prompt_id=prompt_id)
 
 
 def _valid_confirm_event(event):
@@ -680,11 +923,11 @@ def _valid_confirm_event(event):
     skill = tool_input.get("skill") if isinstance(tool_input, dict) else None
     resp = event.get("tool_response")
     # Only an explicit success for the exact capability-scout namespace counts.
-    if not (isinstance(skill, str) and SKILL_NAME.match(skill)
+    if not (isinstance(skill, str) and SKILL_NAME.fullmatch(skill)
             and isinstance(resp, dict) and resp.get("success") is True):
         return False
     command = resp.get("commandName")
-    if command is not None and not (isinstance(command, str) and SKILL_NAME.match(command)):
+    if command is not None and not (isinstance(command, str) and SKILL_NAME.fullmatch(command)):
         return False
     if _norm_agent_id(event.get("agent_id")) == "__invalid__":
         return False
@@ -695,38 +938,42 @@ def confirm(event, state):
     """Mark the current task assessed if the host reports a matching capability-scout Skill call.
 
     Bound to the exact capability-scout namespace, matching agent_id (subagent invocations
-    cannot confirm a parent session's task), task generation, and deduplicated tool_use_id.
+    cannot confirm a parent session's task) and deduplicated tool_use_id. 0.5.1: when the task was
+    recorded with the host's prompt_id, the Skill event must carry the same prompt_id; a late event
+    from an earlier prompt, or one without a prompt_id, only increments unbound_confirmations and
+    does not mark the current task assessed. When the host sent no prompt_id with the prompt (older
+    Claude Code versions), the event is attached to the current task as before; that case cannot
+    tell a late event from an earlier prompt apart (see docs/HOOK.md).
     """
     if not _valid_confirm_event(event):
         return state
+    state = clean_state(state)
     ev_agent = _norm_agent_id(event.get("agent_id"))
-    task = state.get("task") if isinstance(state, dict) else None
+    task = state.get("task")
     if isinstance(task, dict):
-        task_agent = _norm_agent_id(task.get("agent_id"))
-        if ev_agent != task_agent:
+        if ev_agent != task.get("agent_id"):
             return state
     elif ev_agent is not None:
         return state  # subagent confirmation does not count toward top-level session state
-    ev_gen = event.get("task_gen")
+    ev_gen = event.get("task_gen")  # synthetic test field; Claude Code does not send it
     if ev_gen is not None:
         if not isinstance(task, dict) or task.get("gen") != ev_gen:
             return state
-    tool_use_id = event.get("tool_use_id")
-    seen_ids = list(state.get("confirmed_tool_use_ids", [])) if isinstance(state, dict) else []
-    if isinstance(tool_use_id, str) and tool_use_id:
-        if tool_use_id in seen_ids:
+    tool_use = _id_digest(event.get("tool_use_id"), "tool")
+    seen_ids = list(state.get("confirmed_tool_use_ids", []))
+    if tool_use:
+        if tool_use in seen_ids:
             return state
-        seen_ids.append(tool_use_id)
-        seen_ids = seen_ids[-32:]
-    state = dict(state)
-    state["confirmed_total"] = state.get("confirmed_total", 0) + 1
-    if isinstance(tool_use_id, str) and tool_use_id:
+        seen_ids = (seen_ids + [tool_use])[-32:]
         state["confirmed_tool_use_ids"] = seen_ids
+    state["confirmed_total"] = state.get("confirmed_total", 0) + 1
     if isinstance(task, dict):
-        updated = dict(task, confirmed=True)
-        if task.get("gen") is not None:
-            updated["confirmed_gen"] = task["gen"]
-            state["confirmed_gen"] = task["gen"]
+        task_pid = task.get("prompt_id")
+        if task_pid and _id_digest(event.get("prompt_id"), "prompt") != task_pid:
+            state["unbound_confirmations"] = state.get("unbound_confirmations", 0) + 1
+            return state
+        updated = dict(task, confirmed=True, confirmed_gen=task["gen"])
+        state["confirmed_gen"] = task["gen"]
         state["task"] = updated
     # With no current task (the user ran the skill, or the prompt wasn't substantive) there is
     # nothing reliable to attach the assessment to, so only the count is kept.
@@ -750,23 +997,29 @@ def guard(event):
     return None
 
 
+def emit(text):
+    if text:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))
+
+
 def main(argv):
     if not enabled():
         return 0
     try:
         event = json.load(sys.stdin)
-    except ValueError:
+    except (ValueError, UnicodeDecodeError):
         return 0
     if not isinstance(event, dict):
         return 0
     mode = argv[1] if len(argv) > 1 else ""
     if mode == "guard":
-        out = guard(event)
+        out = guard(event) if enabled("guard") else None
         if out:
             print(json.dumps(out))
         return 0
-    if not event.get("session_id"):
-        return 0  # without a session id, state could mix unrelated sessions
+    activation = enabled("activation")
+    if mode == "confirm" and not activation:
+        return 0
     # Parse and classify before touching the filesystem or acquiring any session lock.
     prompt = event.get("prompt") if isinstance(event.get("prompt"), str) else ""
     if mode == "confirm":
@@ -774,45 +1027,46 @@ def main(argv):
             return 0
         level = text = kw = approval = None
     else:
+        # 0.5.1: the approval reminder is stateless, so it is sent whatever happens to the stored state.
+        approval = approval_check(prompt) if enabled("guard") else None
         clean = user_text(prompt)
-        level = tier(clean)
-        approval = approval_check(prompt)
+        level = tier(clean) if activation else None
         if level is None:
-            if approval:
-                print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                         "additionalContext": approval}}))
+            emit(approval)
             return 0
         text = instruction_text(clean)
         kw = keywords(text)
+    if not event.get("session_id"):
+        emit(approval)
+        return 0  # without a session id, state could mix unrelated sessions
     d = scout_store.private_dir()
     if d is None:
-        return 0  # no safe place for state: stay silent rather than guess
+        emit(approval)
+        return 0  # no safe place for state: no assessment reminder, since it couldn't be tracked
     key = scout_store.session_key(event.get("session_id"), event.get("transcript_path"))
     path = os.path.join(d, f"state-{key}.json")
     lock_name = f"state-{key}.lock"
     msg = None
     try:
         with scout_store.locked(d, name=lock_name):
-            state = scout_store.read_json(path, max_age_s=scout_store.STATE_MAX_AGE_S) or {}
-            if not isinstance(state, dict):
-                state = {}
-            if mode == "confirm":
-                new_state = confirm(event, state)
-            else:
-                msg, new_state = _decide_parsed(level, text, kw, state, agent_id=event.get("agent_id"))
-            if new_state != state:
+            state = scout_store.read_json(path, max_age_s=scout_store.STATE_MAX_AGE_S)
+            try:
+                if mode == "confirm":
+                    new_state = confirm(event, state)
+                else:
+                    msg, new_state = _decide_parsed(level, text, kw, state, agent_id=event.get("agent_id"),
+                                                    prompt_id=event.get("prompt_id"))
+            except (AttributeError, KeyError, TypeError, ValueError):
+                msg, new_state = None, None  # unexpected state shape: change nothing
+            if new_state is not None and new_state != state:
                 if not os.path.exists(path):
                     scout_store.prune(d)
                 if not scout_store.write_json(path, new_state):
                     msg = None  # state wasn't saved: don't ask for something we can't track
     except scout_store.LockUnavailable:
-        return 0  # fail closed: no state change and no message
+        msg = None  # no state change and no assessment reminder
     if mode != "confirm":
-        # Stateless, so it is added even if the state write above failed.
-        msg = " ".join(m for m in (msg, approval) if m)
-    if msg:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                 "additionalContext": msg}}))
+        emit(" ".join(m for m in (msg, approval) if m))
     return 0
 
 

@@ -25,7 +25,8 @@ CASES = [
     ("find the config loader in main.py and tell me why it's slow", "clear"),
     ("Get the error logs from the staging server.", "maybe"),
     ("Show me the failing tests in CI.", "maybe"),
-    ("grab report.txt and turn it into a summary of the root cause", "maybe"),
+    # 0.5.2: "turn X into Y" makes something; it was "maybe", and Sonnet skipped the skill on ts-12 T06.
+    ("grab report.txt and turn it into a summary of the root cause", "clear"),
     ("Check whether utils.py imports re.", None),
     ("have a subagent check whether verbose is set to True in cli.py and report back", None),
     ("how many functions are in utils.py?", None),

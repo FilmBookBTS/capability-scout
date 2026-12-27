@@ -2,7 +2,9 @@
 
 Every test result is a row in [`results/ledger.csv`](../results/ledger.csv), one row per
 session or test suite. [`tools/summarize.py`](../tools/summarize.py) builds
-[`results/RESULTS.md`](../results/RESULTS.md) and the chart from the ledger and nothing else.
+[`results/RESULTS.md`](../results/RESULTS.md) and the chart from the ledger, together with the run
+manifests, the task sets, the chart definition (`results/chart.json`) and the annotations file.
+`summarize.py --check` fails when the committed files differ from what it would build.
 
 ## Kinds of test
 
@@ -31,7 +33,7 @@ Each suite can also run on its own, for example
 | `test_pasted_and_followups.py` | pasted material and follow-ups do not start a new assessment |
 | `test_state_and_storage.py` | the state file's permissions, locking, retries and pruning |
 | `test_guards.py` | the run guards (below), in a throwaway copy of the repository |
-| `test_live_scoring.py` | the live harness's scoring and isolation rules, on made-up transcripts |
+| `test_live_scoring.py` | the live harness's scoring, tool recording and budget rules, on made-up transcripts |
 | `test_harness_messages.py` | messages Claude Code adds on its own, such as a background agent's result, do not count as a request (0.4.2) |
 | `test_precheck_ts3.py` | reports which ts-3 prompts the hook treats as work, next to the 0.4.1 hook, and checks that ts-1 and ts-2 decisions did not regress (see [`ANALYSIS_PLAN_0.4.2.md`](ANALYSIS_PLAN_0.4.2.md)) |
 | `test_hook_tiers.py` | checks which prompts get the directive reminder, the conditional one (since 0.4.5) or none |
@@ -39,11 +41,15 @@ Each suite can also run on its own, for example
 | `test_precheck_ts5.py` | reports which ts-5 prompts the hook treats as work, next to the 0.4.3 hook, and checks ts-1 to ts-4 for regressions (see [`ANALYSIS_PLAN_0.4.4.md`](ANALYSIS_PLAN_0.4.4.md)) |
 | `test_precheck_ts4.py` | reports which ts-4 prompts the hook treats as work, next to the 0.4.2 hook, and checks ts-1 to ts-3 for regressions (see [`ANALYSIS_PLAN_0.4.3.md`](ANALYSIS_PLAN_0.4.3.md)) |
 | `test_precheck_ts2.py` | reports which ts-2 prompts the hook treats as work, next to the 0.4.0 hook; it does not judge (see [`ANALYSIS_PLAN_0.4.1.md`](ANALYSIS_PLAN_0.4.1.md)) |
+| `test_scout_probe.py` | `scout-probe` inventory, MCP status parsing and marketplace search, with a stand-in `claude` command |
+| `test_audit_fixes.py` | the counterexamples from the 2026-12-26 Codex audit (0.5.1): install guard coverage, message binding, connector requests, pasted text, state validation, probe status, source redaction and result reconciliation |
 
 **Check counts can differ by machine.** `test_live_scoring.py` has three checks that need
 Claude Code sign-in credentials (`~/.claude/.credentials.json`). Without them, the three are
-replaced by one check that says they were skipped, so the suite reports 27 of 27 instead of 29 of
-29. Both are passes.
+replaced by one check that says they were skipped, so the suite reports 3 fewer checks plus one
+skip notice. The report counts that notice as a pass, so read it as "skipped", not as three
+passing checks. `test_precheck_ts2.py` and `test_precheck_ts4.py` report prompts rather than judge
+them, so their counts are cases looked at, not assertions.
 
 ## Live activation test
 
@@ -55,12 +61,19 @@ In short:
 
 - Each session is a new, non-interactive Claude Code process (`claude -p`) with one prompt, in a
   fresh copy of [`tests/fixture`](../tests/fixture).
-- Each session has its own empty Claude Code configuration folder, so no skill or plugin from the
-  test machine's own setup can load. The harness checks each session's startup event for the
+- Each session has its own Claude Code configuration folder with no skills, plugins or settings
+  from the test machine's own setup. The account's sign-in credentials are copied into it so the
+  session can call the model, and the rest of the process environment is inherited. The harness checks each session's startup event for the
   right skills and marks a session invalid if they are wrong.
 - No connector's tools are loaded. Claude Code's `ListConnectors` tool can still list the
   connectors of the signed-in account, so a reply may mention them.
-- File edits, installs, downloads and outward actions are denied.
+- `Edit`, `Write`, `NotebookEdit`, the suggestion-card tools and a list of install, download and
+  outward commands (`gh`, `git push`, `pip install` and others) are passed to `--disallowedTools`.
+  `Bash` is allowed, so a shell redirection can still create a file in the fixture copy. In the
+  0.5.0 run (ts-11), the 2026-12-26 audit found 21 sessions with a `cat` redirection and 5 with a
+  `Write` call, while all 192 sessions reported no permission denials. This set-up is for
+  measuring activation; it is not a sandbox and does not show that nothing outside the fixture
+  could change. A separate test account and machine would be needed for that.
 - The task set is [`tests/live/tasks.json`](../tests/live/tasks.json). Its prompts are never
   edited after a run uses them; a change makes a new task set version.
 

@@ -8,9 +8,9 @@ assignees: ""
 
 ## Environment
 
-- Edition (chat or Claude Code plugin):
+- Edition (Claude Code plugin, claude.ai chat, or ChatGPT/Codex):
 - Version (from `plugin.json`, or the date you added the chat skill):
-- Product and version (for example claude.ai web, or the output of `claude --version`):
+- Product and version (for example claude.ai web, ChatGPT desktop, or the output of `claude --version` or `codex --version`):
 - Model:
 - Hook on or off (plugin only):
 

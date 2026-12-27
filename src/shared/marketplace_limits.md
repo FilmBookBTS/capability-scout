@@ -2,3 +2,4 @@
 - **No redundant recommendations.** Don't recommend something whose job a working installed capability already does as well. Don't recommend two items that do the same job. Don't repeat a recommendation already made or declined in this conversation.
 - **Improve what exists first.** If an installed capability would work but {{var:failing_reason}}, say what would fix it before suggesting a new one.
 - Recommending nothing is a valid outcome. Say so in one line.
+- Search with generic capability terms ("error monitoring", "pdf forms"). Never put private URLs, file contents, customer or people's names, incident details or credentials into a directory or marketplace search.

@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.2",
   "editions": {
     "plugin": {
       "template": "editions/plugin.md",
@@ -82,7 +82,7 @@
         "auth_term": "sign-in",
         "publisher_term": "publishers",
         "gap_detail": "",
-        "improvement_types": "",
+        "improvement_types": "analysis, research, ",
         "check_verb": "check",
         "installed_cap": "capability",
         "dedicated_cap": "tool",
@@ -101,7 +101,7 @@
       "template": "editions/project-instructions.md",
       "output": "chatgpt-edition/project-instructions.md",
       "vars": {
-        "version": "0.5.0"
+        "version": "0.5.2"
       }
     }
   }

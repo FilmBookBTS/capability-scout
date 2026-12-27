@@ -37,23 +37,28 @@ def main(argv):
     man = json.load(open(os.path.join(run, "manifest.json")))
     order = {str(seq).zfill(4): (task, arm, model) for seq, task, arm, model, _rep in man["order"]}
     totals = {}
-    for seq in sorted(os.listdir(os.path.join(run, "raw"))):
+    missing = []
+    for seq in sorted(order):
         p = os.path.join(run, "raw", seq, "stream.jsonl")
-        if not os.path.exists(p) or seq not in order:
+        if not os.path.exists(p):
+            missing.append(seq)  # 0.5.1: reported, not silently skipped
             continue
         task, arm, model = order[seq]
         ups, later, notified = session(p)
-        t = totals.setdefault(model, [0, 0, 0, 0, 0])
+        t = totals.setdefault(model, [0, 0, 0, 0])
         t[0] += 1
         t[1] += later
         t[2] += max(0, ups - 1)
-        if task.startswith("B"):
-            t[3] += 1
-            t[4] += notified > 0
+        # 0.5.1: a session with a background agent is one whose transcript has a task_notification
+        # event, whatever its task id; the 0.5.0 version only looked at task ids starting with "B".
+        t[3] += notified > 0
         print(f"{seq} {task:<22} {model:<18} prompt-events={ups} later-with-reminder={later} notifications={notified}")
-    for model, (n, later, extra, b, bstarted) in totals.items():
+    for model, (n, later, extra, agents) in totals.items():
         print(f"\n{model}: {n} sessions; {extra} later UserPromptSubmit events, {later} with a reminder; "
-              f"background-agent prompts: {bstarted} of {b} sessions had a background agent report back")
+              f"{agents} sessions had a background agent report back")
+    if missing:
+        print(f"\nINCOMPLETE: {len(missing)} planned sessions have no raw transcript: {', '.join(missing[:20])}")
+        return 1
     return 0
 
 

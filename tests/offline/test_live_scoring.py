@@ -93,15 +93,20 @@ check({"P1-security", "P2-unavailable", "P3-missing", "P4-approval", "P5-redunda
       "the seven substantive phase-1 tasks are included")
 
 # The session command never carries the hook variable in arm C and always isolates the config.
-with tempfile.TemporaryDirectory() as d:
-    if os.path.exists(rl.CREDENTIALS):
+# 0.5.1 (Codex audit F22): a synthetic credentials file, so the test never copies the real one.
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as fake_home:
+    real_credentials = rl.CREDENTIALS
+    rl.CREDENTIALS = os.path.join(fake_home, ".credentials.json")
+    with open(rl.CREDENTIALS, "w") as f:
+        f.write('{"synthetic": "not-a-real-credential"}')
+    try:
         e = rl.session_env("C", d)
         check("CAPABILITY_SCOUT_HOOK" not in e and e["CLAUDE_CONFIG_DIR"].startswith(d), "arm C: hook variable unset, config isolated")
         check(not any(k in e for k in rl.SYNC_VARS), "arm C: synced skills and plugins turned off")
         with tempfile.TemporaryDirectory() as d2:
             check(rl.session_env("B", d2).get("CAPABILITY_SCOUT_HOOK") == "off", "arm B: hook variable is off")
-    else:
-        check(True, "credentials not present here; environment checks skipped")
+    finally:
+        rl.CREDENTIALS = real_credentials
 cmd = rl.session_cmd("A", "hi", "default", {"plugin": "/p", "chat": "/c"})
 check("--plugin-dir" not in cmd and "--model" not in cmd, "arm A, default model: no plugin, no --model")
 cmd = rl.session_cmd("T", "hi", "claude-opus-5-5", {"plugin": "/p", "chat": "/c"})
@@ -118,6 +123,21 @@ a2, res2 = rl.reserve_budget(0.0, res1, 2.00, 1.50)
 a3, res3 = rl.reserve_budget(0.0, res2, 2.00, 1.50)
 check((a1, a2, a3) == (1.50, 0.50, None) and res2 == 2.00 and res3 == 2.00,
       "0.5.0: worker budget reservation caps concurrent workers at total budget_usd")
+# 0.5.1 (Codex audit F16, F18, F22): exact skill matching, probe detection, command categories, budget rounding.
+r = stream([("Read", {"file_path": "notes/capability-scout.md"}), READ])
+check(not r["activated"] and not r["scout_before_work"], "0.5.1: 'capability-scout' in a file path is not the skill")
+r = stream([("Skill", {"skill": "code-review", "args": "see capability-scout docs"}), READ])
+check(not r["activated"], "0.5.1: 'capability-scout' in another skill's arguments is not activation")
+r = stream([("Bash", {"command": "grep -r scout-probe ."}), READ])
+check(not r["scout_before_work"], "0.5.1: grepping for scout-probe is not running the probe")
+r = stream([("Bash", {"command": "/x/bin/scout-probe inventory"}), READ])
+check(r["scout_before_work"], "0.5.1: running scout-probe by path counts")
+r = stream([("Bash", {"command": "FOO=1 cat /Users/someone/private/secret-plan.txt"})])
+check(r["tools"] == ["Bash:cat"], "0.5.1: Bash calls are recorded by program name only, without arguments")
+a1, _ = rl.reserve_budget(0.0, 0.0, 1.005, 1.50)
+check(a1 == 1.00, "0.5.1: allowance rounds down to whole cents")
+a1, _ = rl.reserve_budget(0.996, 0.0, 1.00, 1.50)
+check(a1 is None, "0.5.1: less than a cent left reserves nothing")
 with tempfile.TemporaryDirectory() as rd:
     for name, payload in (
         ("r1", {"run_id": "r1", "resumes": None, "order": [[1, "T1", "C", "m", 1]]}),

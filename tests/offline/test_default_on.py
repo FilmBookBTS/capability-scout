@@ -92,8 +92,9 @@ try:
         check(stat.S_IMODE(os.stat(f).st_mode) == 0o600, "state file is 0600")
         st = json.load(open(f))
         check(isinstance(st, dict)
-              and set(st) <= {"task", "task_gen", "confirmed_gen", "confirmed_tool_use_ids",
-                              "requested_total", "confirmed_total", "last_kw"}
+              and set(st) <= {"v", "task", "task_gen", "confirmed_gen", "confirmed_tool_use_ids",
+                              "requested_total", "confirmed_total", "unbound_confirmations"}
+              and st.get("v") == 2
               and json.dumps(st).find("Review app.py") == -1,
               "state holds only task keywords and counters, not the prompt text")
     rc, _ = run("", "st", data="store", confirm=True)

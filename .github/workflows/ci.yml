@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML for YAML validation
-        run: python3 -m pip install --quiet pyyaml
+        run: python3 -m pip install --quiet pyyaml==6.0.2
 
       - name: Run offline test suites
         run: python3 -IB tools/run_offline.py --check-only
@@ -127,6 +127,14 @@ jobs:
                   w, h = struct.unpack(">II", raw[16:24])
                   if w != h or not (512 <= w <= 2048) or len(raw) >= 2 * 1024 * 1024:
                       errors.append(f"{icon} non-compliant: {w}x{h}, {len(raw)} bytes")
+
+          # 7. Verify the openai.yaml object hierarchy, not just substrings (0.5.1)
+          oai = yaml.safe_load((root / "chatgpt-edition/skills/capability-scout/agents/openai.yaml").read_text())
+          if not (isinstance(oai, dict) and isinstance(oai.get("interface"), dict)
+                  and oai["interface"].get("display_name") and oai["interface"].get("short_description")
+                  and isinstance(oai.get("policy"), dict) and oai["policy"].get("allow_implicit_invocation") is True):
+              errors.append("openai.yaml: interface.display_name, interface.short_description and "
+                            "policy.allow_implicit_invocation: true must sit at the documented places")
 
           if errors:
               for e in errors:

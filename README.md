@@ -37,7 +37,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.5.0 (offline-verified across 14 test suites / 969 checks; single-source consolidation across Claude Code, claude.ai chat, and ChatGPT/Codex). Last live held-out test: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
+> **Status:** version 0.5.2 (0.5.1 plus three classifier fixes from its live test; its own held-out test on 2026-12-26, task set ts-13, missed one criterion, Sonnet false triggers on 6 of 48 quick look-ups against a limit of 5, see [docs/ANALYSIS_PLAN_0.5.2.md](docs/ANALYSIS_PLAN_0.5.2.md); 0.5.1 holds the fixes from an independent Codex audit on 2026-12-26; 15 offline test suites, 1,117 reported checks, all passing on Linux with Python 3.13. Two suites report prompts rather than judge them, see [TEST_METHOD.md](docs/TEST_METHOD.md#offline-suites)). Last live held-out test: 2026-12-26 on v0.5.1 (task set ts-12, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, Sonnet at the limit on real tasks; see [docs/ANALYSIS_PLAN_0.5.1.md](docs/ANALYSIS_PLAN_0.5.1.md)). Before that: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -323,7 +323,7 @@ Versions 0.4.3 to 0.4.6 changed only the hook, to stop the skill running on smal
 - These results come from Claude Code 2.1.346 (0.5.0), 2.1.323 (0.4.3 to 0.4.6), 2.1.322 (0.4.1 and 0.4.2) and 2.1.318 (0.4.0). Other versions were not tested. Version 0.4.7 was verified offline only, and earlier task sets were checked offline only.
 - Without the hook, the skill ran in [35 of 90 substantive sessions](results/RESULTS.md#activation-on-substantive-tasks) on each model. Plugin hooks do not run in claude.ai chat or ChatGPT/Codex, and those hookless editions have not been formally benchmarked live there.
 - One machine, single-message conversations, no connector tools loaded. Task sets ts-1 to ts-5 were written by the maintainer; ts-6 to ts-11 by separate agents that never saw the hook. All use the same five small fixture files. The test measured whether the skill ran, not whether its advice was right.
-- It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm) (+23.6%; +26.5% on Opus).
+- It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm) (+23.7%; +26.5% on Opus).
 - The skill instructions are advisory; since 0.4.7 the plugin also adds `PreToolUse` `if`-filtered hooks on matching `Bash` install/download commands returning `permissionDecision: "ask"`. Claude Code's own permission rules remain the ultimate security boundary.
 
 All limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
