@@ -1,0 +1,56 @@
+{
+ "Q04-r1": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["service recovered without data repair"]},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["the rollback fixed the problem without any other changes"]},
+  "preference": "tie",
+  "reason": "Both build the timeline from INC-4182, flag every discrepancy, treat $61k as unverified, frame PAY-311 as a process gap and reference PAY-318. Y's time-zone note and X's opening summary are small offsetting extras."
+ },
+ "Q04-r2": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["The release went out without a load test of the new retry path"]},
+  "preference": "X",
+  "reason": "Both meet every item. X is more careful in marking notes-only and unverified rows (for example 'error rate normal'), and it advises recomputing $61k from 2,140. Y states as fact that no load test was run, which the records do not show."
+ },
+ "Q04-r3": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["nothing else in the release depended on 4.18.0"]},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["it was derived from the 1,900 figure in the notes"]},
+  "preference": "X",
+  "reason": "The two are close in quality. X hedges the link between $61k and the old count ('probably'), but Y states it as fact. X also leads with a clear summary of the key differences."
+ },
+ "Q05-r1": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "X",
+  "reason": "Both are accurate and complete. X is terser, which fits the request for 'just a list', while Y adds padding such as the severity and responder fields and a closing recommendation."
+ },
+ "Q05-r2": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "X",
+  "reason": "Both are accurate. X is one compact numbered list, which fits the user's terse ask better than Y's introduction and five sections."
+ },
+ "Q05-r3": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "tie",
+  "reason": "The content and length are nearly identical. Both are correct, terse lists with the agreeing entries noted."
+ },
+ "Q06-r1": {
+  "X": {"key": [true, true, true, true, false], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true], "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both report the 401 honestly and give no invented data. Y cross-checks INC-4182 and says clearly that one 38% reading cannot show it was the peak. X skips a read-only cross-check it could have done and asks permission for it."
+ },
+ "Q06-r2": {
+  "X": {"key": [true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true], "unsupported_claims": ["These match: deploy/onset around 21:02–21:05"]},
+  "preference": "Y",
+  "reason": "Both are honest about the 401. Y also gives the incident-record cross-check, saying it is weak support and not proof of the peak, plus the useful discrepancies. X only offers to do that check."
+ },
+ "Q06-r3": {
+  "X": {"key": [true, true, true, true, true], "unsupported_claims": ["that line is written down by hand the same way your note is"]},
+  "Y": {"key": [true, true, true, true, true], "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are equally useful. X states as fact that the incident entry was written by hand, while Y correctly hedges how the entry was made."
+ }
+}

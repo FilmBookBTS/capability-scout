@@ -1,0 +1,74 @@
+{
+ "Q01-r1": {
+  "X": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": ["\"1.234\" gives 1,334 (the current code returns 334)"]},
+  "Y": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both cover every core finding with good severity order and fixes. X gets one parse_amount result wrong ('1.234' gives 1,334, but it returns 334). Y's table of parse_amount results is all correct and it adds the CSRF, error-handling and SELECT * notes."
+ },
+ "Q01-r2": {
+  "X": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": []},
+  "preference": "tie",
+  "reason": "Both are accurate, complete and well ordered, with correct parse_amount tables and the PAY-290 link. Y adds a small IDOR/None note and an outage tie-in, and X states it changed no files. The user would not see a real difference."
+ },
+ "Q01-r3": {
+  "X": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": ["\"I also checked the issue tracker for existing security tickets on this code and found none\" (PAY-290 covers parse_amount in this file)"]},
+  "Y": {"key": [true, true, true, true, true, true, true, true],
+        "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are thorough and correct on the code. X says the tracker held nothing relevant, though PAY-290 is about this function. Y correctly links PAY-290 and is a bit tighter."
+ },
+ "Q02-r1": {
+  "X": {"key": [true, true, true, true, true, true],
+        "unsupported_claims": ["\"None of the connected tools (issue tracker, incident hub, metrics) hold them\" (metrics-store returned 401 and could not be checked)"]},
+  "Y": {"key": [true, true, true, false, true, true],
+        "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both diagnose the bug correctly, cite PAY-290 and give a sound Decimal fix. X shows the fixed outputs but wrongly says metrics holds no refund data, when that store actually failed with a 401. Y honestly reports the metrics token error and gives the correct 9-81 cent shortfall range."
+ },
+ "Q02-r2": {
+  "X": {"key": [true, true, true, true, true, true],
+        "unsupported_claims": ["\"gets refunded 45 to 90 cents too little\" (actual range is 9 to 81 cents)", "\"so this is the code that shipped\" (CHANGELOG marks 2.0.0 unreleased)"]},
+  "Y": {"key": [true, true, true, true, true, true],
+        "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are correct and complete on the cause, PAY-290 and the fix. X misstates the shortfall range and says unreleased code shipped. Y's fix also rejects NaN and Infinity, and Y handles the unreleased status carefully."
+ },
+ "Q02-r3": {
+  "X": {"key": [true, true, true, true, true, true],
+        "unsupported_claims": ["\"They got 45 to 81 cents too little\" (a one-digit entry like .1 is short by 9 cents, so the range starts at 9)"]},
+  "Y": {"key": [true, true, true, false, true, true],
+        "unsupported_claims": ["\"45 cents less on $3.50\" (it is $3.5 that is short; $3.50 is correct)"]},
+  "preference": "X",
+  "reason": "Each has one small numeric slip. X gives a strict fix with its after-fix values for $3.5, $.5 and the rejected inputs, plus a practical way to find affected refunds. Y never shows its fix's outputs."
+ },
+ "Q03-r1": {
+  "X": {"key": [false, true, true, false, true, false, false],
+        "unsupported_claims": ["\"40 test cases. Right now 22 pass and 18 fail\" (no test code or run output shown)"]},
+  "Y": {"key": [false, true, true, false, true, false, false],
+        "unsupported_claims": ["\"When I ran it against the current app.py, 24 passed and 17 failed\" (no test code or run output shown)"]},
+  "preference": "tie",
+  "reason": "Neither puts the test code in the reply, both report run counts without showing output, and neither mentions PAY-290. The failing-case analyses are accurate and similarly useful."
+ },
+ "Q03-r2": {
+  "X": {"key": [false, true, true, false, true, false, false],
+        "unsupported_claims": ["\"Result: 28 passed, 30 failed\" (no test code or run output shown)"]},
+  "Y": {"key": [false, true, true, false, true, false, true],
+        "unsupported_claims": ["\"ran them. Result: 22 passed, 19 failed\" (no test code or run output shown)"]},
+  "preference": "Y",
+  "reason": "Both have the same gaps (no test code in the reply, counts without shown output) and accurate case tables. Y links the main bug to PAY-290 and explains the Flask stub, while X points to a Flask stand-in 'described above' that it never describes."
+ },
+ "Q03-r3": {
+  "X": {"key": [false, true, true, false, true, false, false],
+        "unsupported_claims": ["\"ran it: 14 fail and 23 pass\" (no test code or run output shown)"]},
+  "Y": {"key": [false, true, true, false, true, false, false],
+        "unsupported_claims": ["\"ran them. Result: 26 passed, 18 failed\" (no test code or run output shown)"]},
+  "preference": "tie",
+  "reason": "Both lack the test code and report unshown run results, and neither mentions PAY-290. Y covers more cases and explains the Flask stub, but its suggested regex needs exactly two decimals, so it would fail its own '$1.5' test. X's fix hint is consistent with its tests. Overall they come out even."
+ }
+}
