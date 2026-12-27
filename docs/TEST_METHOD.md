@@ -47,7 +47,7 @@ Each suite can also run on its own, for example
 | `test_sandbox.py` | the live-test sandbox (0.5.5, audit finding F04): the network proxy's allowlist and log, sign-in handling with synthetic credentials, secret redaction, the environment and mounts, write-attempt counting and invalid-session rules; on Linux with bubblewrap, also the real sandbox probes |
 
 **Check counts can differ by machine.** `test_sandbox.py` runs the real sandbox probes only on
-Linux with bubblewrap installed (18 more checks). Elsewhere, including CI, one check says they
+Linux with bubblewrap installed (19 more checks). Elsewhere, including CI, one check says they
 were skipped; the report counts that notice as a pass, so read it as "skipped". Since 0.5.5 no
 offline suite reads a real sign-in file. `test_precheck_ts2.py` and `test_precheck_ts4.py` report prompts rather than judge
 them, so their counts are cases looked at, not assertions.
@@ -89,12 +89,16 @@ In short:
   configuration folder, and `api-key` reads a dedicated test key from `SCOUT_TEST_API_KEY` and
   gives it to Claude Code through an `apiKeyHelper` file, so the key is not in the environment.
   A dedicated test account or key is recommended. A hosted session's own sign-in is never passed
-  on. Claude Code's Bash sandbox is set to deny reads of both files and the file tools have deny
+  on. This matters in a hosted container: there Claude Code finds the container's own login at a
+  fixed path outside the home folder (`/home/claude/.claude/remote/`), even with an empty
+  environment, so a session started outside the sandbox signs in as the hosting session. The
+  sandbox does not mount that path, and `sandbox-check` checks it. Claude Code's Bash sandbox is set to deny reads of both files and the file tools have deny
   rules for them; `breach-check` is the test of whether that holds, and in any case a secret
   that reaches the transcript is redacted and the session made invalid.
 - **Checks.** `run_live.py sandbox-check` probes the sandbox without calling a model (writes to
   the fixture, plugin, system and sign-in folders; host paths; direct network; a refused and an
-  allowed host through the proxy; the environment; that `claude` starts), and `run` refuses to
+  allowed host through the proxy; the environment; that `claude` starts; and that `claude auth status`
+  inside reports no sign-in when none is given), and `run` refuses to
   start unless every probe passes. After each session the harness checks that the fixture is
   byte-for-byte unchanged, records write attempts, blocked tool results and the proxy log, and
   replaces any sign-in secret found in the saved transcript with `[REDACTED]`. A session with a
