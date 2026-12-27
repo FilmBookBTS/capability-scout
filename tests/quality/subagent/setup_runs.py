@@ -5,7 +5,9 @@ Builds one isolated run folder per (task, arm) under ROOT and writes the exact p
 session that does the task. Arm A gets no Scout text; arm S gets the claude.ai chat edition of the
 Scout skill (chat-edition/capability-scout/SKILL.md) verbatim. Everything else is identical.
 
-  python3 -I setup_runs.py ROOT
+  python3 -I setup_runs.py ROOT [REP]
+
+Repeat 1 uses folders Qnn-A and Qnn-S; repeat k > 1 uses Qnn-A-rk and Qnn-S-rk.
 """
 import json, os, shutil, sys
 
@@ -68,14 +70,14 @@ Write your final reply to the user, exactly as you would send it, to {run}/reply
 """
 
 
-def main(root):
+def main(root, rep=1):
     tasks = json.load(open(os.path.join(Q, "tasks-q1.json")))["tasks"]
     skill = open(os.path.join(REPO, "chat-edition", "capability-scout", "SKILL.md")).read()
     os.makedirs(root, exist_ok=True)
     out = []
     for t in tasks:
         for arm in ("A", "S"):
-            run = os.path.join(root, f"{t['id']}-{arm}")
+            run = os.path.join(root, f"{t['id']}-{arm}" + (f"-r{rep}" if rep > 1 else ""))
             if os.path.exists(run):
                 shutil.rmtree(run)
             shutil.copytree(os.path.join(REPO, "tests", "fixture"), os.path.join(run, "work"))
@@ -88,10 +90,10 @@ def main(root):
                 p += SCOUT.format(skill=skill)
             p += TAIL.format(prompt=t["prompt"], run=run)
             open(os.path.join(run, ".prompt.txt"), "w").write(p)
-            out.append({"task": t["id"], "arm": arm, "run": run})
-    json.dump(out, open(os.path.join(root, "runs.json"), "w"), indent=1)
+            out.append({"task": t["id"], "arm": arm, "rep": rep, "run": run})
+    json.dump(out, open(os.path.join(root, f"runs-r{rep}.json"), "w"), indent=1)
     print(len(out), "run folders in", root)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1)

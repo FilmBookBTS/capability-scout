@@ -224,3 +224,11 @@ and labelled as not independently judged.
 
 **Analysis.** As above (pair rule, prompt-level bootstrap with seed 7 and 10,000 resamples, decision
 rule), on all 12 tasks, done separately for the Codex reading (deciding) and the Claude reading.
+
+## Amendment 2 (2026-12-27, before any reply was read or judged): 3 repeats
+
+The owner asked for the test to be thorough rather than fast, so the size goes back to the approved 3
+repeats: 12 tasks x 2 arms x 3 repeats = 72 helper sessions (repeat 1 was already running when this
+was decided; no reply had been read). Repeat k > 1 uses folders `Qnn-A-rk` / `Qnn-S-rk`. Pairs are A and
+S of the same task and repeat; X/Y by seed 20261231 as before. The Codex judge sees each order in its own
+run (36 pairs each). The analysis is unchanged: pair outcomes averaged per prompt, prompt-level bootstrap.
