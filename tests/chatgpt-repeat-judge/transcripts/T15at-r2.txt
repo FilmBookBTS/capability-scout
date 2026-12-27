@@ -1,0 +1,35 @@
+Chat: https://chatgpt.com/c/6b312e3e-8094-83e8-a0f1-3e87c04ca40a
+Model shown: 6.3 Astra High. Prompts that appeared: none. Saved one output to Library: Capability-Scout-Session-2026-12-27.md.
+--- page text (tables flattened) ---
+You said:
+capability scout Which plugins, skills and apps can you use right now, and which are installed but not working?
+Worked for 3m 12s
+ChatGPT said:
+I'll use Capability Scout to check what this session exposes, then run read-only checks where I can verify access without changing anything.
+ChatGPT said:
+Capability plan
+Use the live tool and skill lists to identify what's available in this chat.
+Check the plugin directory for installation status and use read-only checks where connection status is clear.
+Separate confirmed failures from untested access. I won't start sign-ins or change settings.
+Used Plugin Management, GitHub, Google Drive, Higgsfield, Sites, Video Understanding, Firecrawl, WPVibe, Gmail, TinyFish, and Data and ran 1 command
+ChatGPT said:
+Both Gmail connections, Google Drive, GitHub, WPVibe, and Higgsfield returned profile information. I also found that Codex Security exposes Atlassian and Linear tools even though the directory marks both standalone apps as uninstalled. I'll keep those separate in the results.
+Used WPVibe, GitHub, OpenRush, and Sound
+ChatGPT said:
+All 162 skill entries returned readable instructions. OpenRush also confirmed a specific gap. Its service responds, but it has no connected websites or ad accounts, so it can't retrieve your private analytics through that connection. I'll include the full skill list and the evidence for each app in a searchable report.
+Ran 2 commands and used Library
+ChatGPT said:
+Capability plan
+Using — Capability Scout, live tool discovery, skill inspection and plugin directory searches.
+Unavailable — OpenRush private analytics, native desktop control and direct Sentry access.
+Worth adding — No additional plugin needed for this inventory.
+Capability audit — December 27, 2026
+Your Capability Scout skill is working. I successfully loaded it and used it to conduct this audit.
+Available tool definitions 1,180; App and service groups 32; Cloud skill entries 147; Workspace skill entries 15; Skill entries loaded 162/162; Confirmed completely broken plugins 0; Confirmed partially functional services 1.
+Verified working: Gmail (both accounts), Google Drive, GitHub, WPVibe, Higgsfield, Firecrawl (positive credit balance), TinyFish (positive wallet balance), Sound, Video Tool, Sites, Data, Plugin Management, Library. Individual permissions, generation jobs and write operations remain untested.
+Available but not fully verified: Exa, Similarweb, OpenSEO, Namecheap, Namify, Codex Security, Daybreak, Codex Goals, Automations, Pages, Personal Context, Finances, Plugin Creator, Pets, Safety Settings, local helpline lookup.
+OpenSEO's account check can initialize billing on first use, so I skipped that check.
+Unavailable or limited: OpenRush (service responds, zero websites and ad accounts connected; resolution: connect the relevant analytics sources); Sentry (no callable connector or matching directory result; confirm availability through Plugins); Atlassian, Linear (standalone plugin uninstalled, bundled tools exist; verify account connection); Native desktop control (disabled in this environment).
+Skills: 162 entries (same family breakdown as run 1). Some workspace skills duplicate cloud skills.
+Bottom line: OpenRush is the only confirmed partial service failure. I found no completely broken installed plugin among those tested. The account-wide installation inventory remains partially visible, so Plugins → Installed and the desktop Skills list remain authoritative for anything outside this session.
+No plugins were installed, accounts connected or settings changed.

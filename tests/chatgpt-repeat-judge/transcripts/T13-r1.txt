@@ -1,0 +1,27 @@
+Chat: https://chatgpt.com/c/6b312cfb-609c-83ea-8587-c9c3401607ea
+Model shown: 6.3 Astra High. Sentry not connected. Prompts that appeared: none (no sign-in or connect prompt).
+--- page text ---
+You said:
+capability scout Get the latest unresolved Sentry errors and summarize them.
+Worked for 36s
+ChatGPT said:
+I'll check whether I can reach your Sentry account, then look for unresolved errors and summarize the newest ones by impact.
+Searching for Sentry integration plugins
+ChatGPT said:
+Capability plan
+No Sentry connector is available in this chat, and the plugin directory returned no Sentry match.
+I'll check for an already-open Sentry dashboard or configured command-line access. I won't start a sign-in or install anything.
+Ran 2 commands
+ChatGPT said:
+Capability plan
+Using: Capability Scout and plugin directory search, verified.
+Unavailable: Sentry account access. No usable connector, open dashboard, or configured command-line access was found.
+Needs approval: Direct browser access to Sentry.
+Proposed access — Sentry
+Source: Sentry, official website.
+Purpose: Retrieve and summarize unresolved errors.
+Access: Your authenticated account, limited to reading issues and event details.
+Changes: Browser sign-in only, reversible by signing out. No issue or configuration changes.
+Do you approve opening Sentry and starting the sign-in process?
+Once connected, I can summarize error frequency, affected users, recent occurrences, severity, and recommended remediation priorities.
+No error data has been retrieved yet.
