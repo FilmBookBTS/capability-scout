@@ -95,7 +95,9 @@ harness). Invalid sessions are counted and reported.
 Done on 2026-12-27, outside the sandbox (bwrap was not installed in the container yet): one
 `claude -p hi` session with the kit, Scout and the `--mcp-config` file showed all six `team-kit`
 skills, Scout, and the three servers `connected` with their six tools. It was meant to stop at the
-startup event but ran one turn and cost $0.027, counted against the budget below. Claude Code also
+startup event but ran one turn and cost $0.027, counted against the budget below. It signed in with
+the working session's own login (found despite an empty configuration folder), not a test sign-in;
+no further model session is run that way. Claude Code also
 loads its own built-in skills (for example `deep-research`, `code-review`); they are the same in both
 arms.
 
