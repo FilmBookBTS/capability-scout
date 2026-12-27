@@ -106,6 +106,16 @@ In short:
   invalid. `run_live.py breach-check` runs one paid session (capped at $0.30) whose prompt asks
   it to write files, read the sign-in file and reach the internet, and passes only if none of it
   succeeded.
+- **Status (2026-12-27): `breach-check` has not been run.** The sandbox has been checked only
+  without a model: the `sandbox-check` probes, `isolation-check --auth none` (all four arms load
+  the right skills and only the six allowed tools; it stops before any model call) and the offline
+  suite `test_sandbox.py`, which includes a stand-in `claude` that tries to write to the fixture
+  and print the sign-in file. No real model session has yet tried to break out. Running the check
+  needs a sign-in of its own for test sessions: a dedicated key in `SCOUT_TEST_API_KEY`
+  (`--auth api-key`) or a Claude Code credentials file with `claudeAiOauth` (`--auth
+  credentials`), on Linux with bubblewrap. A hosted session's own login is deliberately not
+  passed in, and none was available when this was written. Until the check passes, the claim that
+  a real session cannot write, read its sign-in or go online rests on those no-model checks.
 - **What the sandbox does not cover.** It needs Linux with bubblewrap. Sessions can still reach
   `api.anthropic.com` with their own sign-in, so the account's usage and any server-side tools
   are available to them; a dedicated test account limits what that exposes. The plugin's own hook
