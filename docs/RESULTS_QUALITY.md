@@ -8,6 +8,13 @@ entirely from two tasks whose answer keys the independent bias review says favou
 consistent difference is that **replies written with Scout made fewer claims the evidence does not
 support**, in both readings and after removing the flagged tasks.
 
+**Update, 27 December 2026: Codex judged again with the Scout plugin removed.** In the first run,
+Codex had the capability-scout plugin installed. It never used it, but its starting instructions
+listed a skill called Capability Scout, which is a small leak for a blind judge. The plugin was then
+removed, and Codex judged the same blinded bundle again with the same binary, model and settings.
+**That second run (v2) is the Codex result to cite.** The verdict did not change, and the lean
+towards Scout got smaller (see [Codex rerun](#codex-rerun-without-the-plugin-the-result-to-cite)).
+
 ## What was tested
 
 - 12 tasks (`tests/quality/tasks-q1.json`) in a small project with three company tools (an
@@ -60,6 +67,38 @@ calls a tie or split. Only 5 pairs are opposite calls (Q02-r1, Q05-r1, Q05-r2, Q
 Codex chose reply X in 20 of 36 order-1 jobs and 17 of 36 order-2 jobs, so there is no strong
 position bias.
 
+## Codex rerun without the plugin (the result to cite)
+
+On 27 December 2026 the plugin was removed from Codex (`codex plugin remove capability-scout@capability-scout`).
+Afterwards `codex plugin list` showed it as not installed, and the v2 session logs contain no Scout
+skill entry and no plugin path. The marketplace entry pointing at this repository was left in place,
+because it is a source, not an installed plugin. Codex then judged the same bundle again
+(codex-cli 0.180.0, same model and effort, `exec --sandbox read-only`, approvals off). Each order file
+has 36 of 36 entries.
+
+| | Codex v1 (plugin installed) | **Codex v2 (plugin removed)** |
+|---|---|---|
+| Pairs: Scout better / no Scout better / tie or split | 21 / 14 / 1 | **19 / 16 / 1** |
+| Net preference for Scout, 95% interval | +0.19 (−0.08 to +0.47) | **+0.08 (−0.17 to +0.33)** |
+| Core answer-key items, Scout minus no Scout | +0.02 (−0.02 to +0.06) | **+0.01 (−0.03 to +0.04)** |
+| Unsupported claims, Scout vs no Scout | 249 vs 295 | **233 vs 293** |
+| Leaving out Q08, Q11 | +0.03 (−0.20 to +0.27) | **−0.03 (−0.27 to +0.20)** |
+| Leaving out Q02, Q04, Q06, Q08, Q11 | −0.05 (−0.24 to +0.24) | **−0.10 (−0.38 to +0.19)** |
+| Specialist tasks (Q01, Q04, Q09, Q11) | +0.33 (−0.17 to +0.83) | **+0.08 (−0.42 to +0.33)** |
+| Verdict by the pre-set rule | no measurable difference | **no measurable difference** |
+
+The two Codex runs give the same outcome on 33 of 36 pairs. The one opposite call is Q11-r3, and
+Q11 moved from +1 to +0.33. Against the Claude reading, v2 has 5 opposite calls (Q02-r1, Q02-r3,
+Q05-r1, Q05-r2, Q10-r3). In v2, Codex chose reply X in 19 of 36 order-1 jobs and 18 of 36 order-2
+jobs, so there is no strong position bias. Scout's replies had fewer unsupported claims in every
+row, as before.
+
+The v2 bias review (`results/codex/bias-v2.txt`) reaches the same overall verdict ("Partially fair
+as a targeted pilot, insufficiently fair as a general test of whether Scout improves finished work").
+Its ratings changed slightly. It now rates Q02, Q04, Q08 and Q11 high, and Q01, Q03, Q06, Q09 and Q12
+medium, all favouring Scout. It adds that the judge sees the answer key before choosing a
+preference, so a biased key can also sway the preference. The section below is the v1 review.
+
 ## What Codex's bias review found
 
 Overall: "Partially fair as a targeted pilot, insufficiently fair as a general test of whether Scout
@@ -95,8 +134,10 @@ It does not test:
 
 Other limits: repeats of the same task are not independent, so the intervals are too narrow;
 the sensitivity table was computed after reading the bias review; the second reading is also
-Claude, the model that wrote the replies; the Codex judge ran with the owner's Codex settings,
-which have the capability-scout plugin enabled (its logs show no use of it while judging).
+Claude, the model that wrote the replies. The first Codex run had the capability-scout plugin
+installed (unused, but listed to the judge). The v2 run removed it, and the verdict did not change.
+Both Codex runs see the repository name `capability-scout` in the bundle's git metadata, because the
+bundle is a clone of this repository.
 
 ## Files
 
@@ -106,4 +147,6 @@ which have the capability-scout plugin enabled (its logs show no use of it while
 - Judge outputs, arm mapping and analyses: `tests/quality/subagent/results/`. The Codex files there
   were carried over from the Mac as text; the originals stay on the Mac with sha256
   `38e0a750…` (order1), `445db862…` (order2) and `4eeeb15f…` (bias), and the copies here may differ
-  in spacing only.
+  in spacing only. The v2 files (`order1-v2.txt`, `order2-v2.txt`, `bias-v2.txt`, plus
+  `analysis-codex-v2.json`) were carried over the same way. The originals on the Mac have sha256
+  `fcff79ea…` (order1-v2), `785f9632…` (order2-v2) and `12e6b716…` (bias-v2).

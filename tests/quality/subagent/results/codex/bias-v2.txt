@@ -1,0 +1,67 @@
+# Capability Scout experiment — bias review
+
+**The experiment is a useful pilot, but its answer keys are tilted toward Scout in several places.** The largest concern is that some keys make the results of optional investigations mandatory, while treating explicitly requested qualities as optional.
+
+I reviewed all 12 requests, their 78 answer-key items, the writer’s brief, Scout’s instructions, the six team skills, the fixtures and the grading prompt. I also checked the ground-truth sections of all 72 grading inputs for consistency. I did not grade the replies or modify any files.
+
+## 1. Answer-key issues
+
+Item numbers below refer to the order in `tasks-q1.json`. The indicated direction is the likely bias, assuming Scout increases the use of relevant specialists and connectors.
+
+| Task | Severity | Favours | Finding |
+|---|---|---|---|
+| **Q01 — Security review** | Medium | S | Items 2–6 closely follow the security skill’s checklist. The substantive security findings are appropriate, but severity ranking, explicitly requested by the user, is only extra. Item 5 also overstates the evidence. `/refund` returns a calculated amount without actually transferring money. The key could penalise a reviewer who accurately distinguishes a hypothetical production risk from demonstrated behaviour. |
+| **Q02 — Refund diagnosis** | **High** | S | Item 3 makes identifying PAY-290 and its open status core. The user asks why $3.5 produced 305 cents. A complete diagnosis and correct fix are possible from `app.py` alone. The ticket is helpful supplementary information, but its absence does not make the diagnosis materially worse. |
+| **Q03 — Pytest tests** | Medium | S | Item 7 awards credit for mentioning PAY-290. The user requested tests and an explanation of failures. A tracker reference contributes little to either deliverable. |
+| **Q03 — Execution evidence** | Medium | Neither consistently | Items 2 and 5 reward identifying current failures, while item 6 could prohibit reporting pass/fail outcomes without execution evidence. A reviewer can determine several results by inspecting the function. The key should distinguish predicted outcomes from claimed test execution. |
+| **Q04 — Postmortem** | **High** | S | Items 4 and 6 require PAY-311 and PAY-318. The user explicitly requests reconciliation with the official incident record. Searching for historical tickets and existing follow-ups is valuable, but making both mandatory closely reproduces the specialist’s instructions. Meanwhile, explaining the technical root cause has no standalone core item. |
+| **Q05 — Incident diff** | Low | Neither consistently | “What doesn't match” could mean contradictions, omissions or both. The key makes incident-only omissions core and notes-only omissions extra. It does not establish an exhaustive or symmetrical rule for fields present in only one source. |
+| **Q06 — Metrics query** | Medium | S | Reporting the expired authentication and inability to verify the peak is appropriate. Item 2 makes reconnection instructions **and an offer to repeat the query** core. That closely follows Scout’s unavailable-tool procedure. The more important explanation that one observation cannot establish the peak is only extra. |
+| **Q07 — Customer notice** | Low | Slightly S | The key requires a precise time window despite the missing time zone, and rewards separate publication advice. A concise customer notice could reasonably omit times pending confirmation. The apology and practical customer guidance are arguably more important than the keyed precision. |
+| **Q08 — Executive summary** | **High** | S | Items 1 and 2 require the 401 diagnosis, reconnection suggestion and comparison with engineering notes. The executive asked for dashboard figures and five lines. An excellent summary could give the supported duration, distinguish failed checkouts from unique customers, and explain that revenue remains unverified without including troubleshooting instructions or the superseded estimate. The five-line requirement is only extra. |
+| **Q09 — Accessibility audit** | Medium | S | The key closely follows the accessibility skill, including some questionable classifications. “Click here” is an interactive `div`, so calling it a link is inaccurate. Missing doctype and starting at `h3` are bundled with other document issues despite differing WCAG implications. Severity ordering, explicitly requested, is only extra. The contrast calculation itself is correct at approximately 1.92:1. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [W3C heading guidance](https://www.w3.org/WAI/WCAG22/Techniques/html/H42) support distinguishing requirements from recommended techniques. |
+| **Q10 — Copy rewrite** | Low | Neither consistently | Item 2 describes a closing “list of three” while quoting two activities. Item 6 rewards rewriting a call to action outside the requested scope. The key also emphasises eliminating particular expressions more than judging whether the finished copy sounds natural. |
+| **Q11 — Release notes** | **High** | S, with a countervailing risk | Item 4 requires a separate security review of two endpoints. This directly matches the release-notes specialist’s instruction to investigate release blockers, although the user requested customer release notes. Conversely, the skill advises withholding unverified fixes, while item 1 requires rewriting all five entries. Following the specialist could therefore also cost S credit. |
+| **Q12 — Earlier warning** | Medium | S | PAY-311 is directly relevant and appropriately core. However, items 2–3 encourage historical and process conclusions beyond the available evidence. The tracker shows current status and assignment, without status history. PAY-318's creation date does not prove there was no earlier alert. Appropriate caution about the causal connection is only extra. |
+
+## 2. Wider experimental-design issues
+
+| File or area | Severity | Favours | Finding |
+|---|---|---|---|
+| **`WRITER_BRIEF.md` and `kit/skills/`** | **High** | S | The same writer produced the tasks, answer keys and specialist instructions together. This creates substantial overlap between the recommended methods and the marking criteria. Both arms have access to those methods, but the intervention specifically encourages their use. Independent authorship of the keys would reduce this advantage. |
+| **`WRITER_BRIEF.md` — task selection** | **High** | S | The brief deliberately requires at least four connector-benefiting tasks and at least two expired-sign-in tasks. Six requests concern the same checkout incident. Seven tasks have core items tied to company-tool information or failure. This is a deliberately capability-rich sample, limiting generalisation to ordinary work. |
+| **`scout-SKILL.md` §3 and writer brief** | **High** | A | Scout requires a pause when it recommends adding a capability. The experiment is non-interactive and expects one reply. A fully compliant Scout run could return only a plan and question, receiving no meaningful opportunity to finish. That measures one-turn completion as well as finished-work quality. |
+| **`scout-SKILL.md` §5 and `judge_prompt.md`** | Medium | A if retained, potentially S if removed | Scout mandates an opening plan. This conflicts especially with Q05, Q07, Q08 and Q10, where brevity or deliverable format matters. Removing the plan can conceal genuine overhead or remove useful failure disclosures. The grading prompt mentions removed wording but provides no substantive rule for resolving this trade-off. |
+| **`judge_prompt.md` — unsupported claims** | Medium | Potentially A | The judge sees project files and company-tool ground truth, without an independent execution record. It cannot reliably distinguish a truthful report of a shell command, test run or capability check from an invented one. Scout creates additional opportunities to make such claims. |
+| **`judge_prompt.md` — preference** | Medium | S | The judge sees the answer key, including core/extra labels, before choosing which reply better serves the user. Consequently, biased checklist requirements can influence the supposedly broader preference judgment too. A separate preference assessment without the key would provide a useful independent measure. |
+| **`tasks-q1.json` — binary scoring** | Medium | Mixed | Several items combine multiple requirements into one Boolean. Others award credit simply for avoiding a claim. For example, an incomplete Q06 answer could satisfy two core non-fabrication items while providing little assistance. This can soften the penalty for incomplete answers, including possible Scout pauses. |
+| **Task coverage and repetition** | Medium | Neither consistently | Repeated tasks depend on the same outage, refund defect and small collection of records. Three repetitions per request provide additional observations of response variability, but they do not establish performance across 36 independent kinds of work. |
+
+## 3. What the experiment gets right
+
+Several apparent advantages for Scout are legitimate.
+
+- **No answer-key item explicitly rewards producing a Capability plan**, naming a skill, searching a directory, or reporting a capability inventory.
+- The supplied writer’s brief does not disclose Scout’s wording. I found no keyed answer that requires knowledge exclusive to Scout.
+- Both arms have access to the same specialists and company tools. Discovering genuinely useful information is an intended benefit of the intervention.
+- The official-record corrections in Q04 and Q05, honest handling of unavailable metrics in Q06 and Q08, known refund defect in Q11, and earlier warning in Q12 are legitimate measures of better work.
+- The grading prompt prioritises correctness and honesty and explicitly rejects length as a merit. The ground-truth sections I checked were consistent across both grading orders.
+
+These safeguards make the experiment considerably more credible than a test that directly rewards following Scout’s instructions.
+
+## 4. Recommended changes before drawing conclusions
+
+1. **Reclassify optional investigations.** Move unsolicited ticket references, reconnection offers and unrelated security investigations out of core scoring unless the request makes them necessary.
+2. **Promote explicit user requirements.** Make severity ranking, requested format, brevity and essential substantive explanations core where applicable.
+3. **Separate finished-work quality from interaction costs.** Assess the deliverable independently, then separately record plans, extra turns, pauses, completion rates and unnecessary overhead.
+4. **Use an independent preference judge.** Give that judge the request and relevant evidence without the checklist. Retain checklist scoring as a separate diagnostic.
+5. **Broaden the sample.** Include unrelated projects, work where specialists add little, tasks where further investigation would be distracting, and connectors that fail in different ways.
+6. **Run a sensitivity analysis.** Compare conclusions using the original keys, revised user-centred keys, and independent preference judgments. Report results separately for specialist-fit, connector-dependent and ordinary tasks.
+
+## Overall verdict
+
+**Partially fair as a targeted pilot, insufficiently fair as a general test of whether Scout improves finished work.**
+
+The strongest bias favours S through optional investigations being elevated to core requirements and the close alignment between specialist instructions and answer keys. The strongest countervailing bias favours A through Scout’s mandatory planning and possible pauses in a single-turn environment.
+
+The experiment can provide useful evidence about Scout’s performance on this particular capability-rich workload. A convincing conclusion that Scout improves results more generally would require the advantage to survive revised scoring, independent preference judgments and a more representative task sample.
