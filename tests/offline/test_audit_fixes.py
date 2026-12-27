@@ -356,6 +356,14 @@ try:
             ("Refactor app.py, never modify the tests.", "clear")):
         check(hook.tier(hook.user_text(prompt)) == want, f"0.5.4 tier {want} for: {prompt}")
 
+    # ChatGPT live test 2026-12-27 (T13, T15): no sign-in or connect prompt to test an app, and the plan opens the final answer.
+    gpt = open(os.path.join(REPO, "chatgpt-edition", "skills", "capability-scout", "SKILL.md")).read()
+    check("Never call an app that isn't connected, or open its sign-in page, to find out." in gpt,
+          "chatgpt edition: never probe an unconnected app")
+    check("opening a service's sign-in page in a browser, counts as connecting" in gpt,
+          "chatgpt edition: a sign-in prompt counts as connecting")
+    check("also open your final answer with the same plan" in gpt,
+          "chatgpt edition: plan opens the final answer")
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)
     shutil.rmtree(root, ignore_errors=True)
