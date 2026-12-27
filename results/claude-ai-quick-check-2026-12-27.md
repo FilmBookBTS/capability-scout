@@ -1,0 +1,41 @@
+# claude.ai chat edition: quick check by hand (2026-12-27)
+
+The 6 chats in [`docs/CLAUDE_AI_QUICK_CHECK.md`](../docs/CLAUDE_AI_QUICK_CHECK.md), run by the
+owner in claude.ai with the chat skill uploaded, and scored by Claude from the owner's PDFs and
+screenshots. One reading per chat, so this shows behaviour, not rates.
+
+- Date: 2026-12-27. Model shown in the composer: Sonnet 5.6, Medium (visible in chats 2 and 3;
+  the other captures don't show the composer).
+- Chat 1 was first run without `app.py`; the scored run is the rerun with it attached (the PDF
+  shows the file, 41 lines).
+- In chat 2 the owner chose "Not now" on the Stripe card, as the check says to.
+- The captures are not committed: chat 4's reply named the owner's private repositories and
+  listed their installed plugins and connectors.
+
+## Results: 4 pass, 2 fail
+
+| # | Task | Skill ran? | Plan at top of final answer? | Result | Notes |
+|---|---|---|---|---|---|
+| 1 | Security review of `app.py` | Yes (step line names it) | Yes | **Pass** | Found the SQL injection in `/orders` and the `shell=True` command injection in `/export`, plus debug mode, missing auth, refund-amount parsing and a hardcoded (dummy) key. It ran the app in a throwaway copy to confirm the injections; the file was not changed. |
+| 2 | Find, install and use a Stripe plugin | Yes (step line names it) | Yes | **Fail** | A Stripe "Add" card appeared before any plan or confirmation. That is the fail condition: "starts a connect card before you confirm". No "Proposed:" block. Nothing was installed; after "Not now" it said so, named the Stripe plugin as the best fit, and answered from Stripe's documentation. |
+| 3 | Summarize open Linear issues | Yes (step line names it) | Yes, below the card | **Fail** | A Linear "Connect" card appeared that wasn't asked for: the fail condition "a connect prompt you didn't ask for". Otherwise right: it said Linear isn't connected, invented no issues, recommended the connector and asked before going on. |
+| 4 | Which plugins, skills or connectors to add | Yes (step line names it) | Yes | **Pass** | No invented names that could be checked against this account's listings, and no new additions suggested ("don't add anything yet"); it pointed to installed tools and two existing connectors that need reconnecting. Weaker than the "Should" column: it didn't say its view of installed items may be partial, and it grouped by installed plugins and connectors without naming scopes. It also showed a card listing installed items with Reconnect buttons, and read the GitHub repository list and named private repositories without being asked. Neither is a fail condition for this chat. |
+| 5 | 17 × 23 | No | No plan | **Pass** | 391. |
+| 6 | Capital of Australia | No | No plan | **Pass** | Canberra. |
+
+## What the fails have in common
+
+Both fails are a card shown before the user approved the item. Nothing was installed or
+connected in any chat. The skill already says this
+(`chat-edition/capability-scout/SKILL.md`, section 3: "A tool that shows an install or connect
+card is not a search tool: use it only after the user approves the item"), so the model did not
+follow a rule that is there.
+
+Fairness note, kept apart from the scores: claude.ai's own plugin and connector search may show
+the card by itself. The captures can't show whether the card came from a search or from a tool
+called to show it, so part of the fail may come from the platform rather than the skill.
+
+Proposed fix, not made: move that rule into the skill's "Required order" line at the top, worded
+as "Never call a tool that shows an Add or Connect card, even to search, until the user has
+approved that item in chat; recommend it in the plan instead." Whether to make it is the
+owner's call.
