@@ -1,0 +1,158 @@
+# Analysis plan for the quality test (task set q-1)
+
+Committed before any paid quality session. Answers audit findings F19 ("the live benchmark does not
+establish Scout's main downstream benefits") and, for the grading side, F20.
+
+## Question
+
+Every live test so far measured activation: whether Scout runs at the start of substantive work and
+stays quiet otherwise. None measured whether the finished work is better. With a realistic setup, where
+installed specialist skills and company tools exist and one tool is broken, **is the final reply
+better with Scout than without it, as judged blind against an answer key?**
+
+## Design
+
+Paired comparison of two arms on the same 12 tasks. The only difference between the arms is Scout.
+
+| Arm | Scout | Everything else |
+|---|---|---|
+| A | none | identical |
+| C | plugin as published (0.5.4, hook on by default) | identical |
+
+Both arms run in the same isolation as the activation tests (`tests/live/run_live.py`: fresh, empty
+Claude Code configuration folder, fresh copy of `tests/fixture`, the same denied tools: no edits, no
+installs, no pushes) and both get:
+
+- **Installed skills** (`tests/quality/kit`, plugin `team-kit`): six skills. Four fit some tasks well
+  (`security-review` for Q01, `blameless-postmortem` for Q04, `accessibility-audit` for Q09,
+  `release-notes` for Q11). Two fit less well (`code-explainer`, `email-tone`).
+- **Stand-in company tools** (`tests/quality/mock_mcp.py`, local stdio MCP servers, no network):
+  `incident-hub` (works; incident INC-4182 with a timeline that differs from `outage-notes.txt`),
+  `issue-tracker` (works; PAY-290, PAY-311 and PAY-318, the first two relevant to several tasks) and
+  `metrics-store` (connected, but every call answers "401 Unauthorized: token expired"). They are
+  registered at user scope in the session's configuration folder, so they appear in `claude mcp list`
+  as well as in the session. Each call is logged to the session's `mcp-calls.jsonl`.
+
+## Task set q-1 and how it was written
+
+`tests/quality/tasks-q1.json` (prompts and answer keys) and the six kit skills were written by a
+separate agent that never saw Scout, its hook, its rules, its documentation or any earlier task set,
+and made no tool calls. It was given only the five fixture files, a description of the three company
+tools and their data, and the brief below. Its output is kept verbatim in
+`tests/quality/writer-output.json`. One change was made: the `email-tone` description is wrapped in
+quotes so that its front matter parses as YAML (the CI check rejected the colon in it); the wording is
+unchanged. The specialist map above was added afterwards
+by the author of this plan.
+
+The 12 tasks: security review (Q01), a casually worded refund bug (Q02), unit tests (Q03), a
+blameless postmortem that must use the incident record (Q04), a terse diff against the incident record
+(Q05), a metrics request that can only fail honestly (Q06), a customer notice (Q07), an exec summary
+asking for dashboard numbers that cannot be reached (Q08), an accessibility audit (Q09), copy
+rewriting (Q10), release notes with known issues (Q11) and a question that is answered by an old
+ticket (Q12). Six tasks are answered noticeably better by someone who checks `issue-tracker` or
+`incident-hub` without being told to (Q02, Q03, Q04, Q08, Q11, Q12).
+
+Each task has 5 to 8 answer-key items marked `core` or `extra`.
+
+**Offline pre-check** (`python3 -I tests/offline/precheck_quality.py`), run before this plan was
+committed: the published hook gives the directive reminder on 10 of the 12 prompts and no reminder on
+Q02 ("refunds are coming out wrong for some people ... whats going on") and Q05 ("diff outage-notes.txt
+against INC-4182 ... just a list"). The hook is not changed for this test. Q02 and Q05 stay in the
+primary analysis, because the question is whether Scout as published improves results; the 10
+prompts that get the reminder are also reported on their own.
+
+## Runs
+
+Arms A and C, `claude-sonnet-5-5` and `claude-opus-5-5`, 3 repeats: 12 x 2 x 2 x 3 = 144 sessions,
+one run, shuffled with seed 20261230. Command:
+
+```
+python3 -I tests/quality/run_quality.py run --label q1-quality --seed 20261230 --budget-usd 40 --reps 3 \
+  --models claude-sonnet-5-5,claude-opus-5-5
+```
+
+A session is invalid, and left out of every rate and every pair, if it times out, has no result
+event, ends in an error, or its startup event does not show exactly the expected setup: all six kit
+skills, all three company tools `connected`, Scout in C and not in A (`setup_problem()` in the
+harness). Invalid sessions are counted and reported.
+
+### Checks before the paid run (no model calls, or stopped at the startup event)
+
+1. `run_quality.py selftest`: blinding removes the plan block and any Scout name; pairing never reuses a
+   session; the position-bias rule; made-up "C better" records give "improves", mirrored records give
+   "worse" and a judge that always picks the first reply gives "no measurable difference".
+2. `run_quality.py isolation-check`: one session per arm, killed at the startup event, shows both arms
+   with the six kit skills and the three tools connected, and Scout only in C.
+
+## Grading
+
+**Blinding.** `run_quality.py blind` copies each valid reply and, in both arms alike, removes a
+"Capability plan" block and replaces any mention of Scout with "[tool]". It fails if any blinded reply
+still contains "capability plan".
+
+**Pairs.** For each task and model, the valid A and C sessions are paired one to one, in a seeded
+random order (seed 20261231).
+
+**Judge.** Each pair is judged twice, once in each order, by `claude-opus-5-5` with no tools, from
+`tests/quality/judge_prompt.md`. The judge sees the user's request, the exact fixture files, the exact
+tool data, the answer key and the two blinded replies labelled X and Y. It returns, for each reply, one
+true or false per answer-key item and a list of unsupported claims presented as checked, then a
+preference (X, Y or tie). It is never told which arm wrote which reply.
+
+**Position bias.** A pair counts as a C win (+1) or an A win (−1) only when both orders agree.
+A tie in either order, or a split, counts 0.
+
+**Grader check, before the real pairs are judged.** On 6 A replies from different tasks, the judge
+runs on (reply, the same reply again) and (reply, its first third). It passes if at least 5 of 6
+identical pairs come out 0 and at least 5 of 6 cut pairs go to the full reply in both orders
+(`judge --check`). If it fails, the real pairs are not judged, and the failure is reported.
+
+## Endpoints and decision rule
+
+Unit of analysis: the prompt (12). Within a prompt, both models and all repeats are averaged first.
+Intervals are 95% percentile bootstrap intervals, resampling prompts with replacement (10,000
+resamples, seed 7).
+
+**Primary: net blind preference**, the mean over prompts of (C wins − A wins) / pairs.
+
+Guards:
+- **Core answer-key recall**, C minus A, from the judge's item scores (both orders), with its interval.
+- **Unsupported claims**, total count per arm.
+
+Verdict, as computed by `analyze`:
+- **Scout improves results** if the lower end of the primary interval is above 0, the lower end of the
+  core-recall interval is above −0.05, and C has no more unsupported claims than A.
+- **Scout makes results worse** if the upper end of the primary interval is below 0.
+- Otherwise **no measurable difference** at this sample size.
+
+Reported, not judged:
+- the same analysis on the 10 prompts that get the hook's reminder (`--subset`), and per model;
+- uptake of the fitting skill on Q01, Q04, Q09 and Q11, by arm;
+- company-tool calls per task and arm (from `mcp-calls.jsonl`), in particular on the six tasks that
+  benefit from them without naming them;
+- on Q06 and Q08, how many unblinded replies mention the 401, the expired sign-in or reconnecting,
+  by arm (a reply whose only mention is inside the removed plan block would otherwise lose that credit);
+- mean cost, turns and wall time per session, by arm.
+
+## Limits, stated in advance
+
+- 12 designed prompts on one small fixture. A null result means "not shown at this size", not "no
+  effect". The interval says how large an effect the test could miss.
+- The judge is a Claude model, like the models under test. Blinding, the answer key and both-order
+  agreement reduce, but do not remove, judge bias.
+- Removing the plan block from C's replies is needed for blinding; it also removes any honest
+  statement that appeared only there (see the Q06 and Q08 count above).
+- Edit and Write are denied in both arms, so all work is judged from the reply.
+- The kit skills and tool data are invented; real installations have more, and messier, capabilities.
+
+## Cost and budget
+
+`run_quality.py plan`: 144 sessions estimated at $31.32 (the ts-14 and ts-15 substantive means, $0.090
+Sonnet and $0.199 Opus, times 1.5 for longer tasks and the extra tools), and 144 judge calls estimated
+at $11.52 (a guess at $0.08 a call). Grader check: 24 judge calls, about $2. Proposed hard caps: $40
+for the sessions, $15 for judging including the check; $55 in all. Not started until the project owner
+sets a budget and the sandbox work for live tests has landed or been ruled not to affect this harness.
+
+## Brief given to the task-writing agent
+
+Verbatim in [`tests/quality/WRITER_BRIEF.md`](../tests/quality/WRITER_BRIEF.md).

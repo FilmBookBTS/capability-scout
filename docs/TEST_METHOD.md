@@ -12,6 +12,7 @@ manifests, the task sets, the chart definition (`results/chart.json`) and the an
 |---|---|---|---|
 | Offline suites | the hook's rules, its stored state, the run guards and the live harness's scoring | no | [`tests/offline/`](../tests/offline) |
 | Live activation test | whether the skill runs at the start of substantive work, and stays quiet otherwise | yes | [`tests/live/`](../tests/live), plan in [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md) |
+| Quality test | whether the finished work is better with Scout than without it, judged blind against an answer key, with installed skills and stand-in company tools in both arms | yes | [`tests/quality/`](../tests/quality), plan in [`ANALYSIS_PLAN_QUALITY.md`](ANALYSIS_PLAN_QUALITY.md) (not run yet) |
 | Chat protocol | the chat edition in claude.ai, by hand | yes | [`CHAT_PROTOCOL.md`](CHAT_PROTOCOL.md) |
 | Earlier tests | phase 1 and versions 0.2.0 to 0.3.3 | yes, except 0.3.3 | rows named `legacy-...` in the ledger; files in [`tests/legacy/`](../tests/legacy) and [`tests/live-legacy/`](../tests/live-legacy) |
 
