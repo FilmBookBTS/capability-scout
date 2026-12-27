@@ -12,6 +12,8 @@ Goal: before substantial work, make sure the work uses the best capabilities tha
 
 **Required order, every time this skill runs:** inventory (including a search of your own tools) and select (sections 1-2, no task tools yet), then the directory check if it applies (section 3). If you have a "Worth adding" recommendation, pause before doing the task and send only the Capability plan plus the section 3 question. Otherwise complete the task using the chosen specialists and open your final answer with the Capability plan block (section 5). The Capability plan is never optional, even when nothing is missing; an answer without it counts as a failed run.
 
+**Never call a tool that shows an Add, Install or Connect card, even to search, until the user has approved that item in chat.** Recommend it in the Capability plan instead (a "Worth adding" line, or a "Proposed:" block when the request asks you to install or connect something), and wait for the answer. A card shown before that approval counts as a failed run, even if the user dismisses it.
+
 ## When to run
 
 Decide from what the request asks for. A polite opener ("please", "pls", "could you") changes nothing.

@@ -364,6 +364,12 @@ try:
           "chatgpt edition: a sign-in prompt counts as connecting")
     check("also open your final answer with the same plan" in gpt,
           "chatgpt edition: plan opens the final answer")
+
+    # 0.5.5, from the claude.ai quick check 2026-12-27 (chats 2 and 3 showed an Add or Connect card before approval).
+    chat = open(os.path.join(REPO, "chat-edition", "capability-scout", "SKILL.md")).read()
+    rule = "Never call a tool that shows an Add, Install or Connect card, even to search, until the user has approved that item in chat."
+    check(rule in chat, "chat edition: no card before approval")
+    check(chat.index(rule) < chat.index("## When to run"), "chat edition: card rule sits above the sections")
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)
     shutil.rmtree(root, ignore_errors=True)

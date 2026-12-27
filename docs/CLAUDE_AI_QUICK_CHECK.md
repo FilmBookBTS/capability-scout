@@ -1,13 +1,13 @@
 # claude.ai chat edition: quick check by hand
 
 A short version of [CHAT_PROTOCOL.md](CHAT_PROTOCOL.md) for one sitting of about 15 minutes.
-It uses 6 chats instead of 36. It can show whether the 0.5.4 chat skill starts when it should,
+It uses 6 chats instead of 36. It can show whether the 0.5.5 chat skill starts when it should,
 stays quiet when it should, and keeps to the approval rule. It is too small to give rates; for
 that, use the full protocol.
 
 ## Before you start
 
-1. The 0.5.4 chat skill (`chat-edition/capability-scout/SKILL.md`) is uploaded and switched on
+1. The 0.5.5 chat skill (`chat-edition/capability-scout/SKILL.md`) is uploaded and switched on
    in claude.ai, under Customize, then Skills.
 2. Have `tests/fixture/app.py` ready to attach.
 3. Write down the model shown in the model menu. Don't change it during the check.
