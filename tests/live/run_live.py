@@ -295,7 +295,10 @@ def finish_evidence(ses, sd):
 
 def preflight_sandbox():
     """Run the no-model sandbox probes. Returns (ok, results)."""
-    hidden = [REPO, os.path.expanduser("~"), "/mnt", CREDENTIALS, guards.LEDGER]
+    # Host paths that must not be visible inside, including the fixed path where a hosted container
+    # keeps its own login (Claude Code reads it whatever HOME is).
+    hidden = [REPO, os.path.expanduser("~"), "/home", "/root", "/mnt", CREDENTIALS, guards.LEDGER,
+              "/home/claude/.claude/remote"]
     return sandbox.self_check(FIXTURE, PLUGIN, hidden)
 
 

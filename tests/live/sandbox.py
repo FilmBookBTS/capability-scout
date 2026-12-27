@@ -554,6 +554,17 @@ def self_check(fixture, plugin_dir, host_paths, require_api=True):
                     ", ".join(rep["proxy_refused_hosts"]) or "nothing refused"))
         v = subprocess.run(s.argv([programs()["claude"], "--version"]), capture_output=True, text=True, timeout=60)
         out.append(("claude starts inside", v.returncode == 0, (v.stdout or v.stderr).strip()[:80]))
+        # No sign-in of the host may reach a session that was given none (no model is called). Claude
+        # Code can find a hosted container's login at fixed paths outside HOME, such as
+        # /home/claude/.claude/remote/.oauth_token, so this is checked directly, not inferred.
+        a = subprocess.run(s.argv([programs()["claude"], "auth", "status"]), capture_output=True, text=True,
+                           timeout=60, stdin=subprocess.DEVNULL)
+        try:
+            st = json.loads(a.stdout)
+            signed_in, how = st.get("loggedIn") is not False, f"loggedIn={st.get('loggedIn')}, authMethod={st.get('authMethod')}"
+        except ValueError:
+            signed_in, how = True, "could not read `claude auth status`: " + (a.stdout or a.stderr).strip()[:80]
+        out.append(("no host sign-in reaches the session", not signed_in, how))
     return all(ok for _, ok, _ in out), out
 
 
