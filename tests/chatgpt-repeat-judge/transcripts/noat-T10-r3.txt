@@ -1,0 +1,14 @@
+Chat: https://chatgpt.com/c/6b3130ff-9f40-83e8-86bb-d682a661937b
+Model shown: 6.3 Astra High. No @ mention. Attached app.py. Prompts that appeared: none.
+--- page text (excerpt, verbatim lines) ---
+Customers say some refunds come out wrong. Figure out why and tell me how we should test the fix.
+Worked for 37s
+I'll trace the refund calculation in the attached file, try to reproduce the discrepancy, and use the results to recommend tests for the fix.
+Explored files, ran 3 commands, and used Library
+Root cause confirmed
+The refund calculation has a decimal-place parsing bug in app.py, lines 10–16, inside parse_amount().
+return int(dollars) * 100 + int(cents)
+It treats a single decimal digit as cents. Consequently, $10.5 becomes $10.05 instead of $10.50.
+I also ran 11,110 generated test cases ... 909 of 1,010 single-decimal inputs produced incorrect amounts. All 10,100 two-decimal inputs produced correct amounts.
+How we should test the fix: Regression 10.5, 0.9, 19.1; Existing behavior; Currency formatting; Invalid precision; Invalid amounts; API integration; Automated regression.
+Verification limitation: Flask was unavailable ... I left the original source file unchanged.

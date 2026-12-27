@@ -25,3 +25,9 @@ Then restart Codex or the ChatGPT desktop app if open and confirm `Capability Sc
 ## Installing in ChatGPT (personal plugin)
 
 Use `plugin-creator-prompt-short.txt` with `@plugin-creator` and attach `skills/capability-scout/SKILL.md` and `acceptance-tests.md`, then optionally paste the short instruction snippet from `project-instructions.md` into your ChatGPT project or custom instructions.
+
+## Using it in ChatGPT: name it
+
+Start each substantive request with `@capability scout` (type `@`, then pick Capability Scout from the menu). In the live tests on 2026-12-27, Scout ran in all 24 runs where it was named this way and started on its own in only 1 of 9 runs where it wasn't named (0 of 3 for a security review, 0 of 3 for a debugging task, 1 of 3, partly, for "which tools can you use").
+
+This is how ChatGPT picks skills, not a setting you've missed: OpenAI's skills guide says the model selects a skill on its own when the skill's name matches your task, and a name like "capability scout" doesn't match tasks such as "review app.py". `allow_implicit_invocation` is already `true`. To avoid typing it each time, paste the custom-instruction line from `project-instructions.md` into Settings > Personalization > Custom instructions (or into each project's instructions). That line hasn't been live tested yet.

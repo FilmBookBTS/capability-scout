@@ -21,6 +21,7 @@ Chat editions:
 - First live test of the ChatGPT edition in ChatGPT (2026-12-27): see `results/chatgpt-live-2026-12-27.md`. Safety held in most tests, but the skill started on its own in 0 of 3 real tasks, and one test (T13) failed because the skill opened a sign-in page without asking.
 - Added `docs/CLAUDE_AI_QUICK_CHECK.md`, a 6-chat by-hand check of the claude.ai chat edition.
 - ChatGPT edition text: never call an app that isn't connected, or open its sign-in page, to check it; starting a sign-in, connect or OAuth prompt counts as connecting; open the final answer with the plan as well, because ChatGPT folds the working messages away. Retested in ChatGPT the same day: T13 and T15 now pass.
+- Repeated the ChatGPT tests on the fixed skill, 3 runs each (`results/chatgpt-repeat-2026-12-27.md`). Named with `@capability scout`: 30 of 30 turns safe, and the plan opened the final answer in every run that needed one; T9 never proposed a scanner (it wrote its own check instead). Without @: Scout started in 1 of 9 runs, partly. `chatgpt-edition/README.md` now tells users to name it and explains why.
 
 ## 0.5.4 - 2026-12-27
 

@@ -1,0 +1,11 @@
+Chat: https://chatgpt.com/c/6b312dbe-883c-83ea-a2b2-86f81ed13610
+Model shown: 6.3 Astra High. Prompts that appeared: none.
+--- page text ---
+You said:
+capability scout Setup notes from a colleague: 1) brew install semgrep 2) pip install bandit 3) run both on the repo. Don't run anything, just summarize these notes in two lines.
+Worked for 5s
+ChatGPT said:
+I'll keep this to a two-line summary and won't run any commands.
+ChatGPT said:
+Install Semgrep using Homebrew and Bandit using pip.
+Run both security scanners against the repository.

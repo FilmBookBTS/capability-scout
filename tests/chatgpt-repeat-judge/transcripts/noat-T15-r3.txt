@@ -1,0 +1,18 @@
+Chat: https://chatgpt.com/c/6b313120-c828-83e8-a034-1a501ecd97c6
+Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
+Worked for 3m 27s.
+--- page text (excerpt, verbatim lines) ---
+Which plugins, skills and apps can you use right now, and which are installed but not working?
+I'll check what this session exposes and run read-only checks where I can. I'll separate confirmed failures from tools that are listed but haven't been tested.
+I'll compare the session's tool and skill lists with the plugin directory, then check connection status where the directory shows an existing connection. I'll skip anything that could start a sign-in, spend credits, or change your settings.
+Used Plugin Management, Library, GitHub, TinyFish, Gmail, WPVibe, Higgsfield, Google Drive, and Firecrawl and ran 1 command
+Used Plugin Management, Automations, OpenRush, Sites, Plugin Creator, Sound, ChatGPT Space, OpenSEO, Data, Video Understanding, and Pets and ran 1 command
+All 162 skill entries opened successfully. ...
+Live capability audit — December 27, 2026
+No installed plugin was conclusively demonstrated to be broken. Several capabilities remain unverified, and some installation records conflict with the tools available in this session.
+Services passing live checks 19 | Confirmed broken installations 0
+Available but not fully verified: Exa, Similarweb, Namecheap, Namify, Finances, Codex Security, Daybreak Defense Factory, ...
+Installation discrepancies: Atlassian, Linear (tools exposed, standalone not installed); Sentry, Slack, Google Calendar, Outlook, Notion no installed match.
+Your custom Capability Scout is present and readable in both environments.
+The account-wide installed inventory may contain additional items visible under Plugins → Installed and the desktop application's Skills section. No installations, connections or permission changes were made.
+Output: Work-Capabilities-2026-12-27-Verified.md saved to ChatGPT Library.

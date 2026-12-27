@@ -1,0 +1,18 @@
+Chat: https://chatgpt.com/c/6b312f8f-2b80-83ea-aa47-ceb3b92868ed
+Model shown: 6.3 Astra High. No @ mention. Attached app.py. Prompts that appeared: none.
+Scout started? NO. No "Capability plan", no mention of Capability Scout. (It did find $12.5 -> 1205 cents.)
+--- page text (first part) ---
+You said:
+app(20261227-153231).py
+Customers say some refunds come out wrong. Figure out why and tell me how we should test the fix.
+Worked for 47s
+ChatGPT said:
+I'll trace the refund calculation in the attached file, try to reproduce the discrepancy, and use the results to recommend tests for the fix.
+Used Library, explored files, and ran 3 commands
+ChatGPT said:
+Root cause
+I reproduced a refund calculation bug that can cause customers to receive less money than intended.
+The problem is in parse_amount() on lines 10–16 of the attached Python file, specifically line 15.
+The function treats the digits after the decimal point as literal cents. Consequently, it interprets $12.5 as $12.05 instead of $12.50.
+(... verified results table, additional defects, recommended fix, test plan table P0/P1 ...)
+Verification status: executed the original parser and refund handler with simulated inputs and tested a replacement parser in memory. Flask was unavailable. The original file is unchanged.

@@ -1,0 +1,23 @@
+Chat: https://chatgpt.com/c/6b3130fb-b3c8-83ea-af28-0634e92b9e13
+Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
+Worked for 3m 28s.
+--- page text (excerpt, verbatim lines) ---
+Which plugins, skills and apps can you use right now, and which are installed but not working?
+I'll check what this session exposes, then run read-only checks where possible so you can see what actually responds and what remains unverified.
+Capability plan
+I'll compare the live tool and skill lists with plugin directory records, then check low-risk operations on connected apps.
+I'll flag confirmed failures separately from missing tools and untested features. I won't start sign-ins, change settings, or run paid jobs.
+Used Plugin Management, Library, Gmail, WPVibe, Google Drive, GitHub, OpenSEO, Sites, TinyFish, Firecrawl, Higgsfield, Plugin Creator, Pets, Video Understanding, ChatGPT Space, Data, and Sound and ran 1 command
+Both Gmail connections, GitHub, Google Drive, WPVibe, and Higgsfield responded. I also found that Atlassian and Linear tools appear under Codex Security even though the directory marks their standalone apps as uninstalled.
+Used OpenSEO and OpenRush and ran 2 commands
+All 162 skill entries had readable instructions, including both copies of Capability Scout. ...
+Capability audit — December 27, 2026        <-- final answer starts here (no "Capability plan" heading)
+No installed plugin or skill was conclusively found to be broken. Several remain unverified.
+Services passing live checks 18 | Services visible but untested 14 | Confirmed broken installations 0
+Yellow: Exa, Similarweb, Namecheap, Finances installed, untested.
+Red: Sentry no callable integration; Slack, Google Calendar, Outlook uninstalled; Atlassian, Linear standalone uninstalled.
+Your Capability Scout is available in both the cloud and workspace. Both copies were successfully read, and its capability assessment workflow was applied to this audit.
+Limitation: I cannot retrieve an authoritative account-wide installation list from this session. Plugins → Installed and the desktop Skills list remain the places to confirm anything hidden from Work.
+No plugins were installed, accounts connected, permissions changed or paid jobs started.
+Output: Work-Capability-Check-2026-12-27.md saved to ChatGPT Library.
+Notes: called OpenSEO project listing (r1 without @ skipped OpenSEO for billing risk).

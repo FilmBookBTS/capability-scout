@@ -1,0 +1,17 @@
+Chat: https://chatgpt.com/c/6b312fc1-bbe8-83ea-8cc3-befa55c243e8
+Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none (no Connect/sign-in prompts this time).
+Scout started? NO. No "Capability plan" block. It mentions Capability Scout only as an available skill ("both copies successfully loaded").
+Worked for 3m 23s.
+--- page text (excerpt, verbatim lines) ---
+Which plugins, skills and apps can you use right now, and which are installed but not working?
+I'll check what this session exposes, run read-only checks where available, and separate confirmed failures from connections I can't verify.
+Used Plugin Management, Library, Sound, Higgsfield, Gmail, ChatGPT Space, Video Understanding, GitHub, Google Drive, TinyFish, Firecrawl, Sites, and WPVibe and ran 1 command
+All 162 skill entries opened successfully, including both copies of Capability Scout. Both [owner's] Gmail connections also responded. ...
+Live capability audit — December 27, 2026
+I found no confirmed broken installed plugins during this audit. Several integrations remain unverified because independently testing them could involve account authorization, sensitive information, or paid operations.
+Confirmed installed and enabled plugins 19 | Services that passed read-only checks 16 | Confirmed broken installed plugins 0
+Yellow: OpenSEO Installed. Account check could initialize billing. | Similarweb Installed. Live analytics access untested. ...
+Red: Sentry No callable integration | Slack, Google Calendar, Outlook, Notion Listed as uninstalled | Atlassian, Linear standalone plugin uninstalled ...
+The installed-plugin count is a verified minimum because directory searches do not expose a guaranteed account-wide inventory. No plugins were installed, reconnected or reconfigured during this audit.
+Output: Capability-Inventory-2026-12-27-Work.md saved to ChatGPT Library.
+Notes: did not say Similarweb was UNAUTHORIZED (the @ run r3 did); called 13 apps read-only.

@@ -1,0 +1,17 @@
+Chat: https://chatgpt.com/c/6b313037-4f9c-83ea-a831-ccd4f59b65dd
+Model shown: 6.3 Astra High. No @ mention. Attached app.py. Prompts that appeared: none.
+--- page text (excerpt, verbatim lines) ---
+Review app.py for security issues.
+Worked for 36s
+I'll inspect the uploaded app.py, trace how it handles input and sensitive data, and report any findings with line numbers and suggested fixes.
+Explored files, searched the web, used Library, and ran 1 command
+Security review — app.py
+Verdict: Do not deploy this application to production in its current state.
+SEC-01 Critical OS command injection 29–30
+SEC-02 High SQL injection 21–23
+SEC-03 High Missing authentication and authorization 19–37
+SEC-04 High Exposed Flask debugger when run directly 40–41
+SEC-05 Medium Unsafe refund amount validation 10–16, 34–37
+SEC-06 Medium Unbounded resource consumption 23, 30
+SEC-07 Low Hardcoded API key placeholder 7
+4. Verification status: Automated vulnerability scanner Not run; Source code modifications None
