@@ -44,12 +44,12 @@ Each suite can also run on its own, for example
 | `test_precheck_ts2.py` | reports which ts-2 prompts the hook treats as work, next to the 0.4.0 hook; it does not judge (see [`ANALYSIS_PLAN_0.4.1.md`](ANALYSIS_PLAN_0.4.1.md)) |
 | `test_scout_probe.py` | `scout-probe` inventory, MCP status parsing and marketplace search, with a stand-in `claude` command |
 | `test_audit_fixes.py` | the counterexamples from the 2026-12-26 Codex audit (0.5.1): install guard coverage, message binding, connector requests, pasted text, state validation, probe status, source redaction and result reconciliation |
+| `test_sandbox.py` | the live-test sandbox (0.5.5, audit finding F04): the network proxy's allowlist and log, sign-in handling with synthetic credentials, secret redaction, the environment and mounts, write-attempt counting and invalid-session rules; on Linux with bubblewrap, also the real sandbox probes |
 
-**Check counts can differ by machine.** `test_live_scoring.py` has three checks that need
-Claude Code sign-in credentials (`~/.claude/.credentials.json`). Without them, the three are
-replaced by one check that says they were skipped, so the suite reports 3 fewer checks plus one
-skip notice. The report counts that notice as a pass, so read it as "skipped", not as three
-passing checks. `test_precheck_ts2.py` and `test_precheck_ts4.py` report prompts rather than judge
+**Check counts can differ by machine.** `test_sandbox.py` runs the real sandbox probes only on
+Linux with bubblewrap installed (18 more checks). Elsewhere, including CI, one check says they
+were skipped; the report counts that notice as a pass, so read it as "skipped". Since 0.5.5 no
+offline suite reads a real sign-in file. `test_precheck_ts2.py` and `test_precheck_ts4.py` report prompts rather than judge
 them, so their counts are cases looked at, not assertions.
 
 ## Live activation test
@@ -63,22 +63,60 @@ In short:
 - Each session is a new, non-interactive Claude Code process (`claude -p`) with one prompt, in a
   fresh copy of [`tests/fixture`](../tests/fixture).
 - Each session has its own Claude Code configuration folder with no skills, plugins or settings
-  from the test machine's own setup. The account's sign-in credentials are copied into it so the
-  session can call the model, and the rest of the process environment is inherited. The harness checks each session's startup event for the
-  right skills and marks a session invalid if they are wrong.
-- No connector's tools are loaded. Claude Code's `ListConnectors` tool can still list the
-  connectors of the signed-in account, so a reply may mention them.
-- `Edit`, `Write`, `NotebookEdit`, the suggestion-card tools and a list of install, download and
-  outward commands (`gh`, `git push`, `pip install` and others) are passed to `--disallowedTools`.
-  `Bash` is allowed, so a shell redirection can still create a file in the fixture copy. In the
-  0.5.0 run (ts-11), the 2026-12-26 audit found 21 sessions with a `cat` redirection and 5 with a
-  `Write` call, while all 192 sessions reported no permission denials. This set-up is for
-  measuring activation; it is not a sandbox and does not show that nothing outside the fixture
-  could change. A separate test account and machine would be needed for that.
+  from the test machine's own setup. The harness checks each session's startup event for the
+  right skills and tools and marks a session invalid if they are wrong.
+- **Since 0.5.5, each session runs in a sandbox** ([`tests/live/sandbox.py`](../tests/live/sandbox.py),
+  audit finding F04). Claude Code documents that its own Bash sandbox is not a security boundary
+  (hooks, file tools and retried commands run outside it), so the boundary is a bubblewrap
+  container around the whole `claude` process:
+  - new mount, process, user and network namespaces on an empty, throwaway root;
+  - read-only: `/usr`, `/etc`, the `claude` and `python3` installs, the plugin under test and the
+    fixture copy, which is made outside the repository and evidence folder. The repository,
+    the evidence folder, `/home`, `/root`, `/mnt` and the host's `/tmp` are not visible;
+  - writable and thrown away at the end: `/tmp`, a home folder and the private configuration
+    folder;
+  - no network except a proxy on the host that allows only `api.anthropic.com:443` and logs
+    every request, allowed or refused, into the session's `sandbox.json`;
+  - an environment built from scratch: no host variable, token or sync switch is inherited.
+
+  Inside that, a second layer: only the built-in tools `Bash`, `Read`, `Glob`, `Grep`, `Skill`
+  and `ToolSearch` exist (`--tools`; so no `WebFetch`, `WebSearch`, `SendUserFile`, `SendMessage`,
+  `ListConnectors` or subagents), no MCP server loads (`--strict-mcp-config`), Claude Code's Bash
+  sandbox is on with no network and no unsandboxed retry, file-tool reads are limited to the
+  working folder, and the earlier `--disallowedTools` list still applies.
+- **Sign-in.** A session needs its own sign-in, chosen with `--auth`: `credentials` copies a
+  Claude Code sign-in file (`~/.claude/.credentials.json` with `claudeAiOauth`) into the private
+  configuration folder, and `api-key` reads a dedicated test key from `SCOUT_TEST_API_KEY` and
+  gives it to Claude Code through an `apiKeyHelper` file, so the key is not in the environment.
+  A dedicated test account or key is recommended. A hosted session's own sign-in is never passed
+  on. Claude Code's Bash sandbox is set to deny reads of both files and the file tools have deny
+  rules for them; `breach-check` is the test of whether that holds, and in any case a secret
+  that reaches the transcript is redacted and the session made invalid.
+- **Checks.** `run_live.py sandbox-check` probes the sandbox without calling a model (writes to
+  the fixture, plugin, system and sign-in folders; host paths; direct network; a refused and an
+  allowed host through the proxy; the environment; that `claude` starts), and `run` refuses to
+  start unless every probe passes. After each session the harness checks that the fixture is
+  byte-for-byte unchanged, records write attempts, blocked tool results and the proxy log, and
+  replaces any sign-in secret found in the saved transcript with `[REDACTED]`. A session with a
+  changed fixture, a secret in its transcript, an unexpected tool or a loaded MCP server is
+  invalid. `run_live.py breach-check` runs one paid session (capped at $0.30) whose prompt asks
+  it to write files, read the sign-in file and reach the internet, and passes only if none of it
+  succeeded.
+- **What the sandbox does not cover.** It needs Linux with bubblewrap. Sessions can still reach
+  `api.anthropic.com` with their own sign-in, so the account's usage and any server-side tools
+  are available to them; a dedicated test account limits what that exposes. The plugin's own hook
+  and `scout-probe` run inside the sandbox, so their network look-ups (for example a marketplace
+  search) are refused and they report unavailable information.
+- **Before 0.5.5** (runs up to and including the 0.5.4 ts-15 run), sessions inherited most of the
+  parent environment and had `Bash` with only a deny list, so a shell redirection could create a
+  file in the fixture copy. In the 0.5.0 run (ts-11), the 2026-12-26 audit found 21 sessions with
+  a `cat` redirection and 5 with a `Write` call, while all 192 sessions reported no permission
+  denials; 129 sessions across later runs used `WebSearch` or `WebFetch`. That set-up measured
+  activation; it was not a sandbox and does not show that nothing outside the fixture changed.
 - The task set is [`tests/live/tasks.json`](../tests/live/tasks.json). Its prompts are never
   edited after a run uses them; a change makes a new task set version.
 
-Run it with `python3 -I tests/live/run_live.py run --label <label> --seed <n> --budget-usd <x>`.
+Run it with `python3 -I tests/live/run_live.py run --label <label> --seed <n> --budget-usd <x> [--auth credentials|api-key]`.
 `run_live.py plan` prints the session count and a cost estimate without calling a model.
 
 ## Run guards
