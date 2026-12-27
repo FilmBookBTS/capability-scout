@@ -97,7 +97,12 @@ Done on 2026-12-27, outside the sandbox (bwrap was not installed in the containe
 skills, Scout, and the three servers `connected` with their six tools. It was meant to stop at the
 startup event but ran one turn and cost $0.027, counted against the budget below. It signed in with
 the working session's own login (found despite an empty configuration folder), not a test sign-in;
-no further model session is run that way. Claude Code also
+no further model session is run that way.
+
+Then, inside the sandbox (bubblewrap 0.9.0 installed in the container with the owner's approval;
+`run_live.py sandbox-check` passed all 14 probes, including "no host sign-in reaches the session"), a
+startup-only session per arm with no sign-in at all, so no model could be called: `setup_problem()`
+returned no problem for A or C (six kit skills, Scout only in C, the three servers `connected`). Claude Code also
 loads its own built-in skills (for example `deep-research`, `code-review`); they are the same in both
 arms.
 
