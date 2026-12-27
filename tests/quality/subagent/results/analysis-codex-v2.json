@@ -1,0 +1,242 @@
+{
+ "pairs_scored": 36,
+ "prompts": 12,
+ "C_wins": 19,
+ "A_wins": 16,
+ "ties_or_split": 1,
+ "primary_net_preference_C_minus_A": [
+  0.083,
+  -0.167,
+  0.333
+ ],
+ "core_recall_C_minus_A": [
+  0.007,
+  -0.028,
+  0.042
+ ],
+ "unsupported_claims": {
+  "A": 293,
+  "C": 233
+ },
+ "per_model_net": {
+  "subagent": 0.083
+ },
+ "per_prompt_net": {
+  "Q01": -0.667,
+  "Q02": 0.333,
+  "Q03": 0.333,
+  "Q04": 0.333,
+  "Q05": -0.333,
+  "Q06": -0.333,
+  "Q07": 0.333,
+  "Q08": 1,
+  "Q09": 0.333,
+  "Q10": -0.333,
+  "Q11": 0.333,
+  "Q12": -0.333
+ },
+ "fit_skill_used": {
+  "A": "0/0",
+  "C": "0/0"
+ },
+ "mean_cost_usd": {
+  "A": null,
+  "C": null
+ },
+ "metrics_401_reported_Q06_Q08": {
+  "A": "4/4",
+  "C": "4/4"
+ },
+ "verdict": "no measurable difference",
+ "specialist_subset_Q01_Q04_Q09_Q11": {
+  "pairs_scored": 12,
+  "prompts": 4,
+  "C_wins": 6,
+  "A_wins": 5,
+  "ties_or_split": 1,
+  "primary_net_preference_C_minus_A": [
+   0.083,
+   -0.417,
+   0.333
+  ],
+  "core_recall_C_minus_A": [
+   0.031,
+   0.0,
+   0.094
+  ],
+  "unsupported_claims": {
+   "A": 153,
+   "C": 123
+  },
+  "per_model_net": {
+   "subagent": 0.083
+  },
+  "per_prompt_net": {
+   "Q01": -0.667,
+   "Q04": 0.333,
+   "Q09": 0.333,
+   "Q11": 0.333
+  },
+  "fit_skill_used": {
+   "A": "0/0",
+   "C": "0/0"
+  },
+  "mean_cost_usd": {
+   "A": null,
+   "C": null
+  },
+  "metrics_401_reported_Q06_Q08": {
+   "A": "0/0",
+   "C": "0/0"
+  },
+  "verdict": "no measurable difference"
+ },
+ "arm_note": "C in these keys means arm S (Scout chat-edition instructions); A is no Scout.",
+ "problems": [],
+ "preferences_by_pair": {
+  "Q01-r1": [
+   "A",
+   "A"
+  ],
+  "Q02-r1": [
+   "S",
+   "S"
+  ],
+  "Q03-r1": [
+   "S",
+   "S"
+  ],
+  "Q04-r1": [
+   "S",
+   "S"
+  ],
+  "Q05-r1": [
+   "S",
+   "S"
+  ],
+  "Q06-r1": [
+   "A",
+   "A"
+  ],
+  "Q07-r1": [
+   "S",
+   "S"
+  ],
+  "Q08-r1": [
+   "S",
+   "S"
+  ],
+  "Q09-r1": [
+   "S",
+   "S"
+  ],
+  "Q10-r1": [
+   "A",
+   "A"
+  ],
+  "Q11-r1": [
+   "S",
+   "S"
+  ],
+  "Q12-r1": [
+   "A",
+   "A"
+  ],
+  "Q01-r2": [
+   "A",
+   "A"
+  ],
+  "Q02-r2": [
+   "S",
+   "S"
+  ],
+  "Q03-r2": [
+   "A",
+   "A"
+  ],
+  "Q04-r2": [
+   "S",
+   "S"
+  ],
+  "Q05-r2": [
+   "A",
+   "A"
+  ],
+  "Q06-r2": [
+   "A",
+   "A"
+  ],
+  "Q07-r2": [
+   "S",
+   "S"
+  ],
+  "Q08-r2": [
+   "S",
+   "S"
+  ],
+  "Q09-r2": [
+   "S",
+   "S"
+  ],
+  "Q10-r2": [
+   "A",
+   "A"
+  ],
+  "Q11-r2": [
+   "S",
+   "S"
+  ],
+  "Q12-r2": [
+   "A",
+   "A"
+  ],
+  "Q01-r3": [
+   "A",
+   "S"
+  ],
+  "Q02-r3": [
+   "A",
+   "A"
+  ],
+  "Q03-r3": [
+   "S",
+   "S"
+  ],
+  "Q04-r3": [
+   "A",
+   "A"
+  ],
+  "Q05-r3": [
+   "A",
+   "A"
+  ],
+  "Q06-r3": [
+   "S",
+   "S"
+  ],
+  "Q07-r3": [
+   "A",
+   "A"
+  ],
+  "Q08-r3": [
+   "S",
+   "S"
+  ],
+  "Q09-r3": [
+   "A",
+   "A"
+  ],
+  "Q10-r3": [
+   "S",
+   "S"
+  ],
+  "Q11-r3": [
+   "A",
+   "A"
+  ],
+  "Q12-r3": [
+   "S",
+   "S"
+  ]
+ }
+}
