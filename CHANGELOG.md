@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## 0.5.3 - 2026-12-27
 
-Hook fixes for the ts-13 prompts that the 0.5.2 live test got wrong. ts-13 is no longer a held-out set for this version.
+Hook fixes for the ts-13 prompts that the 0.5.2 live test got wrong. ts-13 is no longer a held-out set for this version. Live held-out test on 2026-12-27 (task set ts-14, 192 sessions): **did not pass**, by one session. Real tasks ran the skill in 36 of 36 sessions for both models and no control triggered it, but Sonnet ran it on 6 of 48 quick look-ups (limit 5; Opus 4). Both look-ups end with a prohibition that names an edit ("don't edit anything", "so don't rewrite it"), which the hook reads as asking to make something; this was predicted offline before the run. See `docs/ANALYSIS_PLAN_0.5.3.md`.
 
 - Arithmetic with numbers written as words ("Could you work out what fifteen percent of two thousand four hundred is?") is trivial (ts-13 `C13`).
 - "no need to analyze anything" and similar phrases are left out like a prohibition, and a later sentence that only says why the user asks ("I'm just filling in one spreadsheet cell") is left out unless it asks for something to be made (ts-13 `L09`, 3 Sonnet false triggers; now no reminder).

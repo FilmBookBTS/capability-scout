@@ -144,7 +144,19 @@ Criterion 5: met (375 of 375). Predictions from part 1, not judged until the run
 
 ## Changes to this plan
 
-None yet.
+- 2026-12-27, before the run, after this plan and ts-14 were committed (75476eb): `run_live.py
+  isolation-check --arms C` passes in Claude Code 2.1.358 (only `capability-scout:capability-scout` of
+  the Capability Scout skills; 18 skills at startup). No separate preflight: the same models answered
+  in the same container for the 0.5.2 run hours earlier.
+- 2026-12-27, after the run, no scoring rule changed: run `20261227T010432Z-v0.5.3-ts14-heldout`, 192
+  sessions, 0 invalid, $16.75 (Sonnet $5.36, Opus $11.38), Claude Code 2.1.358. Per model (Sonnet,
+  Opus): quick look-ups 6 and 4 of 48 (**Sonnet fails**, limit 5; Opus passes); real tasks 36 and 36
+  of 36 (pass; in every one the skill ran before any other work tool); controls 0 and 0 of 12 (pass);
+  later `UserPromptSubmit` events 18 and 15, none with a reminder (pass); offline regression none
+  (pass, above). **0.5.3 does not pass**: criterion 1 fails for Sonnet, by one session. All 10 look-up
+  false triggers are the two look-ups predicted above: `L03` (Sonnet 3 of 3, Opus 2 of 3) and `L10`
+  (Sonnet 3 of 3, Opus 2 of 3). No look-up that got the conditional reminder or none led to the skill,
+  and `C13` (worded-arithmetic style, now no reminder) led to it in none. Caveats as for 0.5.1.
 
 <details>
 <summary>The brief given to the agent that wrote ts-14 (verbatim), and the follow-up message</summary>
