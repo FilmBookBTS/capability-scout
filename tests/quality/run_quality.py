@@ -200,8 +200,21 @@ def cmd_plan(a):
     return 0
 
 
+def preflight():
+    """run_live's no-model sandbox probes (including: no host sign-in reaches a session). '' if they pass."""
+    why = sandbox.unsupported_reason()
+    if why:
+        return why
+    ok, results = L.preflight_sandbox()
+    return "" if ok else "the sandbox check failed:\n" + "\n".join(f"  {n}: {d}" for n, ok_, d in results if not ok_)
+
+
 def cmd_isolation(a):
     """One sandboxed session per arm, stopped at the startup event: which skills and tools load."""
+    why = preflight()
+    if why:
+        print(f"REFUSED: {why}", file=sys.stderr)
+        return 2
     tmp = tempfile.mkdtemp(prefix="scout-q-iso-")
     ok = True
     try:
@@ -246,7 +259,7 @@ def cmd_run(a):
         missing = [t for t in targets if not os.path.isdir(t)]
         if missing:
             raise guards.GuardError("backup target does not exist: " + ", ".join(missing))
-        why = sandbox.unsupported_reason()
+        why = preflight()
         if why:
             raise guards.GuardError(why)
         sandbox.Session(L.FIXTURE, auth=a.auth, credentials=L.CREDENTIALS).cleanup()  # sign-in is usable
@@ -533,6 +546,10 @@ def cmd_judge(a):
     bdir = os.path.join(run_dir, "blind")
     pairs = json.load(open(os.path.join(bdir, "pairs.json")))["pairs"]
     tasks = {t["id"]: t for t in load_tasks()[1]}
+    why = preflight()
+    if why:
+        print(f"REFUSED: {why}", file=sys.stderr)
+        return 2
     if a.check:
         pairs = check_pairs(bdir, pairs)
     jdir = os.path.join(run_dir, "judge-check" if a.check else "judge")
