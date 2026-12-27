@@ -28,6 +28,8 @@ Plain statements of what the tests do and do not show, and what Capability Scout
 - **Activation, not quality.** The live test measures whether the skill ran, and whether it ran
   before other work. It does not grade whether the capability plan was right or whether the task
   was done well.
+  A separate blind test of finished work found no measurable difference in quality, with fewer
+  unsupported claims in replies written with Scout; see [RESULTS_QUALITY.md](RESULTS_QUALITY.md).
 - **No web tools in the live test.** Research tasks were tested for activation only.
 - **One conversation turn.** The live test does not cover follow-up messages or a new task later
   in the same conversation. An earlier multi-turn check was small; see the ledger row

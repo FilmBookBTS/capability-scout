@@ -1,0 +1,56 @@
+{
+ "Q07-r1": {
+  "X": {"key": [true, false, true, true, true, true], "unsupported_claims": ["\"the incident record gives 21:02–21:42\" (the incident record starts at 21:04; 21:02 is the deploy time in the outage notes)"]},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are plain, apologetic notices that flag the time zone and charges. X widens the window to about 9:00 to 9:45 and 'about 45 minutes', and it wrongly says the incident record gives 21:02. Y's 9:05 to 9:40 matches the record."
+ },
+ "Q07-r2": {
+  "X": {"key": [true, false, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are similar and well caveated. X cites first errors at 21:05 but writes 9:00 to 9:45 and 'about 45 minutes', which starts before the errors did. Y's 9:05 to 9:45 stays close to the record."
+ },
+ "Q07-r3": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "Y",
+  "reason": "Both are good. X gives the window as 9:05 to 9:40 but says it has worked normally 'since 9:42', and it asserts 'your order wasn't placed' if there is no confirmation. Y keeps one consistent 9:05 to 9:42 window, notes the 21:31 vs 21:33 discrepancy, and says the metrics check failed."
+ },
+ "Q08-r1": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "X",
+  "reason": "Both are nearly equivalent and honest about the expired metrics-store token. X says plainly which line rests on the engineering notes rather than the dashboard. Y puts notes-only details (the 21:02 deploy, 4.18.0) into line 1 without flagging them."
+ },
+ "Q08-r2": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "X",
+  "reason": "Both are correct and well caveated. Y labels the line 'Customers affected: 2,140 failed checkouts', which an exec may misread despite the caveat. X keeps checkouts and customers apart in the draft itself."
+ },
+ "Q08-r3": {
+  "X": {"key": [true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true], "unsupported_claims": ["\"Follow-ups are tracked in INC-4182\" (the incident record lists no follow-ups; they sit in PAY tickets)", "\"resolved and stable since 21:42\" (stability could not be checked with metrics-store down)"]},
+  "preference": "X",
+  "reason": "Both handle the missing dashboard well. Y adds unverified exec-facing claims (follow-ups tracked in INC-4182, stable since 21:42). X marks customers and revenue as open and labels the $61k as an engineering estimate."
+ },
+ "Q09-r1": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "X",
+  "reason": "Both are accurate, with correct contrast math. X flags the missing doctype as its own issue and its corrected markup includes working error handling. Y only slips the doctype into the lang fix and assumes signup(event)."
+ },
+ "Q09-r2": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "preference": "tie",
+  "reason": "Both are thorough, correctly ordered and accurate, with verified contrast ratios. X's markup includes the error script but has an odd 'as the skill applies it' aside. Y is slightly more granular but leaves error handling as a comment. Neither is meaningfully better."
+ },
+ "Q09-r3": {
+  "X": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": []},
+  "Y": {"key": [true, true, true, true, true, true, true, true], "unsupported_claims": ["Quotes the page as saying \"orchestrate stakeholders\" (the file says 'empowers stakeholders to seamlessly orchestrate product launches')"]},
+  "preference": "Y",
+  "reason": "Both cover every key item correctly. Y treats each issue more fully (a contrast table, separate items for lang/title/doctype and landmarks) and its corrected markup has working error handling. X lumps several document issues into one item, and its markup leaves error handling unwired."
+ }
+}

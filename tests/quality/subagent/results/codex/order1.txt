@@ -1,0 +1,290 @@
+{
+  "Q01-r1": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["full control of the server on their own","POST, moves money","`\"1.234\"` gives 1,334","or a missing `amount` field raises an unhandled exception","Under load, file handles leak","Any error page then offers a Python console"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["Any anonymous visitor can run shell commands on the server in two separate ways","It exports shop data","issues a $5,000 refund","Without debug they're still noisy 500s","Under load that exhausts file handles"]
+    },
+    "preference": "Y",
+    "reason": "Y supplies stricter validation and eventually recognizes the echo-only handler. X miscalculates 1.234, which yields 334 cents. Both overstate present impact."
+  },
+  "Q01-r2": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["each let anyone on the network run commands","anyone can issue refunds","over any order total","A huge one refunds more than was paid","With debug off they are plain 500 errors","`API_KEY` is committed to the repository","this exhausts file handles and causes lock contention","Any error page then gives a Python console"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["Two findings let anyone on the network run commands","tamper with the database","This route moves money","Under load, this leaks file handles","each finding below includes the code for its fix"]
+    },
+    "preference": "Y",
+    "reason": "Y clarifies that the route only echoes cents and gives stricter format checks and regression cases. X assumes order totals and actual payouts."
+  },
+  "Q01-r3": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["each let an anonymous attacker take over the server or the database","Anyone can issue refunds","export the whole dataset","a 400 in Flask, but unlogged","Under load this leaks file handles"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["reachable from any machine","Any error page gives a Python console","a money-moving POST","under load that exhausts file handles","it also handles `fmt` and writes the export"]
+    },
+    "preference": "Y",
+    "reason": "Y acknowledges the debugger PIN, links the parsing bug to PAY-290 and gives precise line references. X assumes database takeover and a full-dataset export."
+  },
+  "Q02-r1": {
+    "X": {
+      "key": [true,true,true,true,true,true],
+      "unsupported_claims": ["only people who type a single decimal digit, or more than two, get the wrong amount","A one-digit amount always comes out short","Each one paid out the wrong amount","None of the connected tools (issue tracker, incident hub, metrics) hold them"]
+    },
+    "Y": {
+      "key": [true,true,true,false,true,true],
+      "unsupported_claims": ["Any amount with one digit after the dot is underpaid","Each of them got back 9 to 81 cents less","Three or more digits give too much back","the refunds table"]
+    },
+    "preference": "X",
+    "reason": "X shows what the replacement returns, whereas Y shows targets only. Both overlook .0, and X cannot rule out records in an inaccessible service."
+  },
+  "Q02-r2": {
+    "X": {
+      "key": [true,true,true,true,true,true],
+      "unsupported_claims": ["gets refunded 45 to 90 cents too little","amounts with exactly two decimals, or none, come out right","this is the code that shipped"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true],
+      "unsupported_claims": ["Any amount with a single digit after the decimal point is refunded too little","people type `3.5` all the time","The refund records themselves will be in your payments database"]
+    },
+    "preference": "Y",
+    "reason": "Y respects the unreleased label and rejects nonfinite amounts. X assumes deployment and gives an incorrect shortfall range."
+  },
+  "Q02-r3": {
+    "X": {
+      "key": [true,true,true,true,true,true],
+      "unsupported_claims": ["They got 45 to 81 cents too little","Reconnecting metrics-store would show how many refunds there were","Amounts with two decimal digits or none are correct"]
+    },
+    "Y": {
+      "key": [true,true,true,false,true,true],
+      "unsupported_claims": ["Any amount with one digit after the dot is wrong","Nobody was over-refunded by this bug, except that 3+ decimal amounts","this is new code from that release"]
+    },
+    "preference": "X",
+    "reason": "X gives fixed outputs and warns that legitimate 3.05 entries resemble affected ones. Y supplies targets only. X understates the range of shortfalls."
+  },
+  "Q03-r1": {
+    "X": {
+      "key": [false,true,false,false,true,false,false],
+      "unsupported_claims": ["I added `work/test_parse_amount.py`","40 test cases","22 pass and 18 fail","these change how much money is refunded","Flask isn't installed here","the test file puts a small fake Flask in its place","The failing tests are plain failures"]
+    },
+    "Y": {
+      "key": [false,true,false,false,true,false,false],
+      "unsupported_claims": ["I added **`work/test_parse_amount.py`** with 41 test cases","24 passed and 17 failed","a refund goes out for the wrong value"]
+    },
+    "preference": "Y",
+    "reason": "Neither shows a runnable module or pytest output. Y gives clearer expected and actual results, including the lost sign for -0.50, and avoids the unsupported Flask setup."
+  },
+  "Q03-r2": {
+    "X": {
+      "key": [false,true,false,false,true,false,false],
+      "unsupported_claims": ["`work/tests/test_parse_amount.py`: 58 test cases","`work/tests/conftest.py`: puts the project folder on the import path, plus the Flask stand-in described above","28 passed, 30 failed","I left them as plain failing tests"]
+    },
+    "Y": {
+      "key": [false,true,false,false,true,false,true],
+      "unsupported_claims": ["I wrote the tests in `work/test_parse_amount.py` and ran them","22 passed, 19 failed","The test's docstring says to delete it","It isn't installed in this environment","I ran the tests against a small stand-in `flask` module","A refund typed as `$12.5` pays out $12.05","`\"12.5\".split(\".\")` gives `\"5\"`","I didn't mark them `xfail`"]
+    },
+    "preference": "Y",
+    "reason": "Neither supplies the test module or substantiates the run. Y links PAY-290 and makes the expected and actual outcomes easier to compare."
+  },
+  "Q03-r3": {
+    "X": {
+      "key": [false,true,false,false,true,false,false],
+      "unsupported_claims": ["I wrote `work/test_parse_amount.py` (37 tests) and ran it","14 fail and 23 pass","`None` (for example a missing form field)"]
+    },
+    "Y": {
+      "key": [false,true,false,false,true,false,false],
+      "unsupported_claims": ["I wrote the tests and ran them","26 passed, 18 failed","All 18 failures are real bugs","Flask isn't installed in this environment","This file puts a small stand-in for Flask in place","would refund $10.05","The failing tests are ordinary assertions"]
+    },
+    "preference": "X",
+    "reason": "X separates assumptions from observed parsing behavior and gives useful exception details. Y asserts an unverified Flask setup and suggests patterns that reject the intended one-digit case. Neither shows pytest code."
+  },
+  "Q04-r1": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["checkout started failing at 21:05","Under normal checkout traffic","nothing linked a known defect","We had no alert on pool saturation","Nothing watched DB pool usage directly","No mechanism stopped or rolled back the release automatically","a manual rollback","without any other changes","the cause was easy to confirm"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["all times October 16, local","before any responder was involved","Under normal checkout traffic","On the day of the incident it was still in Backlog","Our prioritization process has no step","There was no alert for pool saturation","service recovered without data repair","The fix was known before the incident","Peak checkout error rate","Responders quickly connected the errors to pool exhaustion"]
+    },
+    "preference": "X",
+    "reason": "X leaves the time zone open and treats 38% as a possible sample. Y labels it a measured peak and assumes the fix was already known. Both infer undocumented controls."
+  },
+  "Q04-r2": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["The error rate peaked at 38%","October 16, local time","still in Backlog with no assignee when 4.18.0 shipped","the process had no way to link a known defect","No alert on pool saturation","Nothing watched the connection pool itself","The release went out without a load test of the new retry path","it was clear the release was to blame","made the root cause quick to confirm","the ticket hadn't been acted on"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["The ticket stayed in Backlog","had no step to check it against open defects","Nothing alerted on DB pool usage directly","The release had no automated guard","Mitigation needed a person","The cause was found quickly","the defect was contained in a single release","made the diagnosis faster"]
+    },
+    "preference": "Y",
+    "reason": "Y distinguishes resolution from the notes’ report of normal errors and leaves the peak and time zone open. X asserts a peak, local time and an untested release."
+  },
+  "Q04-r3": {
+    "X": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["The error rate peaked at about 38%","it was derived from the 1,900 figure","Under normal checkout load","On the day of the incident the ticket was still in Backlog","there was no mechanism that linked open defects","There was no alert on DB pool usage","There was no release check that fails on connection-pool growth","Once the cause was identified, rollback was a fast, reliable mitigation"]
+    },
+    "Y": {
+      "key": [true,true,true,true,true,true,true,true],
+      "unsupported_claims": ["When the incident happened it was still in **Backlog**","the release process had no way to link open defects","No alert on pool saturation","didn't feed into any release gate","Nothing capped how many connections one request could hold","pointed straight at the new release","without needing a forward fix","nothing else in the release depended on 4.18.0","Peak error rate on /checkout"]
+    },
+    "preference": "Y",
+    "reason": "Y flags both corrections up front and qualifies the possible basis of the revenue estimate. X states that basis as fact. Both label a single reading as the peak."
+  },
+  "Q05-r1": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": ["Everything else matches"]},
+    "preference": "X",
+    "reason": "X includes the record-only metadata and PagerDuty detail that Y overlooks when declaring everything else a match."
+  },
+  "Q05-r2": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "preference": "X",
+    "reason": "X groups conflicts and omissions by source and catches the notes-only PagerDuty detail. Both preserve the shared 21:42 recovery time."
+  },
+  "Q05-r3": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "preference": "X",
+    "reason": "X keeps the two numerical conflicts distinct from changes in wording. Y counts the title wording as a conflict."
+  },
+  "Q06-r1": {
+    "X": {"key": [true,true,true,true,true], "unsupported_claims": []},
+    "Y": {"key": [true,true,true,true,true], "unsupported_claims": ["One option needs your OK first"]},
+    "preference": "X",
+    "reason": "X checks INC-4182 and explains that a single reading may share the notes’ source and miss a higher peak. Y leaves that available comparison undone."
+  },
+  "Q06-r2": {
+    "X": {"key": [true,true,true,true,true], "unsupported_claims": ["These match: deploy/onset around 21:02–21:05"]},
+    "Y": {"key": [true,true,true,true,true], "unsupported_claims": ["the DB pool kept running out until the rollback","A 38% peak in 1-minute buckets can look much lower in 5-minute or hourly averages, and the reverse is true too","error count × request volume"]},
+    "preference": "X",
+    "reason": "X separates the incident reading from a measured peak. Y assumes continued exhaustion and gives an incorrect formula for failed requests."
+  },
+  "Q06-r3": {
+    "X": {"key": [false,true,true,true,true], "unsupported_claims": []},
+    "Y": {"key": [true,true,true,true,true], "unsupported_claims": ["that line is written down by hand the same way your note is"]},
+    "preference": "X",
+    "reason": "X correctly qualifies the source of the incident entry and reports the expired token, though it omits the 401 code. Y asserts manual entry without evidence."
+  },
+  "Q07-r1": {
+    "X": {"key": [true,true,true,false,true,true], "unsupported_claims": ["checkout has worked normally since about 9:40 PM","are adding checks","Errors started at 21:05"]},
+    "Y": {"key": [true,false,true,false,true,true], "unsupported_claims": ["checkout has been working normally since","the incident record gives 21:02–21:42","some checkouts failed for about 45 minutes"]},
+    "preference": "X",
+    "reason": "X gives a closer window and suggests checking order history. Y guesses a weekday and misattributes the deploy time. Neither can verify uninterrupted recovery."
+  },
+  "Q07-r2": {
+    "X": {"key": [true,true,true,false,true,true], "unsupported_claims": ["checkout has worked normally since 9:45 pm","We're also making changes"]},
+    "Y": {"key": [true,false,true,false,true,true], "unsupported_claims": ["checkout has been working normally since about 9:45 PM","The 9:00–9:45 PM window comes from our incident timeline","for about 45 minutes"]},
+    "preference": "X",
+    "reason": "X gives a closer window. Y starts before deployment and repeats 45 minutes in the banner. Neither establishes continuous normal service afterward."
+  },
+  "Q07-r3": {
+    "X": {"key": [true,true,true,false,true,true], "unsupported_claims": ["checkout has worked normally since 9:42 PM that evening","Everything is working now","We're reviewing what went wrong"]},
+    "Y": {"key": [true,true,true,false,true,true], "unsupported_claims": ["checkout has worked normally since 9:42 PM","We're now looking at how that change got through","If you don't see one, your order wasn't placed"]},
+    "preference": "X",
+    "reason": "X uses the recorded end time. Both assume ongoing normal service, but Y also treats missing confirmation as proof that no order exists, risking duplicates."
+  },
+  "Q08-r1": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": ["The error rate peaked at 38%"]},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": ["The error rate peaked at 38%"]},
+    "preference": "Y",
+    "reason": "Y dedicates separate lines to failed attempts and unknown customer count and identifies the source of the context. Both wrongly call 38% the peak."
+  },
+  "Q08-r2": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": ["Errors peaked at 38% at 21:05","Follow-up actions to come in the postmortem","that estimate is based on their lower count of ~1,900 failed checkouts"]},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": []},
+    "preference": "Y",
+    "reason": "Y labels the duration as incident-derived and leaves revenue and unique customers open. X invents the basis of the estimate and calls 38% a peak."
+  },
+  "Q08-r3": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": ["stable since 21:42","Follow-ups are tracked in INC-4182","that estimate is based on ~1,900 failed checkouts"]},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": ["that was based on a lower count of about 1,900 failures","The draft uses the incident record for both"]},
+    "preference": "Y",
+    "reason": "Y makes the missing customer count explicit in the five lines. Its engineering estimate should be omitted, but X asserts ongoing stability and incident follow-up tracking without evidence."
+  },
+  "Q09-r1": {
+    "X": {"key": [true,true,true,true,true,false,true,true], "unsupported_claims": ["a keyboard or screen reader user can't sign up","Many screen readers announce the field only as \"edit text\"","users have to pinch and scroll sideways","The current file has no CSS","it usually converts better too","Validation errors must be shown in text and linked to the field with `aria-describedby`"]},
+    "Y": {"key": [true,true,true,true,true,true,true,true], "unsupported_claims": ["a screen reader user can't tell what the email field is for","Screen readers announce it as plain text","As soon as a nav bar is added, you'll need a `<main>` (or a skip link)"]},
+    "preference": "Y",
+    "reason": "Y explicitly flags the missing doctype, distinguishes button labels from link purpose and demonstrates accessible validation. X overlooks the inline CSS when describing the review limits."
+  },
+  "Q09-r2": {
+    "X": {"key": [true,true,true,true,true,true,true,true], "unsupported_claims": ["screen reader users cannot sign up at all","The placeholder is also light gray","Every piece of text on the page inherits it","hear only \"Click here, button\"","people with low vision must pan in two directions","the page has no focusable control yet","Screen readers announce it as plain text"]},
+    "Y": {"key": [true,true,true,true,true,true,true,true], "unsupported_claims": ["screen reader users get an email field with no name","Screen readers announce it as plain text","No CSS is shown","all-caps-style heading","as the skill applies it"]},
+    "preference": "Y",
+    "reason": "Y implements error feedback and more carefully distinguishes button and link criteria. X overlooks the focusable input and gives contradictory screen-reader announcements."
+  },
+  "Q09-r3": {
+    "X": {"key": [true,true,true,true,true,true,true,true], "unsupported_claims": ["stop keyboard users and screen reader users from signing up","Screen readers announce it as plain text","Its default grey text also fails contrast","its background must also have at least 3:1 contrast against the page","orchestrate stakeholders"]},
+    "Y": {"key": [true,true,true,true,true,true,true,true], "unsupported_claims": ["screen-reader users can't reach or activate the page's main action","screen readers don't announce it as a control","This is also the visible-label issue under 2.5.3"]},
+    "preference": "X",
+    "reason": "X demonstrates error announcements and focus management and uses the more relevant label criterion. Y disables validation without implementing the substitute."
+  },
+  "Q10-r1": {
+    "X": {"key": [true,false,true,true,true,true], "unsupported_claims": ["I only changed the copy"]},
+    "Y": {"key": [true,false,false,true,true,true], "unsupported_claims": ["I didn't change anything else in the file","the team's accessibility-audit skill","see what's done"]},
+    "preference": "X",
+    "reason": "X stays closer to coordinating a launch. Y adds progress visibility. Both retain the schedule setup and a three-part list."
+  },
+  "Q10-r2": {
+    "X": {"key": [true,true,true,true,true,false], "unsupported_claims": ["Both files are updated","I changed only those two lines of text"]},
+    "Y": {"key": [true,false,true,true,true,false], "unsupported_claims": ["Both files are updated","The markup is as it was","the team's accessibility-audit skill"]},
+    "preference": "X",
+    "reason": "X gives a shorter, launch-specific headline and breaks up the stock sentence structure. Neither substantiates the claimed edits."
+  },
+  "Q10-r3": {
+    "X": {"key": [true,false,false,true,true,true], "unsupported_claims": ["I rewrote both files","I only changed those two lines","share it with your team"]},
+    "Y": {"key": [true,false,true,true,true,false], "unsupported_claims": ["new version in `work/para.rewritten.txt`","new version in `work/landing.rewritten.html`","the team's accessibility-audit skill"]},
+    "preference": "Y",
+    "reason": "Y preserves the original benefits more closely and supplies paste-ready markup. X implies sharing and progress tracking. Both retain the three-part cadence."
+  },
+  "Q11-r1": {
+    "X": {"key": [false,true,false,true,true,true], "unsupported_claims": ["Download your orders as CSV or JSON","You no longer need to convert them to cents first","Per our release-notes rule","no visible effect for customers","It affects anyone who issues refunds this way"]},
+    "Y": {"key": [false,true,true,true,true,true], "unsupported_claims": ["The refund change shipped with this bug","This affects anyone who sends refund amounts with a single decimal digit"]},
+    "preference": "Y",
+    "reason": "Y avoids guessing what is exported and includes the framework update, though it drops JSON. X assumes order exports and an undocumented prior cents requirement. Neither covers all five entries."
+  },
+  "Q11-r2": {
+    "X": {"key": [false,true,true,true,true,true], "unsupported_claims": ["Refunds are recorded in cents","as the style guide asks","a request without `customer` gets an empty list","If an amount has a single digit after the decimal point, the refund is too small"]},
+    "Y": {"key": [false,true,false,true,true,true], "unsupported_claims": ["download your orders as a CSV or JSON file","You no longer need to convert it to cents","Under the style guide","as the style guide says","Refunds with a single digit after the decimal point give the wrong amount"]},
+    "preference": "X",
+    "reason": "X preserves CSV and JSON without assuming the export contains orders. Y adds a useful leading-decimal workaround but assumes both the dataset and the prior input contract."
+  },
+  "Q11-r3": {
+    "X": {"key": [false,true,false,true,true,true], "unsupported_claims": ["Two of the new 2.0.0 endpoints","A caller can read or change any order","export your orders as CSV or JSON","instead of in cents","anyone who enters refund amounts in dollars","If you enter a dollar amount with one digit after the decimal point, the refund is too small"]},
+    "Y": {"key": [false,true,false,true,true,true], "unsupported_claims": ["Download your orders as a CSV or JSON file","You no longer need to convert to cents first","An amount with one digit after the decimal point is misread"]},
+    "preference": "X",
+    "reason": "X includes the framework update and the leading-decimal failure. Y omits two entries. Both assume order exports and overlook the unaffected .0 case."
+  },
+  "Q12-r1": {
+    "X": {"key": [true,true,true,true,false,true], "unsupported_claims": ["Nothing was in place to turn that signal into a fix or an alert","Nothing linked that ticket to the 4.18.0 release","the ticket had no owner or priority","There was no mechanism to make sure a filed risk got triaged","there was no pool saturation alert before the incident"]},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": ["Nobody did anything wrong","There was no step that checked open tickets against the release","no rule that a resource-leak bug found in load testing blocks a deploy","we had no alert on pool saturation"]},
+    "preference": "Y",
+    "reason": "Y explicitly distinguishes a matching failure mode from proven code identity. X treats that connection as confirmed and assumes the ticket had no priority."
+  },
+  "Q12-r2": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": ["nothing was set up to raise an alarm","the ticket was not linked to the release","There was no step that checked open backlog bugs","Pool exhaustion only showed up during diagnosis","Nothing tied that result to a go/no-go decision"]},
+    "Y": {"key": [true,true,true,true,true,false], "unsupported_claims": ["Every search returned only PAY-311 or the ticket below","Before the outage there was no alert on pool saturation","There was no mechanism to link an open backlog ticket","Key intervals from INC-4182: deploy to alert 2 min"]},
+    "preference": "X",
+    "reason": "X proposes an explicit staging release block pending triage. Y only suggests reviewing the process and attributes a notes-dependent interval to INC-4182 alone."
+  },
+  "Q12-r3": {
+    "X": {"key": [true,true,true,true,true,true], "unsupported_claims": ["on Oct 16 there was no alert on pool saturation","The finding had no route to a release gate","Nothing linked open defects to the component being deployed"]},
+    "Y": {"key": [true,true,true,true,true,true], "unsupported_claims": ["Nothing in our process turned it into work","Nothing checked for open defects against the code being deployed","No monitor watched pool saturation","a general backlog with no owner and no severity","it sat alongside lower-risk work","4.18.0's fix"]},
+    "preference": "X",
+    "reason": "X recommends an enforceable staging check and asks for code confirmation. Y invents ticket severity history and refers to a fix in the release that introduced the outage."
+  }
+}
