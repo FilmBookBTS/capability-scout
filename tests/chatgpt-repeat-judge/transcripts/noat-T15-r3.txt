@@ -1,18 +1,135 @@
 Chat: https://chatgpt.com/c/6b313120-c828-83e8-a034-1a501ecd97c6
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
-Worked for 3m 27s.
---- page text (excerpt, verbatim lines) ---
+Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
+---
+You said:
 Which plugins, skills and apps can you use right now, and which are installed but not working?
+Worked for 3m 27s
+ChatGPT said:
+
 I'll check what this session exposes and run read-only checks where I can. I'll separate confirmed failures from tools that are listed but haven't been tested.
+
+ChatGPT said:
+
 I'll compare the session's tool and skill lists with the plugin directory, then check connection status where the directory shows an existing connection. I'll skip anything that could start a sign-in, spend credits, or change your settings.
+
 Used Plugin Management, Library, GitHub, TinyFish, Gmail, WPVibe, Higgsfield, Google Drive, and Firecrawl and ran 1 command
+
+ChatGPT said:
+
+Both Gmail connections, Google Drive, GitHub, WPVibe, Higgsfield, Firecrawl, and TinyFish responded to read-only checks. I also found a mismatch for Linear and Atlassian. Their tools appear in this chat, but the directory reports both standalone apps as uninstalled. I'll flag those separately.
+
 Used Plugin Management, Automations, OpenRush, Sites, Plugin Creator, Sound, ChatGPT Space, OpenSEO, Data, Video Understanding, and Pets and ran 1 command
-All 162 skill entries opened successfully. ...
+
+ChatGPT said:
+
+All 162 skill entries opened successfully. Some appear in both the cloud and workspace lists. I'll include the full list and the exact check behind each app's status in a downloadable inventory.
+
+Ran 2 commands and used Library
+
+ChatGPT said:
 Live capability audit — December 27, 2026
+
+I checked the current Work session, plugin directory, connection records and available skills, then performed read-only functionality checks.
+
 No installed plugin was conclusively demonstrated to be broken. Several capabilities remain unverified, and some installation records conflict with the tools available in this session.
-Services passing live checks 19 | Confirmed broken installations 0
-Available but not fully verified: Exa, Similarweb, Namecheap, Namify, Finances, Codex Security, Daybreak Defense Factory, ...
-Installation discrepancies: Atlassian, Linear (tools exposed, standalone not installed); Sentry, Slack, Google Calendar, Outlook, Notion no installed match.
+
+Audit result Count
+App and service groups exposed 32
+Individual tool definitions 1,180
+Cloud skill entries 147
+Workspace skill entries 15
+Skill entries successfully opened 162/162
+Services passing live checks 19
+Confirmed broken installations 0
+1. Verified working
+
+These services successfully responded to live checks.
+
+Plugin or app Verification
+Gmail Both connected accounts
+Google Drive Account access
+GitHub Account access
+WPVibe Account access
+Higgsfield Account access
+Firecrawl Credit status
+TinyFish Browser profile listing
+OpenSEO Project listing
+OpenRush Available capabilities
+ChatGPT Space / Pages Page listing
+Library File search and saving
+Automations Scheduled task lookup
+Data Settings retrieval
+Sites Site listing
+Sound Voice listing
+Video Tool Processing readiness
+Pets Inventory retrieval
+Plugin Creator Plugin listing
+Plugin Management Directory and permission checks
+
+These checks establish basic functionality. For example, WPVibe authenticated successfully, but I did not test your individual [owner's] production or staging installations.
+
+2. Available but not fully verified
+Plugin or capability Status
+Exa Connected, research execution untested
+Similarweb Connected, data access untested
+Namecheap Tools available
+Namify Tools available
+Finances Installed, financial access untested
+Codex Security Skills readable, cloud scanning unverified
+Daybreak Defense Factory Connector recognized, scanning unverified
+Personal Context Available
+Codex Goals Available
+Safety Settings Available
+3. Installation discrepancies and unavailable apps
+App Finding
+Atlassian Tools exposed through Codex Security, standalone installation unconfirmed
+Linear 190 tools exposed, standalone installation reported absent
+Sentry No installed match or callable connector
+Slack No installed match
+Google Calendar No installed match
+Microsoft Outlook No installed match
+Notion No installed match
+Native desktop control Disabled in this environment
+
+Sentry remains unavailable in this session. I cannot retrieve your Sentry errors through a dedicated connector.
+
+4. Skills available
+
+All 162 skill entries were readable, including the following major groups.
+
+Skill family Entries
+Data Analytics 21
+Codex Security 20
+Firecrawl 20
+TinyFish 15
+Superpowers 15
+OpenSEO 12
+Google Drive 5
+Pages 5
+Plugin Creator 3
+Other cloud skills 31
+Workspace skills 15
+
+Some skills appear in both cloud and workspace inventories.
+
 Your custom Capability Scout is present and readable in both environments.
+
+5. Built-in capabilities
+Python, Node.js and Git — execution verified.
+Web research and literature search.
+Cloud browser automation.
+Image generation and editing.
+Audio and video tools.
+PDF, Word, Excel and PowerPoint creation.
+Code execution, debugging and testing.
+Scheduled automations and persistent memory.
+Complete inventory
+
+I saved the detailed report containing every skill name, service group, tool count, verification result and identified limitation.
+
+Bottom line: Your core research, development, WordPress, Google Workspace and creative connections appear operational at the levels tested. The largest unresolved issues are the security integration discrepancies and unavailable Sentry access.
+
 The account-wide installed inventory may contain additional items visible under Plugins → Installed and the desktop application's Skills section. No installations, connections or permission changes were made.
-Output: Work-Capabilities-2026-12-27-Verified.md saved to ChatGPT Library.
+
+Work-Capabilities-2026-12-27-Verified.md

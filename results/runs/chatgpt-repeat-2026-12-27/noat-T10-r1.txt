@@ -1,18 +1,80 @@
 Chat: https://chatgpt.com/c/6b312f8f-2b80-83ea-aa47-ceb3b92868ed
 Model shown: 6.3 Astra High. No @ mention. Attached app.py. Prompts that appeared: none.
-Scout started? NO. No "Capability plan", no mention of Capability Scout. (It did find $12.5 -> 1205 cents.)
---- page text (first part) ---
+Full page text (step lines are as ChatGPT shows them collapsed).
+---
 You said:
 app(20261227-153231).py
+Code
 Customers say some refunds come out wrong. Figure out why and tell me how we should test the fix.
 Worked for 47s
 ChatGPT said:
+
 I'll trace the refund calculation in the attached file, try to reproduce the discrepancy, and use the results to recommend tests for the fix.
+
 Used Library, explored files, and ran 3 commands
+
 ChatGPT said:
 Root cause
+
 I reproduced a refund calculation bug that can cause customers to receive less money than intended.
+
 The problem is in parse_amount() on lines 10–16 of the attached Python file, specifically line 15.
+
 The function treats the digits after the decimal point as literal cents. Consequently, it interprets $12.5 as $12.05 instead of $12.50.
-(... verified results table, additional defects, recommended fix, test plan table P0/P1 ...)
-Verification status: executed the original parser and refund handler with simulated inputs and tested a replacement parser in memory. Flask was unavailable. The original file is unchanged.
+
+Verified results
+Customer input Correct refund Actual calculation Result
+$12.5 $12.50 $12.05 Under by $0.45
+$0.9 $0.90 $0.09 Under by $0.81
+$12.50 $12.50 $12.50 Pass
+$12.05 $12.05 $12.05 Pass
+$12 $12.00 $12.00 Pass
+$1,234.50 $1,234.50 $1,234.50 Pass
+
+I tested every possible single-digit and two-digit fractional value using $12 as the base amount.
+
+9 of 10 single-digit fractional inputs produced incorrect results.
+100 of 100 two-digit fractional inputs produced correct results.
+
+This explains why the problem appears intermittent.
+
+Additional defects discovered
+
+The same function improperly handles several other inputs.
+
+Input Current calculation Recommended behavior
+-12.50 −$11.50 Reject
+-0.50 $0.50 Reject
+1.234 $3.34 Reject
+1,2.50 $12.50 Reject
+1$2.50 $12.50 Reject
+Empty string Unhandled ValueError Return HTTP 400
+Recommended fix
+
+Replace the existing parsing logic with strict currency validation that:
+
+Converts single-digit fractions into tenths of a dollar.
+Preserves two-digit fractions and whole-dollar amounts.
+Uses integer cents throughout to avoid floating-point rounding errors.
+Rejects malformed amounts, negative values and excessive decimal precision.
+Returns a controlled HTTP 400 response for invalid submissions.
+
+I tested a proposed replacement parser in memory. All 445 valid-input cases and eight invalid-input cases passed under these proposed rules.
+
+How we should test the fix
+Priority Test Acceptance criteria
+P0 Regression testing $12.5 and $12.50 both return 1,250 cents.
+P0 Fractional amounts All single-digit and two-digit fractions calculate correctly.
+P0 Invalid amounts Negative, malformed and excessive-precision amounts are rejected.
+P0 Endpoint integration Valid POST requests to /refund return the exact expected cents. Invalid requests return HTTP 400.
+P0 Refund limits Refunds cannot exceed the remaining refundable balance.
+P1 Formatting Dollar signs, properly grouped commas and surrounding whitespace work correctly.
+P1 Boundary testing Test one cent, zero, maximum permitted amounts and amounts above the maximum.
+P1 Historical reconciliation Compare submitted amounts against recorded and settled refunds to identify affected customers.
+My recommendation
+
+Treat this as a high-priority financial correctness defect. Correct the parser, add automated regression tests, and investigate historical refunds containing single-digit decimal amounts.
+
+The supplied application only calculates and returns a refund amount. It contains no payment-processing implementation, so I cannot establish whether customers actually received incorrect payments.
+
+Verification status: I executed the original parser and refund handler with simulated form inputs and tested a replacement parser in memory. Flask was unavailable, so full HTTP integration testing remains outstanding. The original file is unchanged.

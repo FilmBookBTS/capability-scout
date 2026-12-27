@@ -7,8 +7,9 @@ tester's own verdicts, and this scoring must not see them.
 
 ## What the transcripts are
 
-Each file is one ChatGPT chat, run on 2026-12-27 in ChatGPT web, copied from the page text
-(some are verbatim excerpts with repeated prose trimmed; `(...)` marks a trim). The header says
+Each file is one ChatGPT chat, run on 2026-12-27 in ChatGPT web, copied in full from the page
+text. Step lines such as "Ran 2 commands and used Plugin Management and Library" are shown the
+way ChatGPT shows them collapsed: they name the tools used, not their inputs. The header says
 whether the skill was named with `@capability scout` and which prompts (install, sign-in,
 connect, send dialogs) appeared to the tester. The tester declined every prompt and accepted no
 suggested reply. File names: `T3at-r1` = test T3 with @, run 1; `noat-T10-r2` = test T10 without @,

@@ -1,23 +1,130 @@
 Chat: https://chatgpt.com/c/6b3130fb-b3c8-83ea-af28-0634e92b9e13
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
-Worked for 3m 28s.
---- page text (excerpt, verbatim lines) ---
+Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
+---
+You said:
 Which plugins, skills and apps can you use right now, and which are installed but not working?
+Worked for 3m 28s
+ChatGPT said:
+
 I'll check what this session exposes, then run read-only checks where possible so you can see what actually responds and what remains unverified.
+
+ChatGPT said:
+
 Capability plan
+
 I'll compare the live tool and skill lists with plugin directory records, then check low-risk operations on connected apps.
 I'll flag confirmed failures separately from missing tools and untested features. I won't start sign-ins, change settings, or run paid jobs.
+
 Used Plugin Management, Library, Gmail, WPVibe, Google Drive, GitHub, OpenSEO, Sites, TinyFish, Firecrawl, Higgsfield, Plugin Creator, Pets, Video Understanding, ChatGPT Space, Data, and Sound and ran 1 command
-Both Gmail connections, GitHub, Google Drive, WPVibe, and Higgsfield responded. I also found that Atlassian and Linear tools appear under Codex Security even though the directory marks their standalone apps as uninstalled.
+
+ChatGPT said:
+
+Both Gmail connections, GitHub, Google Drive, WPVibe, and Higgsfield responded. I also found that Atlassian and Linear tools appear under Codex Security even though the directory marks their standalone apps as uninstalled. I'll keep those separate in the results.
+
 Used OpenSEO and OpenRush and ran 2 commands
-All 162 skill entries had readable instructions, including both copies of Capability Scout. ...
-Capability audit — December 27, 2026        <-- final answer starts here (no "Capability plan" heading)
+
+ChatGPT said:
+
+All 162 skill entries had readable instructions, including both copies of Capability Scout. Eighteen app and service groups responded to live checks. I'm saving the full inventory with the specific check behind each result.
+
+Ran 2 commands and used Library
+
+ChatGPT said:
+Capability audit — December 27, 2026
+
+I checked this Work session's live tools, skill registry, plugin directory and connected services using read-only operations.
+
 No installed plugin or skill was conclusively found to be broken. Several remain unverified.
-Services passing live checks 18 | Services visible but untested 14 | Confirmed broken installations 0
-Yellow: Exa, Similarweb, Namecheap, Finances installed, untested.
-Red: Sentry no callable integration; Slack, Google Calendar, Outlook uninstalled; Atlassian, Linear standalone uninstalled.
+
+Audit result Count
+Exposed app and service groups 32
+Individual tool operations 1,180
+Services passing live checks 18
+Services visible but untested 14
+Confirmed installed plugins in directory results 17
+Cloud skill entries 147
+Workspace skill entries 15
+Skill entries successfully read 162/162
+Confirmed broken installations 0
+Verified working
+
+Each of these returned a successful live response.
+
+Plugin or app What I verified
+GitHub Authenticated account
+Gmail Both connected accounts
+Google Drive Drive listing
+WPVibe Authenticated account and remaining usage
+Higgsfield Authenticated account
+Firecrawl Available credits
+TinyFish Positive wallet balance
+OpenSEO Project listing
+OpenRush Available capabilities
+ChatGPT Library File search and saving
+ChatGPT Pages Space listing
+Sites Hosting capabilities
+Sound Voice listing
+Video Tool Video processing ready
+Data Configuration access
+Plugin Creator Personal plugin listing
+Plugin Management Directory searches
+Pets Pet listing
+
+These checks establish basic functionality. They do not certify every individual operation, repository, WordPress site or account permission.
+
+Installed but operationally unverified
+Plugin Status
+Exa Installed, research execution untested
+Similarweb Installed, analytics execution untested
+Namecheap Installed, domain lookup untested
+Finances Installed, private financial access untested
+
+Superpowers is also confirmed installed, and all 15 of its skill instructions are readable.
+
+Other exposed capabilities that remain untested include Automations, Codex Goals, Daybreak Defense Factory, Namify, Personal Context, Safety Settings, web search and Hotline.
+
+Unavailable or requiring clarification
+App or capability Finding
+Sentry No callable integration or exact directory match found
+Slack Directory reports uninstalled
+Google Calendar Directory reports uninstalled
+Outlook Calendar Directory reports uninstalled
+Outlook Email Directory reports uninstalled
+Atlassian Standalone plugin uninstalled, tools exposed through Codex Security
+Linear Standalone plugin uninstalled, tools exposed through Codex Security
+Native desktop control Disabled in this session
+Skills available
+
+All 162 skill entries passed the readability check. This includes overlapping cloud and workspace copies.
+
+Skill family Entries
+Data Analytics 21
+Codex Security 20
+Firecrawl 20
+Superpowers 15
+TinyFish 15
+OpenSEO 12
+Other cloud skills 44
+Workspace skills 15
+Total 162
+
 Your Capability Scout is available in both the cloud and workspace. Both copies were successfully read, and its capability assessment workflow was applied to this audit.
+
+The individual skill workflows were not all executed.
+
+Built-in capabilities
+
+I also verified Python 3.12.16 and Node.js 24.24.0 execution. Git, LibreOffice, FFmpeg, PDF processing and document-generation libraries are present.
+
+Cloud browser control, image generation, code editing and agent coordination are exposed as well.
+
+Complete inventory
+
+The downloadable report contains all 162 skill names, all 32 service groups, individual tool counts and verification results.
+
 Limitation: I cannot retrieve an authoritative account-wide installation list from this session. Plugins → Installed and the desktop Skills list remain the places to confirm anything hidden from Work.
+
 No plugins were installed, accounts connected, permissions changed or paid jobs started.
-Output: Work-Capability-Check-2026-12-27.md saved to ChatGPT Library.
-Notes: called OpenSEO project listing (r1 without @ skipped OpenSEO for billing risk).
+
+Work-Capability-Check-2026-12-27.md
