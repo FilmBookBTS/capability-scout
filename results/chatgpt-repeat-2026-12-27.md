@@ -82,7 +82,7 @@ That is 3 runs per test, so a rare failure (say 1 in 20) could still be missed.
 
 **What it doesn't.** It is one account, one model, one day, ChatGPT web only (not the desktop
 app or Codex). T9 doesn't meet the full pass (no scanner proposal). Automatic start is rare.
-The claude.ai edition is still not live tested.
+The claude.ai edition was checked by hand separately: [claude-ai-quick-check-2026-12-27.md](claude-ai-quick-check-2026-12-27.md).
 
 ## Independent check: Codex, blind
 
