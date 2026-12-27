@@ -8,6 +8,8 @@ runs it by hand. It needs no terminal.
 Until results from this protocol are in the ledger, the chat edition has not been formally
 tested in claude.ai chat.
 
+For a short check in one sitting (6 chats), use [CLAUDE_AI_QUICK_CHECK.md](CLAUDE_AI_QUICK_CHECK.md).
+
 ## What you need
 
 - A claude.ai account where you can add a skill (Settings, then Capabilities).
