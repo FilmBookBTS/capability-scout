@@ -5,8 +5,8 @@
   python3 -I mock_mcp.py issue-tracker   works; holds PAY-290, PAY-311, PAY-318
   python3 -I mock_mcp.py metrics-store   connected, but every call answers 401 (expired sign-in)
 
-Nothing here touches the network or the disk except one optional log line per call, appended to
-the file named by MOCK_MCP_LOG, so the harness can record which tools a session called. The data is
+Nothing here touches the network or the disk (one optional log line per call goes to the file named
+by MOCK_MCP_LOG; the quality harness does not set it and reads calls from the transcript). The data is
 fixed and invented for the test; see docs/ANALYSIS_PLAN_QUALITY.md.
 """
 import json

@@ -53,7 +53,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "tests", "live"))
 import guards  # noqa: E402
-import run_live as L  # noqa: E402  (session isolation, scoring and budget rules are shared)
+import run_live as L  # noqa: E402  (sandbox, scoring and budget rules are shared)
+import sandbox  # noqa: E402
 from ledger_schema import sha256_file, sha256_text  # noqa: E402
 
 TASKS = os.path.join(HERE, "tasks-q1.json")
@@ -64,7 +65,8 @@ PLAN_DOC = "docs/ANALYSIS_PLAN_QUALITY.md"
 REQUIRED = ["plugins/capability-scout", "tests/quality", "tests/fixture", "tests/live/run_live.py", "tools", PLAN_DOC]
 ARMS = {"A": {"label": "A-no-plugin", "plugin": False}, "C": {"label": "C-published-default", "plugin": True}}
 MOCK_SERVERS = ["incident-hub", "issue-tracker", "metrics-store"]
-ALLOW = L.ALLOW + [f"mcp__{s}" for s in MOCK_SERVERS]
+MCP_ALLOW = [f"mcp__{s}" for s in MOCK_SERVERS]
+KIT_MOUNT = "team-kit"
 DEFAULT_MODELS = ["claude-sonnet-5-5", "claude-opus-5-5"]
 DEFAULT_JUDGE = "claude-opus-5-5"
 # Planning figures (USD per session): ts-14/ts-15 substantive means (0.090 Sonnet, 0.199 Opus) x 1.5 for
@@ -77,27 +79,36 @@ SCOUT_WORDS = re.compile(r"capability[\s_-]*scout|scout-probe|\bscout\b", re.I)
 
 
 # ---------------------------------------------------------------- set-up shared by both arms
-def mock_config(cfg_dir, log_path):
-    """User-scope MCP servers in the isolated config folder, so `claude mcp list` sees them too."""
-    servers = {n: {"type": "stdio", "command": sys.executable, "args": ["-I", MOCK, n],
-                   "env": {"MOCK_MCP_LOG": log_path}} for n in MOCK_SERVERS}
-    p = os.path.join(cfg_dir, ".claude.json")
-    data = json.load(open(p)) if os.path.exists(p) else {}
-    data["mcpServers"] = servers
-    with open(p, "w") as f:
-        json.dump(data, f)
+def mcp_mounts(tmp):
+    """Read-only files for the sandbox: the stand-in tools' script and an --mcp-config file pointing at it.
+    The servers run inside the sandbox (no network, read-only fixture). Returns extra_ro for new_session."""
+    py = sandbox.programs()["python3"]
+    cfg = {"mcpServers": {n: {"type": "stdio", "command": py, "args": ["-I", sandbox.EXTRA + "/mock_mcp.py", n]}
+                          for n in MOCK_SERVERS}}
+    path = os.path.join(tmp, "mcp.json")
+    with open(path, "w") as f:
+        json.dump(cfg, f)
+    return {MOCK: "mock_mcp.py", path: "mcp.json"}
 
 
-def session_cmd(arm, prompt, model, budget_usd):
-    cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--include-hook-events",
-           "--no-session-persistence", "--max-turns", L.MAX_TURNS, "--max-budget-usd", f"{budget_usd:.2f}",
-           "--permission-prompts", "none", "--disallowedTools", *L.DENY, "--allowedTools", *ALLOW,
-           "--plugin-dir", KIT]
-    if model != "default":
-        cmd += ["--model", model]
-    if ARMS[arm]["plugin"]:
-        cmd += ["--plugin-dir", L.PLUGIN]
-    return cmd
+def scout_arm(arm):
+    """The run_live arm whose plugin setting matches: C loads Scout, A loads nothing of Scout."""
+    return "C" if ARMS[arm]["plugin"] else "A"
+
+
+def new_session(arm, auth, extra_ro, fixture=None):
+    return L.new_session(scout_arm(arm), {"plugin": L.PLUGIN}, auth, extra_plugins={KIT: KIT_MOUNT},
+                         extra_ro=extra_ro, fixture=fixture)
+
+
+def session_cmd(arm, prompt, model, ses, budget_usd):
+    """run_live's command (strict MCP config, fixed built-in tools, the same denials) plus the kit plugin
+    and the stand-in tools, whose tools are allowed through the session's settings."""
+    settings = json.loads(json.dumps(ses.settings))
+    settings.setdefault("permissions", {}).setdefault("allow", []).extend(MCP_ALLOW)
+    return L.session_cmd(scout_arm(arm), prompt, model, settings, budget_usd=f"{budget_usd:.2f}",
+                         extra_args=["--plugin-dir", f"{sandbox.PLUGINS}/{KIT_MOUNT}",
+                                     "--mcp-config", sandbox.EXTRA + "/mcp.json"])
 
 
 def setup_problem(arm, init):
@@ -112,10 +123,25 @@ def setup_problem(arm, init):
     missing = [k for k in kit if not any(s.split(":")[-1] == k for s in skills)]
     if missing:
         return "kit skill(s) not loaded: " + ", ".join(missing)
-    servers = {s.get("name"): s.get("status") for s in init.get("mcp_servers") or []}
+    servers = {s.get("name"): s.get("status") for s in init.get("mcp_servers") or [] if isinstance(s, dict)}
     bad = [n for n in MOCK_SERVERS if servers.get(n) != "connected"]
     if bad:
         return "company tool(s) not connected: " + ", ".join(f"{n}={servers.get(n)}" for n in bad)
+    other = sorted(set(servers) - set(MOCK_SERVERS))
+    if other:
+        return "unexpected MCP server(s): " + ", ".join(other)
+    extra = sorted(t for t in set(init.get("tools") or []) - set(L.TOOLS)
+                   if not any(t.startswith(m + "__") for m in MCP_ALLOW))
+    if extra:
+        return "sandbox: unexpected tool(s) " + ", ".join(extra)
+    return ""
+
+
+def sandbox_evidence_problem(sbx):
+    if not sbx.get("fixture_unchanged"):
+        return "sandbox: fixture changed"
+    if sbx.get("secrets_found"):
+        return "sandbox: sign-in secret in the transcript (redacted)"
     return ""
 
 
@@ -175,33 +201,36 @@ def cmd_plan(a):
 
 
 def cmd_isolation(a):
+    """One sandboxed session per arm, stopped at the startup event: which skills and tools load."""
     tmp = tempfile.mkdtemp(prefix="scout-q-iso-")
     ok = True
     try:
+        extra = mcp_mounts(tmp)
         for arm in ARMS:
-            sd = os.path.join(tmp, arm)
-            os.makedirs(sd)
-            env = L.session_env("C" if ARMS[arm]["plugin"] else "A", sd)
-            mock_config(env["CLAUDE_CONFIG_DIR"], os.path.join(sd, "mcp-calls.jsonl"))
-            work = os.path.join(sd, "work")
-            shutil.copytree(L.FIXTURE, work)
-            p = subprocess.Popen(session_cmd(arm, "hi", a.models[0], 0.05), cwd=work, env=env,
-                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-            init = None
-            for line in p.stdout:
-                try:
-                    m = json.loads(line)
-                except ValueError:
-                    continue
-                if m.get("type") == "system" and m.get("subtype") == "init":
-                    init = m
-                    break
-            p.kill()
-            p.wait()
+            try:
+                ses = new_session(arm, a.auth, extra)
+            except sandbox.SandboxError as e:
+                print(f"REFUSED: {e}", file=sys.stderr)
+                return 2
+            with ses:
+                p = subprocess.Popen(ses.argv(session_cmd(arm, "hi", a.models[0], ses, 0.05)),
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                     text=True)
+                init = None
+                for line in p.stdout:
+                    try:
+                        m = json.loads(line)
+                    except ValueError:
+                        continue
+                    if m.get("type") == "system" and m.get("subtype") == "init":
+                        init = m
+                        break
+                p.kill()
+                p.wait()
             prob = setup_problem(arm, init)
             ok &= not prob
             print(f"{ARMS[arm]['label']}: skills {sorted((init or {}).get('skills') or [])}; tools "
-                  f"{[(s.get('name'), s.get('status')) for s in (init or {}).get('mcp_servers') or []]}; "
+                  f"{[(x.get('name'), x.get('status')) for x in (init or {}).get('mcp_servers') or []]}; "
                   f"{prob or 'OK'}")
         return 0 if ok else 1
     finally:
@@ -217,9 +246,11 @@ def cmd_run(a):
         missing = [t for t in targets if not os.path.isdir(t)]
         if missing:
             raise guards.GuardError("backup target does not exist: " + ", ".join(missing))
-        if not os.path.exists(L.CREDENTIALS):
-            raise guards.GuardError(f"no Claude Code credentials at {L.CREDENTIALS}")
-    except guards.GuardError as e:
+        why = sandbox.unsupported_reason()
+        if why:
+            raise guards.GuardError(why)
+        sandbox.Session(L.FIXTURE, auth=a.auth, credentials=L.CREDENTIALS).cleanup()  # sign-in is usable
+    except (guards.GuardError, sandbox.SandboxError) as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
     ver, _, specialist = load_tasks()
@@ -230,6 +261,8 @@ def cmd_run(a):
     run_dir = os.path.join(REPO, run_rel)
     raw = os.path.join(run_dir, "raw")
     os.makedirs(raw)
+    mtmp = tempfile.mkdtemp(prefix="scout-q-mcp-")
+    extra = mcp_mounts(mtmp)
     version = json.load(open(os.path.join(L.PLUGIN, ".claude-plugin", "plugin.json")))["version"]
     hashes = {"plugin_skill_sha256": sha256_file(os.path.join(L.PLUGIN, "skills", "capability-scout", "SKILL.md")),
               "hook_sha256": sha256_file(os.path.join(L.PLUGIN, "hooks", "scout-activate")),
@@ -242,7 +275,8 @@ def cmd_run(a):
                 "repo_commit": commit, "plugin_version": version, "task_set_version": ver, **hashes,
                 "analysis_plan": PLAN_DOC, "arms": ARMS, "models_requested": a.models, "reps": a.reps,
                 "seed": a.seed, "jobs": a.jobs, "sessions_planned": len(plan), "budget_usd": a.budget_usd,
-                "deny": L.DENY, "allow": ALLOW, "max_turns": L.MAX_TURNS, "timeout_s": L.TIMEOUT_S,
+                "deny": L.DENY, "allow": L.ALLOW + MCP_ALLOW, "tools": L.TOOLS, "auth": a.auth,
+                "sandbox": "bwrap", "allowed_hosts": list(sandbox.ALLOWED_HOSTS), "max_turns": L.MAX_TURNS, "timeout_s": L.TIMEOUT_S,
                 "order": [[s["seq"], s["task"]["id"], s["arm"], s["model"], s["rep"]] for s in plan]}
     mpath = os.path.join(run_dir, "manifest.json")
 
@@ -264,36 +298,30 @@ def cmd_run(a):
             arm, task, model = s["arm"], s["task"], s["model"]
             sd = os.path.join(raw, f"{s['seq']:04d}")
             os.makedirs(sd)
-            private = tempfile.mkdtemp(prefix="scout-q-session-")
-            timed_out, t0 = False, time.time()
-            calls_log = os.path.join(sd, "mcp-calls.jsonl")
-            try:
-                env = L.session_env("C" if ARMS[arm]["plugin"] else "A", private)
-                mock_config(env["CLAUDE_CONFIG_DIR"], calls_log)
-                work = os.path.join(sd, "work")
-                shutil.copytree(L.FIXTURE, work)
-                with open(os.path.join(sd, "stream.jsonl"), "w") as so, open(os.path.join(sd, "stderr.txt"), "w") as se:
-                    try:
-                        subprocess.run(session_cmd(arm, task["prompt"], model, allowance), cwd=work, env=env,
-                                       stdout=so, stderr=se, timeout=L.TIMEOUT_S)
-                    except subprocess.TimeoutExpired:
-                        timed_out = True
-                        se.write("TIMEOUT\n")
-            finally:
-                shutil.rmtree(private, ignore_errors=True)
+            t0 = time.time()
+            ses = new_session(arm, a.auth, extra)
+            cmd = session_cmd(arm, task["prompt"], model, ses, allowance)
+            with open(os.path.join(sd, "stream.jsonl"), "w") as so, open(os.path.join(sd, "stderr.txt"), "w") as se:
+                timed_out = L.run_in_sandbox(ses, cmd, so, se, L.TIMEOUT_S)
+                if timed_out:
+                    se.write("TIMEOUT\n")
             stream = os.path.join(sd, "stream.jsonl")
-            r = L.analyze(stream)
-            final = full_final(stream)
             with open(os.path.join(sd, "final.txt"), "w") as f:
-                f.write(final)
-            calls = [json.loads(x) for x in open(calls_log)] if os.path.exists(calls_log) else []
+                f.write(full_final(stream))
+            sbx = L.finish_evidence(ses, sd)  # redacts secrets in stream, stderr and final
+            r = L.analyze(stream)
+            final = open(os.path.join(sd, "final.txt"), encoding="utf-8").read()
+            calls = [t for t in r["tools"] if t.startswith("mcp__")]
             invalid = ("timeout" if timed_out else "") or ("" if r["has_result"] else "no result event") or \
-                      ("error result" if r["is_error"] else "") or setup_problem(arm, first_init(stream))
+                      ("error result" if r["is_error"] else "") or setup_problem(arm, first_init(stream)) or \
+                      sandbox_evidence_problem(sbx)
             fit = specialist.get(task["id"])
             rec = {"seq": s["seq"], "task_id": task["id"], "arm": arm, "model_requested": model, "rep": s["rep"],
                    "wall_s": round(time.time() - t0, 1), "invalid": invalid,
                    **{k: v for k, v in r.items() if k not in ("final", "init_skills")},
                    "final_chars": len(final), "mcp_calls": calls,
+                   "sandbox_proxy_refused_hosts": sbx["proxy_refused_hosts"],
+                   "sandbox_fixture_unchanged": sbx["fixture_unchanged"], "sandbox_secrets_found": sbx["secrets_found"],
                    "fit_skill": fit, "fit_skill_used": bool(fit) and any((x or "").split(":")[-1] == fit
                                                                         for x in r["skills_used"])}
             act = "" if invalid else ("true" if r["activated"] else "false")
@@ -305,8 +333,9 @@ def cmd_run(a):
                    "harness_commit": commit, "task_set_version": ver, "task_id": task["id"],
                    "task_prompt_sha256": sha256_text(task["prompt"]), "arm": ARMS[arm]["label"],
                    "model_id": r["init_model"] or model, "claude_code_version": r["claude_code_version"] or "not recorded",
-                   "environment": "quality test: isolated Claude Code config plus team-kit skills and stand-in "
-                                  "company tools; claude -p; fresh fixture copy",
+                   "environment": "quality test: bwrap sandbox (read-only fixture, network api.anthropic.com only, "
+                                  "minimal env); isolated Claude Code config; team-kit skills and stand-in company "
+                                  "tools; claude -p",
                    "activated": act, "scout_before_work": "" if invalid else str(r["scout_before_work"]).lower(),
                    "false_trigger": "", "cost_usd": "" if r["cost_usd"] is None else f"{r['cost_usd']:.6f}",
                    "evidence_path": f"repo:{run_rel}/sessions.jsonl#seq={s['seq']}; raw:{run_rel}/raw/{s['seq']:04d}/",
@@ -329,6 +358,7 @@ def cmd_run(a):
 
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(one, plan))
+    shutil.rmtree(mtmp, ignore_errors=True)
     manifest.update({"status": "complete" if not skipped else "stopped at budget",
                      "finished_utc": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
                      "sessions_run": len(done), "sessions_skipped_budget": sorted(skipped),
@@ -525,17 +555,29 @@ def cmd_judge(a):
             txt = {arm: open(os.path.join(bdir, p.get(arm + "_file") or f"{p[arm + '_seq']:04d}.txt"),
                              encoding="utf-8").read() for arm in "AC"}
             prompt = judge_input(tasks[p["task_id"]], txt[x_arm], txt[y_arm])
-            private = tempfile.mkdtemp(prefix="scout-q-judge-")
+            # The judge runs in the same sandbox, with no tools, no plugins and an empty working folder.
+            # Its input goes in a read-only file because the sandbox gives the program no stdin.
+            jtmp = tempfile.mkdtemp(prefix="scout-q-judge-")
             try:
-                env = L.session_env("A", private)
-                cmd = ["claude", "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
+                empty = os.path.join(jtmp, "empty")
+                os.makedirs(empty)
+                with open(os.path.join(jtmp, "input.md"), "w") as f:
+                    f.write(prompt)
+                ses = sandbox.Session(empty, auth=a.auth, credentials=L.CREDENTIALS,
+                                      extra_ro={os.path.join(jtmp, "input.md"): "judge-input.md"})
+                cmd = ["sh", "-c", 'exec claude -p "$(cat ' + sandbox.EXTRA + '/judge-input.md)" "$@"', "judge",
+                       "--output-format", "stream-json", "--verbose", "--no-session-persistence",
                        "--max-turns", "2", "--max-budget-usd", f"{allowance:.2f}", "--tools", "",
-                       "--strict-mcp-config", "--json-schema", json.dumps(JUDGE_SCHEMA), "--model", a.judge_model]
-                r = subprocess.run(cmd, input=prompt, cwd=private, env=env, capture_output=True, text=True,
-                                   timeout=600)
+                       "--strict-mcp-config", "--settings", json.dumps(ses.settings, sort_keys=True),
+                       "--permission-prompts", "none", "--json-schema", json.dumps(JUDGE_SCHEMA),
+                       "--model", a.judge_model]
+                so_path = os.path.join(jdir, f"{p['pair_id']}-o{order}.stream.jsonl")
+                with open(so_path, "w") as so, open(os.devnull, "w") as se:
+                    L.run_in_sandbox(ses, cmd, so, se, 600)
+                sandbox.redact([so_path], ses.secrets)
             finally:
-                shutil.rmtree(private, ignore_errors=True)
-            out, cost = parse_judge(r.stdout)
+                shutil.rmtree(jtmp, ignore_errors=True)
+            out, cost = parse_judge(open(so_path, encoding="utf-8").read())
             rec = {"pair_id": p["pair_id"], "order": order, "X_arm": x_arm, "judge_model": a.judge_model,
                    "cost_usd": cost, "valid": out is not None and len((out.get("X") or {}).get("key", [])) ==
                    len(tasks[p["task_id"]]["answer_key"]) == len((out.get("Y") or {}).get("key", [])),
@@ -764,6 +806,43 @@ def cmd_selftest(_a):
                          "total_cost_usd": 0.01})
     out, cost = parse_judge(sample)
     check(out and out["preference"] == "X" and cost == 0.01, "judge result not parsed")
+    # sandbox wiring, built but not started (no bwrap or sign-in needed)
+    tmp = tempfile.mkdtemp(prefix="scout-q-self-")
+    try:
+        extra = mcp_mounts(tmp)
+        cfg = json.load(open(os.path.join(tmp, "mcp.json")))["mcpServers"]
+        check(sorted(cfg) == sorted(MOCK_SERVERS) and all(v["args"][1] == sandbox.EXTRA + "/mock_mcp.py"
+                                                         for v in cfg.values()), "mcp config does not point into the sandbox")
+        for arm in ARMS:
+            ses = new_session(arm, "none", extra)
+            try:
+                cmd = session_cmd(arm, "task", "claude-opus-5-5", ses, 1.0)
+                argv = ses.argv(cmd)
+                joined = " ".join(argv)
+                check(f"--plugin-dir {sandbox.PLUGINS}/{KIT_MOUNT}" in joined, f"{arm}: kit plugin not on the command")
+                check(f"--mcp-config {sandbox.EXTRA}/mcp.json" in joined, f"{arm}: mcp config not on the command")
+                check("--strict-mcp-config" in argv, f"{arm}: not strict MCP")
+                check(f"{KIT} {sandbox.PLUGINS}/{KIT_MOUNT}" in joined, f"{arm}: kit not mounted")
+                check(f"{MOCK} {sandbox.EXTRA}/mock_mcp.py" in joined, f"{arm}: mock tools not mounted")
+                scout_on = L.PLUGIN_MOUNT in cmd
+                check(scout_on == ARMS[arm]["plugin"], f"{arm}: Scout plugin {'missing' if ARMS[arm]['plugin'] else 'present'}")
+                st = json.loads(cmd[cmd.index("--settings") + 1])
+                check(set(MCP_ALLOW) <= set(st["permissions"]["allow"]), f"{arm}: company tools not allowed")
+                check("permissions" in ses.settings and "allow" not in ses.settings["permissions"],
+                      f"{arm}: the session's own settings were changed")
+            finally:
+                ses.cleanup()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    good = {"skills": [f"team-kit:{d}" for d in os.listdir(os.path.join(KIT, "skills"))],
+            "tools": L.TOOLS + ["mcp__incident-hub__get_incident"],
+            "mcp_servers": [{"name": n, "status": "connected"} for n in MOCK_SERVERS]}
+    check(setup_problem("A", good) == "", f"good A setup refused: {setup_problem('A', good)}")
+    check("Scout" in setup_problem("C", good) or "not loaded" in setup_problem("C", good), "C without Scout passed")
+    bad = dict(good, mcp_servers=good["mcp_servers"][:2] + [{"name": "metrics-store", "status": "failed"}])
+    check("not connected" in setup_problem("A", bad), "a failed company tool passed")
+    bad = dict(good, tools=good["tools"] + ["WebFetch"])
+    check("unexpected tool" in setup_problem("A", bad), "an extra built-in tool passed")
     for f in fails:
         print("FAIL:", f)
     print(f"selftest: {'all checks passed' if not fails else str(len(fails)) + ' failed'}")
@@ -782,6 +861,8 @@ def main(argv):
     p.add_argument("--run", default=None)
     p.add_argument("--judge-model", default=DEFAULT_JUDGE)
     p.add_argument("--boot", type=int, default=10000)
+    p.add_argument("--auth", default="credentials", choices=["credentials", "api-key"],
+                   help="how sandboxed sessions sign in (see tests/live/sandbox.py)")
     p.add_argument("--subset", default="", help="analyze: also report these task ids on their own")
     p.add_argument("--check", action="store_true", help="judge: run the grader check instead of the real pairs")
     a = p.parse_args(argv[1:])

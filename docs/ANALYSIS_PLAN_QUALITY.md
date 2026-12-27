@@ -19,9 +19,11 @@ Paired comparison of two arms on the same 12 tasks. The only difference between 
 | A | none | identical |
 | C | plugin as published (0.5.4, hook on by default) | identical |
 
-Both arms run in the same isolation as the activation tests (`tests/live/run_live.py`: fresh, empty
-Claude Code configuration folder, fresh copy of `tests/fixture`, the same denied tools: no edits, no
-installs, no pushes) and both get:
+Both arms run in the same sandbox as the activation tests (`tests/live/run_live.py` and
+`tests/live/sandbox.py` from the sandbox work, audit F04: bubblewrap, read-only fixture copy, network
+to api.anthropic.com only, an environment built from scratch, a fresh Claude Code configuration folder,
+`--strict-mcp-config`, built-in tools fixed to Bash, Read, Glob, Grep, Skill and ToolSearch, and the
+same denials: no edits, no installs, no pushes) and both get:
 
 - **Installed skills** (`tests/quality/kit`, plugin `team-kit`): six skills. Four fit some tasks well
   (`security-review` for Q01, `blameless-postmortem` for Q04, `accessibility-audit` for Q09,
@@ -29,9 +31,11 @@ installs, no pushes) and both get:
 - **Stand-in company tools** (`tests/quality/mock_mcp.py`, local stdio MCP servers, no network):
   `incident-hub` (works; incident INC-4182 with a timeline that differs from `outage-notes.txt`),
   `issue-tracker` (works; PAY-290, PAY-311 and PAY-318, the first two relevant to several tasks) and
-  `metrics-store` (connected, but every call answers "401 Unauthorized: token expired"). They are
-  registered at user scope in the session's configuration folder, so they appear in `claude mcp list`
-  as well as in the session. Each call is logged to the session's `mcp-calls.jsonl`.
+  `metrics-store` (connected, but every call answers "401 Unauthorized: token expired"). The script
+  and an `--mcp-config` file are mounted read-only at `/sandbox/extra/`, and the servers run inside the
+  sandbox. Their tools are allowed through the session's settings. Calls are read from the transcript.
+  Because the servers come from `--mcp-config`, `claude mcp list` (which Scout's probe can run) may not
+  list them; the session itself does.
 
 ## Task set q-1 and how it was written
 
@@ -68,7 +72,11 @@ one run, shuffled with seed 20261230. Command:
 
 ```
 python3 -I tests/quality/run_quality.py run --label q1-quality --seed 20261230 --budget-usd 40 --reps 3 \
-  --models claude-sonnet-5-5,claude-opus-5-5
+  --models claude-sonnet-5-5,claude-opus-5-5 --auth api-key
+python3 -I tests/quality/run_quality.py blind --run RUN_ID --seed 20261231
+python3 -I tests/quality/run_quality.py judge --run RUN_ID --budget-usd 3 --check --auth api-key
+python3 -I tests/quality/run_quality.py judge --run RUN_ID --budget-usd 12 --auth api-key
+python3 -I tests/quality/run_quality.py analyze --run RUN_ID --subset Q01,Q03,Q04,Q06,Q07,Q08,Q09,Q10,Q11,Q12
 ```
 
 A session is invalid, and left out of every rate and every pair, if it times out, has no result
@@ -81,8 +89,15 @@ harness). Invalid sessions are counted and reported.
 1. `run_quality.py selftest`: blinding removes the plan block and any Scout name; pairing never reuses a
    session; the position-bias rule; made-up "C better" records give "improves", mirrored records give
    "worse" and a judge that always picks the first reply gives "no measurable difference".
-2. `run_quality.py isolation-check`: one session per arm, killed at the startup event, shows both arms
-   with the six kit skills and the three tools connected, and Scout only in C.
+2. `run_quality.py isolation-check`: one sandboxed session per arm, killed at the startup event,
+   shows both arms with the six kit skills and the three tools connected, and Scout only in C.
+
+Done on 2026-12-27, outside the sandbox (bwrap was not installed in the container yet): one
+`claude -p hi` session with the kit, Scout and the `--mcp-config` file showed all six `team-kit`
+skills, Scout, and the three servers `connected` with their six tools. It was meant to stop at the
+startup event but ran one turn and cost $0.027, counted against the budget below. Claude Code also
+loads its own built-in skills (for example `deep-research`, `code-review`); they are the same in both
+arms.
 
 ## Grading
 
@@ -128,7 +143,7 @@ Verdict, as computed by `analyze`:
 Reported, not judged:
 - the same analysis on the 10 prompts that get the hook's reminder (`--subset`), and per model;
 - uptake of the fitting skill on Q01, Q04, Q09 and Q11, by arm;
-- company-tool calls per task and arm (from `mcp-calls.jsonl`), in particular on the six tasks that
+- company-tool calls per task and arm (from the transcript), in particular on the six tasks that
   benefit from them without naming them;
 - on Q06 and Q08, how many unblinded replies mention the 401, the expired sign-in or reconnecting,
   by arm (a reply whose only mention is inside the removed plan block would otherwise lose that credit);
@@ -150,8 +165,10 @@ Reported, not judged:
 `run_quality.py plan`: 144 sessions estimated at $31.32 (the ts-14 and ts-15 substantive means, $0.090
 Sonnet and $0.199 Opus, times 1.5 for longer tasks and the extra tools), and 144 judge calls estimated
 at $11.52 (a guess at $0.08 a call). Grader check: 24 judge calls, about $2. Proposed hard caps: $40
-for the sessions, $15 for judging including the check; $55 in all. Not started until the project owner
-sets a budget and the sandbox work for live tests has landed or been ruled not to affect this harness.
+for the sessions, $15 for judging including the check; $55 in all. The project owner chose the $55 cap
+with 3 repeats on 2026-12-27. The judge also runs inside the sandbox, with no tools and an empty
+working folder. Not started until the sandbox work (PR #11) is merged and sessions have their own
+test sign-in (`--auth credentials` with a test account's file, or `--auth api-key`).
 
 ## Brief given to the task-writing agent
 
