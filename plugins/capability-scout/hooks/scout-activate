@@ -50,6 +50,8 @@ question into work; "turn X into Y" counts as making something, also when X is a
 0.5.3 (from the ts-13 live run): arithmetic with numbers written as words is trivial; "no need to
 analyze anything" is dropped like a prohibition; a later sentence that only says why the user asks
 ("I'm just filling in a cell") is dropped; "and report it back to me" is an answer clause.
+0.5.4 (from the ts-14 live run): a prohibition on changing things ("don't edit anything", "so
+don't rewrite it") is dropped too, so it no longer makes a look-up into work.
 
 Only the user's own request counts: pasted material (commands, code, quotes, tables, long
 documents) and prohibitions ("don't install anything") trigger neither message. Approving or
@@ -551,13 +553,18 @@ ANY_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
 # 0.5.3: "no need to analyze anything", "don't need you to review it": the user rules work out.
 NO_NEED = re.compile(r"\b(?:no\s+need\s+to|(?:i\s+)?(?:don'?t|do\s+not)\s+need\s+(?:you\s+)?to)\s+"
                      r"(?:[a-z'-]+\s+){0,2}?[a-z'-]+(?:\s+(?:anything|it|this|that|them))?\b", re.I)
+# A prohibition on changing things ("don't edit anything", "so don't rewrite it") asks for nothing.
+NEG_CHANGE = re.compile(r"\b(?:do\s+not|don'?t|never|please\s+don'?t)\s+(?:\w+\s+)?"
+                        r"(?:edit|change|rewrite|modify|touch|alter|update|rename|delete|move|reformat)"
+                        r"(?:\s+(?:anything|it|this|that|them|any\s+files?|the\s+(?:file|files|code|text)|\S+\.\w+))?\b",
+                        re.I)
 # A later sentence that opens like this only says why the user asks ("I'm just filling in a cell").
 CONTEXT_OPENER = re.compile(r"^\s*(?:i'?m|i\s+am|i\s+just|just|only|it'?s\s+for|this\s+is\s+for)\b", re.I)
 
 
 def focus(text):
     """A short prompt without prohibitions and without later sentences that only give context."""
-    t = NO_NEED.sub(" ", NEG_OBTAIN.sub(" ", text))
+    t = NEG_CHANGE.sub(" ", NO_NEED.sub(" ", NEG_OBTAIN.sub(" ", text)))
     t = re.sub(r"\s*,\s*(?=[.?!]|$)", "", re.sub(r"[ \t]{2,}", " ", t)).strip()
     parts = [x for x in ANY_SENTENCE_SPLIT.split(t) if x.strip()]
     if len(parts) < 2 or len(text.split()) >= 25:  # a request this long counts as work anyway

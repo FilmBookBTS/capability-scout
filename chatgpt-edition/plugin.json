@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "capability-scout",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Checks which skills, plugins, and connected apps work before substantive work, picks the best option per task part, and flags gaps without installing anything.",
   "author": {
     "name": "Polyperchon LLC"
