@@ -337,6 +337,7 @@ All limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 .claude-plugin/marketplace.json   marketplace entry for Claude Code
 .agents/plugins/marketplace.json  portable OpenAI / Codex marketplace entry
 .github/workflows/ci.yml          CI workflow (offline suites, summaries, editions, manifests)
+.github/ci-requirements.txt      CI's Python dependency, pinned by version and hash
 src/                              single source of truth for all three editions + project instructions
 plugins/capability-scout/         the Claude Code plugin (with .claude-plugin/icon.png)
   skills/capability-scout/        generated skill (SKILL.md)

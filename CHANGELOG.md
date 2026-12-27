@@ -2,6 +2,10 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## Unreleased
+
+- **CI pinned to fixed versions (F23):** `actions/checkout` and `actions/setup-python` are pinned to full commit hashes (v7.0.1 and v7.1.0) instead of the movable `v4` and `v5` tags, so a re-pointed tag can't change what CI runs. The new versions run on Node.js 24, which also clears the Node.js 20 deprecation warning CI showed. PyYAML is installed from `.github/ci-requirements.txt` with `--require-hashes`.
+
 ## 0.5.4 - 2026-12-27
 
 Hook fix for the two ts-14 look-ups that the 0.5.3 live test got wrong. ts-14 is no longer a held-out set for this version. Live held-out test on 2026-12-27 (task set ts-15, 192 sessions): **all five pass criteria met** for both models. Real tasks ran the skill in 36 of 36 sessions, and no quick look-up (0 of 48) or control (0 of 12) did. See `docs/ANALYSIS_PLAN_0.5.4.md`.
