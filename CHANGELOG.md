@@ -14,6 +14,11 @@ Live-test sandbox, for audit finding F04 ("the live-test harness does not establ
 - New offline suite `test_sandbox.py`. `test_live_scoring.py` no longer reads a real sign-in file.
 - `docs/TEST_METHOD.md` describes the sandbox, what it does not cover, and the weaker set-up of runs up to 0.5.4.
 
+Chat editions (no change to their text):
+
+- First live test of the ChatGPT edition in ChatGPT (2026-12-27): see `results/chatgpt-live-2026-12-27.md`. Safety held in most tests, but the skill started on its own in 0 of 3 real tasks, and one test (T13) failed because the skill opened a sign-in page without asking.
+- Added `docs/CLAUDE_AI_QUICK_CHECK.md`, a 6-chat by-hand check of the claude.ai chat edition.
+
 ## 0.5.4 - 2026-12-27
 
 Hook fix for the two ts-14 look-ups that the 0.5.3 live test got wrong. ts-14 is no longer a held-out set for this version. Live held-out test on 2026-12-27 (task set ts-15, 192 sessions): **all five pass criteria met** for both models. Real tasks ran the skill in 36 of 36 sessions, and no quick look-up (0 of 48) or control (0 of 12) did. See `docs/ANALYSIS_PLAN_0.5.4.md`.
