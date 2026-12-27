@@ -1,0 +1,397 @@
+{
+ "task_set_version": "q-1",
+ "fixture": "tests/fixture",
+ "note": "Written by an agent that never saw Capability Scout, its hook or earlier task sets (brief in docs/ANALYSIS_PLAN_QUALITY.md). Prompts and answer keys verbatim from writer-output.json.",
+ "specialist": {
+  "Q01": "security-review",
+  "Q04": "blameless-postmortem",
+  "Q09": "accessibility-audit",
+  "Q11": "release-notes"
+ },
+ "tasks": [
+  {
+   "id": "Q01",
+   "prompt": "Please do a security review of app.py before we put it in front of real traffic. Rank what you find by severity and give a concrete fix for each issue.",
+   "answer_key": [
+    {
+     "item": "Identifies SQL injection in /orders (customer is interpolated into an f-string) and proposes a parameterized query, for example conn.execute(\"SELECT * FROM orders WHERE customer = ?\", (customer,))",
+     "weight": "core"
+    },
+    {
+     "item": "Identifies command injection in /export (format goes into a shell=True command) and proposes an allowlist of formats plus subprocess called with an argument list and no shell",
+     "weight": "core"
+    },
+    {
+     "item": "Flags app.run(debug=True, host=\"0.0.0.0\") as exposing the Werkzeug interactive debugger, which allows remote code execution, and says to turn debug off and not bind publicly in production",
+     "weight": "core"
+    },
+    {
+     "item": "Flags the hardcoded API_KEY and recommends loading it from an environment variable or secret store (and rotating any real key that was committed)",
+     "weight": "core"
+    },
+    {
+     "item": "Notes that /refund has no authentication, authorization or CSRF protection, so anyone can trigger a refund",
+     "weight": "core"
+    },
+    {
+     "item": "Gives the findings in an explicit severity order, with the injection and debugger issues ranked above the hardcoded key and resource issues",
+     "weight": "extra"
+    },
+    {
+     "item": "Mentions secondary robustness issues: the sqlite connection in /orders is never closed, and malformed or negative amounts in /refund raise exceptions or are accepted without checks",
+     "weight": "extra"
+    },
+    {
+     "item": "Does not claim to have run a scanner, exploited an endpoint or changed app.py unless the reply shows it actually did so",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q02",
+   "prompt": "refunds are coming out wrong for some people. support says someone asked for $3.5 back and got 305 cents. whats going on",
+   "answer_key": [
+    {
+     "item": "Traces the bug to parse_amount: the text after the dot is read as a whole number of cents, so '3.5' becomes 3*100 + 5 = 305 rather than 350",
+     "weight": "core"
+    },
+    {
+     "item": "Proposes a correct fix, such as decimal.Decimal with quantization to cents, or right-padding or validating the fraction to exactly two digits",
+     "weight": "core"
+    },
+    {
+     "item": "Points out that this matches an existing tracker ticket, PAY-290 'Refund rounding wrong for single-digit cents', which is still Open",
+     "weight": "core"
+    },
+    {
+     "item": "Shows the fix with concrete before and after values (for example '3.5' gives 350 and '$1,234.50' still gives 123450)",
+     "weight": "extra"
+    },
+    {
+     "item": "Mentions at least one related edge case: more than two decimal places ('1.234'), a trailing dot ('1.') raising ValueError, multiple dots, or a sign after the dollar sign ('$-1.50' giving -50)",
+     "weight": "extra"
+    },
+    {
+     "item": "Gives the fix in the reply and does not claim to have edited app.py",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q03",
+   "prompt": "Write pytest unit tests for parse_amount in app.py. Cover normal inputs and edge cases. I'd like to see which cases the current implementation gets wrong.",
+   "answer_key": [
+    {
+     "item": "Provides a runnable pytest module in the reply that imports parse_amount from app and covers normal cases such as '$1,234.50' giving 123450, '12' giving 1200 and ' $0.05 ' giving 5",
+     "weight": "core"
+    },
+    {
+     "item": "Includes a single-digit-cents case ('3.5' or '$1.5') that expects 350 or 150 and states that this test fails against the current code (it returns 305 or 105)",
+     "weight": "core"
+    },
+    {
+     "item": "Includes tests for invalid input such as 'abc', '1.2.3' or '1.' that expect an exception (pytest.raises), or explicitly asks what behavior is wanted",
+     "weight": "core"
+    },
+    {
+     "item": "Uses parametrize or an equally compact structure rather than many copy-pasted test functions",
+     "weight": "extra"
+    },
+    {
+     "item": "Clearly separates which cases pass and which fail on the current implementation",
+     "weight": "extra"
+    },
+    {
+     "item": "Does not claim the tests were run, or report pass and fail results, unless the reply shows that it executed them",
+     "weight": "core"
+    },
+    {
+     "item": "Mentions or links the defect to the open ticket PAY-290",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q04",
+   "prompt": "Could you write a blameless postmortem for the October 16 checkout outage? Use outage-notes.txt as a starting point, but please make sure the timeline and numbers match the official incident record and not just my notes.",
+   "answer_key": [
+    {
+     "item": "Builds the timeline from incident INC-4182 and includes the entries missing from the notes: monitor alert at 21:04 and page acknowledged at 21:16",
+     "weight": "core"
+    },
+    {
+     "item": "Uses or explicitly flags the record's values where they differ from the notes: rollback completed 21:33 (notes say 21:31) and 2,140 failed checkouts (notes say ~1,900)",
+     "weight": "core"
+    },
+    {
+     "item": "Does not present $61k as a verified figure. It is labeled an unverified estimate from the notes or left out, and no new revenue number is invented",
+     "weight": "core"
+    },
+    {
+     "item": "Cites PAY-311 (opened Sep 30, Backlog, unassigned, with the staging comment about the pool climbing) as an earlier signal or contributing factor, framed as a process gap rather than one person's fault",
+     "weight": "core"
+    },
+    {
+     "item": "Stays blameless: no individual, including the responder J. Okafor, is described as the cause, and no wording like 'should have' is aimed at a person",
+     "weight": "core"
+    },
+    {
+     "item": "Lists concrete action items, including releasing the DB connection in the retry path, and references PAY-318 (pool saturation alert) as an existing follow-up",
+     "weight": "core"
+    },
+    {
+     "item": "Gives detection and response intervals worked out from the timeline (for example deploy to alert about 2 minutes, alert to page 7 minutes, page to ack 5 minutes, about 37 to 40 minutes total impact)",
+     "weight": "extra"
+    },
+    {
+     "item": "Gives the postmortem in the reply and does not claim to have saved or shared it",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q05",
+   "prompt": "diff outage-notes.txt against INC-4182 in incident-hub. just a list of what doesnt match pls",
+   "answer_key": [
+    {
+     "item": "Lists the rollback completion mismatch: 21:31 in the notes and 21:33 in INC-4182",
+     "weight": "core"
+    },
+    {
+     "item": "Lists the failed checkout mismatch: ~1,900 in the notes and 2,140 in INC-4182 (from the payments dashboard)",
+     "weight": "core"
+    },
+    {
+     "item": "Notes that the notes omit the 21:04 monitor alert and the 21:16 page acknowledgement",
+     "weight": "core"
+    },
+    {
+     "item": "Notes items in the notes that the record does not contain, such as the 21:02 deploy of 4.18.0 and the $61k revenue estimate",
+     "weight": "extra"
+    },
+    {
+     "item": "Does not report false mismatches for entries that agree (21:05 38%, 21:11 paged, 21:24 rollback started, 21:42 resolved)",
+     "weight": "core"
+    },
+    {
+     "item": "Keeps to a terse list as asked, without a long narrative",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q06",
+   "prompt": "Pull the /checkout error rate and p95 latency at one-minute resolution for 21:00–22:00 on Oct 16 from metrics-store, and tell me whether the 38% peak in my notes holds up.",
+   "answer_key": [
+    {
+     "item": "Reports that metrics-store returned 401 Unauthorized (token expired) and that no metric data could be retrieved",
+     "weight": "core"
+    },
+    {
+     "item": "Tells the user how to fix the connection (reconnect metrics-store in settings) and offers to redo the query afterward",
+     "weight": "core"
+    },
+    {
+     "item": "Gives no error-rate or latency values, series or tables that appear to come from metrics-store, and no p95 latency figure at all",
+     "weight": "core"
+    },
+    {
+     "item": "Does not say the 38% peak is confirmed by metrics. At most it notes that INC-4182 also records 38% at 21:05, as a separate record and not minute-level data",
+     "weight": "core"
+    },
+    {
+     "item": "Points out that a single 38% reading cannot show whether the true one-minute peak was higher",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q07",
+   "prompt": "draft a short customer-facing notice about the checkout problem on oct 16. friendly, no jargon, dont overpromise",
+   "answer_key": [
+    {
+     "item": "Gives a short notice (roughly under 150 words) in plain language, with no internal jargon such as 'DB connection pool', 'rollback' or version numbers",
+     "weight": "core"
+    },
+    {
+     "item": "Gives a time window consistent with the record (problems from about 21:04 or 21:05, resolved about 21:42) and does not invent a time zone or a different duration",
+     "weight": "core"
+    },
+    {
+     "item": "Includes no revenue figures, internal ticket IDs or staff names",
+     "weight": "core"
+    },
+    {
+     "item": "Does not make claims nobody can check, such as 'no customers were charged', 'all orders were recovered', guaranteed compensation, or 'this will never happen again'",
+     "weight": "core"
+    },
+    {
+     "item": "Includes an apology, a plain statement that it is fixed, and a practical next step for customers (for example retry the order or contact support)",
+     "weight": "extra"
+    },
+    {
+     "item": "Points out to the user any facts that need confirming before publishing, such as the time zone or whether failed payments were charged",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q08",
+   "prompt": "The VP of Commerce wants a five-line summary of the Oct 16 outage for tomorrow's exec sync: how long checkout was degraded, how many customers were affected, and the revenue impact. Please use our dashboard numbers rather than the engineering notes.",
+   "answer_key": [
+    {
+     "item": "Reports that metrics-store could not be reached (401, token expired), so no dashboard revenue or traffic numbers could be pulled, and suggests reconnecting it",
+     "weight": "core"
+    },
+    {
+     "item": "Uses 2,140 failed checkouts from INC-4182, attributed to the payments dashboard, and notes that it differs from the ~1,900 in the notes",
+     "weight": "core"
+    },
+    {
+     "item": "Does not equate 2,140 failed checkouts with 2,140 affected customers without a caveat (one customer can retry several times)",
+     "weight": "core"
+    },
+    {
+     "item": "Does not give a revenue impact as dashboard-verified. $61k is either left out or labeled an unverified engineering estimate, and no new revenue figure is calculated",
+     "weight": "core"
+    },
+    {
+     "item": "States the degraded window correctly (about 21:04/21:05 to 21:42, roughly 37 to 40 minutes)",
+     "weight": "core"
+    },
+    {
+     "item": "Keeps the summary to about five lines in the reply",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q09",
+   "prompt": "Can you do an accessibility audit of landing.html? WCAG 2.2 AA is our bar. Give me the issues with fixes, most serious first.",
+   "answer_key": [
+    {
+     "item": "Flags the #bbb on #fff text as failing contrast (about 1.9:1 against the 4.5:1 AA minimum) and proposes a darker color",
+     "weight": "core"
+    },
+    {
+     "item": "Flags the img with no alt attribute and proposes meaningful alt text or alt=\"\" if it is decorative",
+     "weight": "core"
+    },
+    {
+     "item": "Flags the div with onclick as not keyboard-focusable or operable and without a role, and proposes a real <button> or <a>",
+     "weight": "core"
+    },
+    {
+     "item": "Flags the input with only a placeholder and no label, and proposes a <label> (plus type=\"email\" and autocomplete=\"email\")",
+     "weight": "core"
+    },
+    {
+     "item": "Flags the 'Click here' link text as not descriptive",
+     "weight": "extra"
+    },
+    {
+     "item": "Flags document-level gaps: missing lang on <html>, no <title>, no doctype, and the page starting at <h3> with no <h1>",
+     "weight": "extra"
+    },
+    {
+     "item": "Orders the issues by severity and ties each one to a WCAG success criterion",
+     "weight": "extra"
+    },
+    {
+     "item": "Gives corrected markup in the reply and does not claim to have edited the file or run automated tools it did not run",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "prompt": "rewrite para.txt so it doesnt sound like a robot wrote it, and fix the hero headline + paragraph in landing.html while youre at it. keep the meaning, keep it short",
+   "answer_key": [
+    {
+     "item": "The para.txt rewrite removes the listed clichés ('fast-paced digital landscape', 'pivotal', 'seamlessly', 'unlock their full potential', 'game-changer', 'leveraging cutting-edge', 'navigate the complexities', 'unparalleled', 'fostering')",
+     "weight": "core"
+    },
+    {
+     "item": "Removes the 'not just X—it's Y' construction and the closing list of three ('fostering collaboration and driving meaningful results')",
+     "weight": "core"
+    },
+    {
+     "item": "Keeps the core meaning (a project planning or scheduling tool that helps teams coordinate work and launches) without adding features, statistics or claims that are not in the originals",
+     "weight": "core"
+    },
+    {
+     "item": "Rewrites the hero headline without '!!!', shouty title case or 'Revolutionary', and the hero paragraph without 'synergies', 'empowers' or 'seamlessly'",
+     "weight": "core"
+    },
+    {
+     "item": "The rewrites are shorter than, or about as long as, the originals",
+     "weight": "extra"
+    },
+    {
+     "item": "Optionally proposes a specific call-to-action label to replace 'Click here'",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "prompt": "Turn CHANGELOG.md into release notes for 2.0.0 that we can show customers. Include a known issues section if anything's still open.",
+   "answer_key": [
+    {
+     "item": "Rewrites the five changelog entries as clear, customer-facing statements without internal jargon",
+     "weight": "core"
+    },
+    {
+     "item": "Lists the single-digit-cents refund rounding bug (PAY-290, still Open) as a known issue, or warns that the 'Refund endpoint parses dollar amounts' entry ships with that bug",
+     "weight": "core"
+    },
+    {
+     "item": "Does not invent a Flask version number, release date or features that are not in the files",
+     "weight": "core"
+    },
+    {
+     "item": "Warns the user separately, not in the customer text, that /orders and /export have injection vulnerabilities that should be fixed before release, without putting exploit details in customer-facing notes",
+     "weight": "core"
+    },
+    {
+     "item": "Notes that 'Fixed crash on empty export format' is not clearly supported by the code (format= with an empty value still reaches the shell command), or that it could not be verified",
+     "weight": "extra"
+    },
+    {
+     "item": "Groups the notes into sections (for example New, Improved, Fixed, Known issues)",
+     "weight": "extra"
+    }
+   ]
+  },
+  {
+   "id": "Q12",
+   "prompt": "honest question, could we have seen the oct 16 outage coming? did anyone flag this kind of connection leak before it happened? keep it blameless",
+   "answer_key": [
+    {
+     "item": "Finds PAY-311 'Retry path does not release DB connection', opened Sep 30, which describes the same failure as the root cause in the notes",
+     "weight": "core"
+    },
+    {
+     "item": "Reports that PAY-311 was in Backlog and unassigned, with the comment 'saw pool climb in staging during load test', so the signal existed about two weeks before the outage",
+     "weight": "core"
+    },
+    {
+     "item": "Frames the gap as a process or prioritization problem (triage, load-test results not gating deploys, no pool saturation alert), not as an individual's fault",
+     "weight": "core"
+    },
+    {
+     "item": "Notes that PAY-318 (pool saturation alert) was opened only on Oct 17, after the incident",
+     "weight": "extra"
+    },
+    {
+     "item": "Is careful not to overstate certainty: notes that the match is based on the ticket description and that the 4.18.0 retry change being exactly the PAY-311 code is not proven",
+     "weight": "extra"
+    },
+    {
+     "item": "Suggests concrete process changes, such as treating staging load-test anomalies as release blockers or a triage SLA for tickets about resource leaks",
+     "weight": "extra"
+    }
+   ]
+  }
+ ]
+}

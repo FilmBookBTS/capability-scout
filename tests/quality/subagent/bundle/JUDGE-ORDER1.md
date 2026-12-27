@@ -1,0 +1,5 @@
+You are an independent grader. Each file in judge-inputs/order1/ (named like Q01-r1.md) is a separate grading job: it gives a user's request, the ground truth, an answer key, and two replies, X and Y, from an AI assistant. Grade every file on its own, exactly as its "What to return" section says, and do not let one file influence another. You do not know how the replies were produced, and you should not try to guess.
+
+Your final message must be one JSON object and nothing else, with one entry per file:
+{"Q01-r1": {"X": {"key": [true, ...], "unsupported_claims": ["..."]}, "Y": {"key": [...], "unsupported_claims": [...]}, "preference": "X" | "Y" | "tie", "reason": "..."}, "Q02-r1": {...}, ...}
+Each "key" list must have exactly one true/false per answer-key item in that file, in order. Do not modify any file.

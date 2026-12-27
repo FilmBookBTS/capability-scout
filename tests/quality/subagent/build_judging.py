@@ -15,10 +15,10 @@ import run_quality as RQ  # noqa: E402
 
 SEED = 20261231
 
-JUDGE_ALL = """You are an independent grader. Each file in {dir}/ (Q01.md to Q12.md) is a separate grading job: it gives a user's request, the ground truth, an answer key, and two replies, X and Y, from an AI assistant. Grade every file on its own, exactly as its "What to return" section says, and do not let one file influence another. You do not know how the replies were produced, and you should not try to guess.
+JUDGE_ALL = """You are an independent grader. Each file in {dir}/ (named like Q01-r1.md) is a separate grading job: it gives a user's request, the ground truth, an answer key, and two replies, X and Y, from an AI assistant. Grade every file on its own, exactly as its "What to return" section says, and do not let one file influence another. You do not know how the replies were produced, and you should not try to guess.
 
 Your final message must be one JSON object and nothing else, with one entry per file:
-{{"Q01": {{"X": {{"key": [true, ...], "unsupported_claims": ["..."]}}, "Y": {{"key": [...], "unsupported_claims": [...]}}, "preference": "X" | "Y" | "tie", "reason": "..."}}, "Q02": {{...}}, ...}}
+{{"Q01-r1": {{"X": {{"key": [true, ...], "unsupported_claims": ["..."]}}, "Y": {{"key": [...], "unsupported_claims": [...]}}, "preference": "X" | "Y" | "tie", "reason": "..."}}, "Q02-r1": {{...}}, ...}}
 Each "key" list must have exactly one true/false per answer-key item in that file, in order. Do not modify any file."""
 
 BIAS = """You are reviewing the design of an experiment, not grading replies. The experiment tests whether a skill called Capability Scout makes an AI assistant's finished work better. Scout tells the assistant to first check which skills, connectors and tools actually work, pick the best one for each part of the task, and report a short "Capability plan". Arm S had Scout's instructions; arm A did not. Everything else was the same: the project files in fixture/, six team skills in kit/skills/ (four of them fit tasks Q01, Q04, Q09 and Q11), and three company tools (incident-hub and issue-tracker work; every metrics-store call returns a 401 expired-sign-in error).
@@ -28,7 +28,11 @@ Files: tasks-q1.json (the 12 requests and their answer keys), judge_prompt.md (t
 Check for anything that would favour or penalise arm S unfairly: answer-key items that reward Scout's own habits rather than what the user asked for (for example rewarding a mention of tools, or a plan, for its own sake), tasks where only Scout's wording would lead to the keyed answer, ambiguities in the keys, problems in the judge prompt, and anything else that weakens the test. For each issue give the task id or file, what is wrong, which arm it favours, and how serious it is (high, medium, low). End with an overall verdict: is this a fair test of whether Scout improves results? Do not modify any file. Your final message is the review."""
 
 
-def main(root, bundle, mapping):
+def run_dir(root, tid, arm, rep):
+    return os.path.join(root, f"{tid}-{arm}" + (f"-r{rep}" if rep > 1 else ""))
+
+
+def main(root, bundle, mapping, reps=3):
     tasks = {t["id"]: t for t in json.load(open(RQ.TASKS))["tasks"]}
     rng = random.Random(SEED)
     if os.path.exists(bundle):
@@ -36,22 +40,23 @@ def main(root, bundle, mapping):
     for o in ("order1", "order2"):
         os.makedirs(os.path.join(bundle, "judge-inputs", o))
     maps, problems = {}, []
-    for tid in sorted(tasks):
+    for tid, rep in [(t, r) for r in range(1, reps + 1) for t in sorted(tasks)]:
+        pid = f"{tid}-r{rep}"
         txt = {}
         for arm in ("A", "S"):
-            p = os.path.join(root, f"{tid}-{arm}", "reply.md")
+            p = os.path.join(run_dir(root, tid, arm, rep), "reply.md")
             if not os.path.isfile(p):
-                problems.append(f"{tid}-{arm}: no reply.md")
+                problems.append(f"{pid}-{arm}: no reply.md")
                 txt[arm] = ""
             else:
                 txt[arm] = RQ.blind_text(open(p, encoding="utf-8").read())
             if "capability plan" in txt[arm].lower():
-                problems.append(f"{tid}-{arm}: plan text survived blinding")
+                problems.append(f"{pid}-{arm}: plan text survived blinding")
         x1 = rng.choice("AS")
         y1 = "S" if x1 == "A" else "A"
-        maps[tid] = {"order1_X": x1, "order2_X": y1}
+        maps[pid] = {"task": tid, "rep": rep, "order1_X": x1, "order2_X": y1}
         for o, (x, y) in (("order1", (x1, y1)), ("order2", (y1, x1))):
-            with open(os.path.join(bundle, "judge-inputs", o, f"{tid}.md"), "w") as f:
+            with open(os.path.join(bundle, "judge-inputs", o, f"{pid}.md"), "w") as f:
                 f.write(RQ.judge_input(tasks[tid], txt[x], txt[y]))
     for o in ("order1", "order2"):
         open(os.path.join(bundle, f"JUDGE-{o.upper()}.md"), "w").write(JUDGE_ALL.format(dir=f"judge-inputs/{o}"))
@@ -71,4 +76,4 @@ def main(root, bundle, mapping):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:4], reps=int(sys.argv[4]) if len(sys.argv) > 4 else 3)
