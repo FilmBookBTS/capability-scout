@@ -73,6 +73,8 @@ Since 0.5.2, after the 0.5.1 live test: worded arithmetic ("can you work out 17%
 
 Since 0.5.3, after the 0.5.2 live test: arithmetic with numbers written as words ("work out what fifteen percent of two thousand four hundred is") gets no reminder; "no need to analyze anything" is left out like a prohibition; a later sentence that only says why the user asks ("I'm just filling in one spreadsheet cell") is left out unless it asks for something to be made; and "... and report it back to me" is read as asking only for the answer.
 
+Since 0.5.4, after the 0.5.3 live test: a prohibition on changing things ("don't edit anything", "so don't rewrite it", "don't touch the file") is left out too, so a look-up that ends with one gets no reminder. A request that also asks for work ("fix app.py but don't change the API") still gets the directive reminder.
+
 ## What it stores, and where
 
 One small JSON file per session:

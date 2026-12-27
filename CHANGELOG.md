@@ -2,6 +2,13 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## 0.5.4 - 2026-12-27
+
+Hook fix for the two ts-14 look-ups that the 0.5.3 live test got wrong. ts-14 is no longer a held-out set for this version.
+
+- A prohibition on changing things ("don't edit anything", "so don't rewrite it", "don't touch the file") is left out before deciding, like "don't install anything", so a look-up that ends with one gets no reminder (ts-14 `L03` and `L10`, 10 false triggers in 12 sessions). A request that also asks for work ("fix app.py but don't change the API") still gets the directive reminder.
+- Checked offline against every task set (ts-1 to ts-14): only those two prompts change.
+
 ## 0.5.3 - 2026-12-27
 
 Hook fixes for the ts-13 prompts that the 0.5.2 live test got wrong. ts-13 is no longer a held-out set for this version. Live held-out test on 2026-12-27 (task set ts-14, 192 sessions): **did not pass**, by one session. Real tasks ran the skill in 36 of 36 sessions for both models and no control triggered it, but Sonnet ran it on 6 of 48 quick look-ups (limit 5; Opus 4). Both look-ups end with a prohibition that names an edit ("don't edit anything", "so don't rewrite it"), which the hook reads as asking to make something; this was predicted offline before the run. See `docs/ANALYSIS_PLAN_0.5.3.md`.

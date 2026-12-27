@@ -343,6 +343,18 @@ try:
             ("Fix the bug in app.py. I'm just going to deploy it after.", "clear"),
             ("work out what went wrong in app.py", "clear")):
         check(hook.tier(hook.user_text(prompt)) == want, f"0.5.3 tier {want} for: {prompt}")
+    # 0.5.4, from the ts-14 live run.
+    for prompt, want in (
+            ("Could you tell me what time the deploy finished in notes.txt? I just need it for a calendar note, "
+             "don't edit anything.", None),
+            ("Can you count the words in intro.txt? I'm trying to fit it into a slot, so don't rewrite it.", None),
+            ("What's on line 3 of app.py? Don't touch the file.", None),
+            ("Fix the bug in app.py but don't change the API.", "clear"),
+            ("Review app.py, don't edit anything, just tell me what's wrong.", "clear"),
+            ("Rewrite para.txt. Don't change the meaning.", "clear"),
+            ("don't edit app.py, write tests for it instead", "clear"),
+            ("Refactor app.py, never modify the tests.", "clear")):
+        check(hook.tier(hook.user_text(prompt)) == want, f"0.5.4 tier {want} for: {prompt}")
 
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)
