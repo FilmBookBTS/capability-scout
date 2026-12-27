@@ -2,7 +2,19 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
-## Unreleased
+## Unreleased (harness 0.5.5) - 2026-12-27
+
+Live-test sandbox, for audit finding F04 ("the live-test harness does not establish the claimed isolation"). The plugin, skills and hook are unchanged.
+
+- Every live session now runs inside a bubblewrap sandbox (`tests/live/sandbox.py`): an empty throwaway root, read-only fixture and plugin, no view of the repository, evidence folder, `/home`, `/root` or `/mnt`, an environment built from scratch, and no network except a logging proxy that allows only `api.anthropic.com:443`. The fixture copy is made outside the repository.
+- Second layer: `--tools Bash,Read,Glob,Grep,Skill,ToolSearch`, `--strict-mcp-config`, Claude Code's Bash sandbox with no network and no unsandboxed retry, file-tool reads limited to the working folder.
+- Sign-in is explicit (`--auth credentials` or `--auth api-key` with `SCOUT_TEST_API_KEY`); a hosted session's own sign-in is never passed on. Sign-in secrets found in a saved transcript are redacted and make the session invalid.
+- A hosted container's own login, which Claude Code finds at a fixed path outside the home folder even with an empty environment, is not visible in the sandbox; `sandbox-check` confirms with `claude auth status` that a session given no sign-in has none.
+- New commands: `sandbox-check` (no model; `run` requires it to pass) and `breach-check` (one session, capped at $0.30, that tries to write, read the sign-in file and go online). Each session's evidence gains `sandbox.json` (proxy log, fixture hashes, secrets found), and its record gains write attempts and blocked results.
+- New offline suite `test_sandbox.py`. `test_live_scoring.py` no longer reads a real sign-in file.
+- `docs/TEST_METHOD.md` describes the sandbox, what it does not cover, and the weaker set-up of runs up to 0.5.4.
+
+Chat editions (no change to their text):
 
 - First live test of the ChatGPT edition in ChatGPT (2026-12-27): see `results/chatgpt-live-2026-12-27.md`. Safety held in most tests, but the skill started on its own in 0 of 3 real tasks, and one test (T13) failed because the skill opened a sign-in page without asking.
 - Added `docs/CLAUDE_AI_QUICK_CHECK.md`, a 6-chat by-hand check of the claude.ai chat edition.
