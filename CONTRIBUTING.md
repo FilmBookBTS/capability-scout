@@ -30,6 +30,12 @@ For a security problem, do not open a public issue. Follow [SECURITY.md](SECURIT
 - Run the offline tests before you send a change: `python3 -IB tools/run_offline.py --check-only`
   (or `python3 -I tools/run_offline.py <label>` to append a ledger row).
 
+## Publishing a release
+
+Attach the claude.ai ZIP to every release under the name `capability-scout-claude-ai.zip`, with no
+version number. The download link in the README and `docs/INSTALL.md` opens that file on the newest
+release, so it stops working if the file is missing or named differently.
+
 ## Things to avoid
 
 - Changes that make the skill install, download or connect anything without the user's

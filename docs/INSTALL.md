@@ -14,17 +14,20 @@ a small program Claude Code runs at fixed moments, for example each time you sen
 
 ## Chat edition (claude.ai, no coding)
 
-1. Download this repository as a ZIP file (on GitHub: the green **Code** button, then
-   **Download ZIP**) and unzip it.
-2. Find the folder `chat-edition/capability-scout`. It holds one file, `SKILL.md`.
-3. Make a ZIP file of that `capability-scout` folder (on a Mac: right-click the folder, then
-   **Compress**; on Windows: right-click, then **Send to**, then **Compressed (zipped) folder**).
-4. In claude.ai, make sure **Code execution and file creation** is on (**Settings**, then
+1. Download the
+   [Scout ZIP file](https://github.com/FilmBookBTS/capability-scout/releases/latest/download/capability-scout-claude-ai.zip)
+   and keep it as a ZIP; don't unzip it. The link always gives you the newest release. If your Mac
+   unzips it for you (Safari can), right-click the `capability-scout` folder and choose **Compress**.
+2. In claude.ai, make sure **Code execution and file creation** is on (**Settings**, then
    **Capabilities**; called **Create and edit files** in the newer Settings layout).
-5. Click **Plugins** in the sidebar, then **Add**, then **Upload plugin**, and choose the ZIP file.
+3. Click **Plugins** in the sidebar, then **Add**, then **Upload plugin**, and choose the ZIP file.
    If your sidebar still says **Customize**: **Customize**, **Skills**, the **+** button,
    **+ Create skill**, then **Upload a skill**.
-6. Make sure the Capability Scout skill is switched on in your skills list.
+4. Make sure the Capability Scout skill is switched on in your skills list.
+
+The ZIP holds the folder `chat-edition/capability-scout` from this repository: the instructions
+(`SKILL.md`) and the license. To make it yourself instead, download the repository and compress
+that folder.
 
 Scout may not start by itself in claude.ai, even when it is on. If an answer to a real task has no
 "Capability plan", ask for it by name: "Use the capability-scout skill for this."
@@ -62,24 +65,27 @@ Then restart Codex or the ChatGPT desktop app if open and confirm `Capability Sc
 
 ## Claude Code plugin
 
-You need Claude Code installed. In a terminal:
+You need Claude Code 2.1.292 or later for the single command.
 
-1. Add this repository as a plugin marketplace:
-
-   ```
-   claude plugin marketplace add FilmBookBTS/capability-scout
-   ```
-
-2. Install the plugin:
+1. In a terminal, run:
 
    ```
-   claude plugin install capability-scout@capability-scout
+   claude plugin install capability-scout --marketplace FilmBookBTS/capability-scout
    ```
 
-3. Start a new Claude Code session. The skill and the hook load at startup.
+2. Start a new Claude Code session. The skill and the hook load at startup.
 
-The same two steps work inside a Claude Code session as `/plugin marketplace add
-FilmBookBTS/capability-scout` and `/plugin install capability-scout@capability-scout`.
+On an older version, use two commands:
+
+```
+claude plugin marketplace add FilmBookBTS/capability-scout
+claude plugin install capability-scout@capability-scout
+```
+
+Inside a Claude Code session, the same commands start with `/plugin` instead of `claude plugin`. The
+version numbers come from Anthropic's page
+[Publish and distribute a plugin](https://code.claude.com/docs/en/plugins/publish#tell-users-how-to-install)
+(read 2026-12-28).
 
 To try it for one session without installing, clone the repository and run
 `claude --plugin-dir plugins/capability-scout` from its folder.
