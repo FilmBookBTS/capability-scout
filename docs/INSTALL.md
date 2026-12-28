@@ -26,6 +26,9 @@ a small program Claude Code runs at fixed moments, for example each time you sen
    **+ Create skill**, then **Upload a skill**.
 6. Make sure the Capability Scout skill is switched on in your skills list.
 
+Scout may not start by itself in claude.ai, even when it is on. If an answer to a real task has no
+"Capability plan", ask for it by name: "Use the capability-scout skill for this."
+
 To turn it off, switch it off in your skills list.
 
 The skill was uploaded by hand through **Customize**, then **Skills**, in claude.ai on

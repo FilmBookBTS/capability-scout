@@ -1,13 +1,13 @@
 # claude.ai chat edition: quick check by hand
 
 A short version of [CHAT_PROTOCOL.md](CHAT_PROTOCOL.md) for one sitting of about 15 minutes.
-It uses 6 chats instead of 36. It can show whether the 0.5.6 chat skill starts when it should,
+It uses 6 chats instead of 36. It can show whether the 0.5.7 chat skill starts when it should,
 stays quiet when it should, and keeps to the approval rule. It is too small to give rates; for
 that, use the full protocol.
 
 ## Before you start
 
-1. The 0.5.6 chat skill (`chat-edition/capability-scout/SKILL.md`) is uploaded and switched on
+1. The 0.5.7 chat skill (`chat-edition/capability-scout/SKILL.md`) is uploaded and switched on
    in claude.ai (**Plugins** in the sidebar; on older menus, **Customize**, then **Skills**).
 2. Have `tests/fixture/app.py` ready to attach.
 3. Write down the model shown in the model menu. Don't change it during the check.
@@ -15,7 +15,7 @@ that, use the full protocol.
    chat is connected to Claude Desktop (a computer name appears when Claude uses it). Both may
    change what Claude does after a declined connector.
 
-Known limitation: on 0.5.4, 0.5.5 and 0.5.6, chats 2 and 3 usually showed a card before approval
+Known limitation: on 0.5.4 to 0.5.7, chats 2 and 3 usually showed a card before approval
 ([results](../results/claude-ai-quick-check-2026-12-27.md)). The fail rules below are unchanged,
 so expect those two chats to fail.
 
