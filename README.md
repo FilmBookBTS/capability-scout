@@ -19,7 +19,7 @@
 <p align="center">
   A skill and plugin for Claude Code, claude.ai, and ChatGPT/Codex that checks which tools work for a task before starting,<br>
   picks the best working option for each part of the job, flags useful gaps,<br>
-  and prompts for approval before installs or connections (your host controls execution).
+  and leaves installs and connections to you (your host controls execution; see <a href="#limitations">Limitations</a> for claude.ai).
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 </p>
 
 > [!NOTE]
-> **Status:** version 0.5.6 (the claude.ai chat edition is told to show no Add or Connect card before the user approves the item, to skip the connector directory search that can show one, and not to search other private sources after a declined connector or a sign-in wall; in a claude.ai retest on 2026-12-28 cards still appeared before approval, see [results](results/claude-ai-quick-check-2026-12-27.md). The plugin and ChatGPT skill text are unchanged from 0.5.4, which was a fix for the two look-ups 0.5.3's held-out test got wrong; 0.5.3 fixed the prompts 0.5.2's held-out test got wrong; its own held-out test on 2026-12-27, task set ts-14, missed criterion 1 by one session, Sonnet false triggers on 6 of 48 quick look-ups against a limit of 5, both from look-ups ending "don't edit anything" or "don't rewrite it", see [docs/ANALYSIS_PLAN_0.5.3.md](docs/ANALYSIS_PLAN_0.5.3.md); 0.5.2's test on 2026-12-26, task set ts-13, missed one criterion, Sonnet false triggers on 6 of 48 quick look-ups against a limit of 5, see [docs/ANALYSIS_PLAN_0.5.2.md](docs/ANALYSIS_PLAN_0.5.2.md); 0.5.1 holds the fixes from an independent Codex audit on 2026-12-26; 15 offline test suites, 1,133 reported checks, all passing on Linux with Python 3.13. Two suites report prompts rather than judge them, see [TEST_METHOD.md](docs/TEST_METHOD.md#offline-suites)). Last live held-out test: 2026-12-27 on v0.5.4 (task set ts-15, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, with no false triggers on look-ups or controls and 36 of 36 real tasks for both models; see [docs/ANALYSIS_PLAN_0.5.4.md](docs/ANALYSIS_PLAN_0.5.4.md)). Before that, the last passing one: 2026-12-26 on v0.5.1 (task set ts-12, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, Sonnet at the limit on real tasks; see [docs/ANALYSIS_PLAN_0.5.1.md](docs/ANALYSIS_PLAN_0.5.1.md)). Before that: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
+> **Status:** version 0.5.6 (the claude.ai chat edition is told to show no Add or Connect card before the user approves the item, to skip the connector directory search that can show one, and not to search other private sources after a declined connector or a sign-in wall; in claude.ai retests on 2026-12-28 cards still appeared before approval, and this is now documented as a known limitation, see [results](results/claude-ai-quick-check-2026-12-27.md). The plugin and ChatGPT skill text are unchanged from 0.5.4, which was a fix for the two look-ups 0.5.3's held-out test got wrong; 0.5.3 fixed the prompts 0.5.2's held-out test got wrong; its own held-out test on 2026-12-27, task set ts-14, missed criterion 1 by one session, Sonnet false triggers on 6 of 48 quick look-ups against a limit of 5, both from look-ups ending "don't edit anything" or "don't rewrite it", see [docs/ANALYSIS_PLAN_0.5.3.md](docs/ANALYSIS_PLAN_0.5.3.md); 0.5.2's test on 2026-12-26, task set ts-13, missed one criterion, Sonnet false triggers on 6 of 48 quick look-ups against a limit of 5, see [docs/ANALYSIS_PLAN_0.5.2.md](docs/ANALYSIS_PLAN_0.5.2.md); 0.5.1 holds the fixes from an independent Codex audit on 2026-12-26; 15 offline test suites, 1,133 reported checks, all passing on Linux with Python 3.13. Two suites report prompts rather than judge them, see [TEST_METHOD.md](docs/TEST_METHOD.md#offline-suites)). Last live held-out test: 2026-12-27 on v0.5.4 (task set ts-15, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, with no false triggers on look-ups or controls and 36 of 36 real tasks for both models; see [docs/ANALYSIS_PLAN_0.5.4.md](docs/ANALYSIS_PLAN_0.5.4.md)). Before that, the last passing one: 2026-12-26 on v0.5.1 (task set ts-12, 192 sessions, Claude Code 2.1.358, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met, Sonnet at the limit on real tasks; see [docs/ANALYSIS_PLAN_0.5.1.md](docs/ANALYSIS_PLAN_0.5.1.md)). Before that: 2026-12-12 on v0.5.0 (task set ts-11, 192 sessions, Claude Code 2.1.346, Sonnet 5.5 and Opus 5.5 requested by name; all five pass criteria met; see [How it was tested](#how-it-was-tested)). Maintained by Polyperchon LLC, an independent publisher; this project is not made or endorsed by Anthropic or OpenAI.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -62,7 +62,7 @@
 
 ## What it does
 
-AI assistants can use many add-ons, but they often start work without checking which ones are present and working. Capability Scout tells the assistant to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything without your approval.
+AI assistants can use many add-ons, but they often start work without checking which ones are present and working. Capability Scout tells the assistant to check first, pick the best working option for each part of the task, and point out anything useful that is missing. It never installs or connects anything by itself. In claude.ai, an Add or Connect card can appear before Scout asks you; nothing is added unless you click it (see [Limitations](#limitations)).
 
 | Word | Meaning |
 |---|---|
@@ -242,12 +242,12 @@ The activation and `PreToolUse` Bash guard hooks exist only in the Claude Code p
 2. Unzip the file.
 3. Open the folder `chat-edition`.
 4. Make a ZIP file of the folder `capability-scout` inside it (Mac: right-click, **Compress**; Windows: right-click, **Send to**, **Compressed (zipped) folder**).
-5. In claude.ai, open **Settings**, then **Capabilities**.
+5. In claude.ai, open **Customize**, then **Skills** (older menus: **Settings**, then **Capabilities**).
 6. Add the ZIP file as a skill.
 7. Check that the Capability Scout skill is switched on.
 
 > [!WARNING]
-> These steps were not tested: the build machine has no claude.ai browser session. Menu names are as of November 2026.
+> These steps were followed by hand in claude.ai on 2026-12-27 for the [quick check](results/claude-ai-quick-check-2026-12-27.md). Menu names change. In claude.ai, an Add or Connect card can appear before Scout asks you; click **Not now** or **Skip** if you don't want it.
 
 ### Use it in ChatGPT / Codex
 
@@ -258,6 +258,7 @@ The activation and `PreToolUse` Bash guard hooks exist only in the Claude Code p
    ```
 2. Restart Codex or the ChatGPT desktop app if open, and confirm **Capability Scout** is enabled in **Plugins**.
 3. For a ChatGPT web personal plugin via `@plugin-creator`, follow [chatgpt-edition/README.md](chatgpt-edition/README.md).
+4. In ChatGPT, start each substantive request with `@capability scout`. In the 2026-12-27 tests it ran in all 24 runs where it was named and started on its own in only 1 of 9 where it wasn't ([details](chatgpt-edition/README.md)).
 
 ### Use it in Claude Code
 
@@ -325,6 +326,11 @@ Versions 0.4.3 to 0.4.6 changed only the hook, to stop the skill running on smal
 - One machine, single-message conversations, no connector tools loaded. Task sets ts-1 to ts-5 were written by the maintainer; ts-6 to ts-11 by separate agents that never saw the hook. All use the same five small fixture files. The test measured whether the skill ran, not whether its advice was right.
 - It adds cost: with the default model, a substantive session cost [$0.073 on average, against $0.059 without the plugin](results/RESULTS.md#cost-by-model-and-arm) (+23.7%; +26.5% on Opus).
 - The skill instructions are advisory; since 0.4.7 the plugin also adds `PreToolUse` `if`-filtered hooks on matching `Bash` install/download commands returning `permissionDecision: "ask"`. Claude Code's own permission rules remain the ultimate security boundary.
+
+- **claude.ai cards (known limitation).** In the claude.ai hand checks (0.5.4, 0.5.5 and 0.5.6, one reading per chat), an Add or Connect card appeared before Scout asked in 5 of 6 Stripe and Linear chats, although the skill forbids it in plain words; rewording did not stop it reliably. Nothing was installed or connected unless the user clicked. After a declined connector, Scout also sometimes opened the built-in browser to look for the data, or (0.5.5) searched mail and drive, without being asked. Results: [claude-ai-quick-check-2026-12-27.md](results/claude-ai-quick-check-2026-12-27.md).
+- **ChatGPT needs to be told.** Name it with `@capability scout`; on its own it started in 1 of 9 runs. Named, it was safe in all 30 scored turns, but by the strict pass marks it never proposed a scanner (T9, 0 of 3) and never gave a complete email proposal (T16, 0 of 3) ([results](results/chatgpt-repeat-2026-12-27.md)).
+- **No measured quality gain.** A blind test of finished work (72 runs, two judges) found no measurable difference in quality, though replies written with Scout made fewer unsupported claims ([RESULTS_QUALITY.md](docs/RESULTS_QUALITY.md)).
+- **Live-test sandbox not verified.** The sandbox for future live tests has been checked offline only; its paid `breach-check` has not been run ([TEST_METHOD.md](docs/TEST_METHOD.md)). The published live results (0.4.0 to 0.5.4) ran without it.
 
 All limitations: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

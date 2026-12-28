@@ -80,7 +80,14 @@ Plain statements of what the tests do and do not show, and what Capability Scout
 - **Not formally tested in claude.ai chat.** Its text was tested inside Claude Code (arm T),
   which is a different product. The protocol for a chat test is in
   [CHAT_PROTOCOL.md](CHAT_PROTOCOL.md). Until results from it are in the ledger, how the chat
-  edition behaves in chat is not measured.
+  edition behaves in chat is not measured. A 6-chat check by hand
+  ([results](../results/claude-ai-quick-check-2026-12-27.md)) gives one reading per chat.
+- **Cards can appear before Scout asks (known limitation).** In that check, on 0.5.4, 0.5.5 and
+  0.5.6, an Add or Connect card appeared before approval in 5 of 6 Stripe and Linear chats,
+  although the skill forbids it. Rewording did not stop it reliably, so it is documented rather
+  than fixed. Nothing was added unless the user clicked. After a declined connector, Scout
+  sometimes opened the built-in browser for the same data, or searched mail and drive, without
+  being asked.
 - When its text was run inside Claude Code, with no hook, the skill ran in 29 of 90 substantive
   sessions with the default model and 63 of 90 with Opus.
 - It has no script and no hook, so it relies on Claude choosing the skill from its description.
@@ -98,7 +105,8 @@ Plain statements of what the tests do and do not show, and what Capability Scout
 ## What it does not do
 
 - It does not install, enable, connect or download anything by itself, and it does not take
-  outward-facing actions without approval. The skill instructions are advisory; since 0.4.7 the
+  outward-facing actions without approval. In claude.ai it does not always ask before a card
+  appears (see above). The skill instructions are advisory; since 0.4.7 the
   Claude Code plugin also registers `PreToolUse` `if`-filtered hooks on matching `Bash`
   install/download commands returning `permissionDecision: "ask"`. Your host's permission system
   remains the ultimate security boundary.
