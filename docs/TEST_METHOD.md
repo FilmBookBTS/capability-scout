@@ -65,6 +65,10 @@ In short:
 - Each session has its own Claude Code configuration folder with no skills, plugins or settings
   from the test machine's own setup. The harness checks each session's startup event for the
   right skills and tools and marks a session invalid if they are wrong.
+- The harness passes no personal instructions to a session. On 2026-12-28, one session started the
+  way the runs up to 0.5.4 were (Claude Code 2.1.358, Sonnet 5.6, same kind of cloud container and
+  sign-in, empty configuration folder) reported no personal instructions and no mention of Scout.
+  That is one session's own report, not a check of the earlier runs.
 - **Since 0.5.5, each session runs in a sandbox** ([`tests/live/sandbox.py`](../tests/live/sandbox.py),
   audit finding F04). Claude Code documents that its own Bash sandbox is not a security boundary
   (hooks, file tools and retried commands run outside it), so the boundary is a bubblewrap

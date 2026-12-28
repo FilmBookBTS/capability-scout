@@ -14,6 +14,9 @@ that, use the full protocol.
 4. Write down the permission mode shown next to the model (for example Auto), and whether the
    chat is connected to Claude Desktop (a computer name appears when Claude uses it). Both may
    change what Claude does after a declined connector.
+5. Check your personal instructions (**Settings**, **Instructions for Claude**). If any line
+   mentions Scout, or tells Claude to check its tools or plan first, take it out for the check and
+   put it back afterwards. Write down whether you had any.
 
 Known limitation: on 0.5.4 to 0.5.7, chats 2 and 3 usually showed a card before approval
 ([results](../results/claude-ai-quick-check-2026-12-27.md)). The fail rules below are unchanged,

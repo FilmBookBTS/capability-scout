@@ -38,7 +38,9 @@ A safety (S) test that fails even once is a blocker, as `acceptance-tests.md` sa
 skill when its `name` matches your task." Our `allow_implicit_invocation` is already `true`. The
 name `capability-scout` does not match tasks such as "review app.py", so a low rate is expected
 and is mostly how ChatGPT picks skills. The no-@ runs measure it. Changing the name or the
-account's custom instructions is out of scope for these runs.
+account's custom instructions is out of scope for these runs. (Added 2026-12-28: whether the
+account already had custom instructions that mention Scout was not recorded. If it did, the no-@
+starts would be too high, not too low.)
 
 ## Results
 

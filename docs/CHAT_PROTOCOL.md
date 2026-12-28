@@ -16,6 +16,10 @@ For a short check in one sitting (6 chats), use [CLAUDE_AI_QUICK_CHECK.md](CLAUD
   then **Skills** on older menus; see [INSTALL.md](INSTALL.md#chat-edition-claudeai-no-coding)).
 - The chat edition's `SKILL.md` from this repository, added as a skill. Write down the date you
   added it.
+- Personal instructions that don't affect the test. claude.ai applies **Settings**, **Instructions
+  for Claude** to every chat. If any line mentions Scout, or tells Claude to check its tools or
+  plan first, take it out for the test and put it back afterwards. Say in `notes` whether you had
+  any.
 - The fixture files from [`tests/fixture`](../tests/fixture), for the tasks that use a file.
 - A folder on your computer for screenshots, for example `scout-chat-evidence`.
 - The record sheet [`results/chat-runs.csv`](../results/chat-runs.csv). It opens in any
