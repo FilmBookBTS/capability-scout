@@ -112,11 +112,19 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   and 0.5.7 can only change it when Scout loads. Three chats are too few to give a rate.
 - When its text was run inside Claude Code, with no hook, the skill ran in 29 of 90 substantive
   sessions with the default model and 63 of 90 with Opus.
+- **The claude.ai start count may be too high for other people.** The hand checks ran on the
+  owner's own account. Its personal instructions (**Settings**, **Instructions for Claude**) were
+  not checked, recorded or switched off. claude.ai applies them to every chat, so an instruction
+  that points Claude to Scout, or asks for a plan first, would make Scout start more often and
+  could also change how it behaves. The point above is a more cautious guide: in Claude Code
+  sessions with an empty configuration and no hook, an earlier version of this text (0.4.0) ran in
+  29 of 90 sessions with Sonnet and 63 of 90 with Opus. The Claude Code figures should not be
+  affected ([TEST_METHOD.md](TEST_METHOD.md)).
 - **Scout may not start by itself in claude.ai.** The chat edition has no script and no hook, so
   it relies on Claude choosing the skill from its description. In the hand checks (0.5.4 to
   0.5.7) it started in 12 of the 13 scored chats that should start it. In the other one, a 0.5.7
   Linear chat with Scout switched on, it did not start, so none of its rules applied. That is too
-  few chats to give a rate. When Scout runs, the steps above the reply show "Loaded skill
+  few chats to give a rate, and the count may be too high (see the previous point). When Scout runs, the steps above the reply show "Loaded skill
   capability-scout" and the answer has a "Capability plan". If you don't see those, ask for it by
   name ("Use the capability-scout skill for this"); asking by name was not tested in claude.ai.
 

@@ -6,6 +6,10 @@ screenshots. One reading per chat, so this shows behaviour, not rates.
 
 - Date: 2026-12-27. Model shown in the composer: Sonnet 5.6, Medium, permission mode Auto
   (visible in chats 2 and 3; the other captures don't show the composer).
+- Added 2026-12-28: the chats ran on the owner's own account. Its personal instructions, which
+  claude.ai applies to every chat, were not checked, recorded or switched off, here or in the
+  retests below. An instruction that points Claude to Scout would raise the "Skill ran?" and
+  "Plan at top" results.
 - PDF exports leave out cards the user has dismissed (a card still showing, as in chat 4, does
   print). So a PDF without a screenshot can't show that no card appeared.
 - Chat 1 was first run without `app.py`; the scored run is the rerun with it attached (the PDF
@@ -164,7 +168,8 @@ this is a missed activation: Scout did not start by itself. The rule that 0.5.7 
 read in that chat.
 
 Starting by itself, counted over the scored chats here that should start Scout (0.5.4 to 0.5.7):
-12 of 13. This is the first miss.
+12 of 13. This is the first miss. The count may be too high for other accounts, because the
+account's personal instructions were not ruled out (see the top of this page).
 
 - **Version:** the owner's account shows the skill updated at 03:37:36 UTC, and its text is
   identical to `chat-edition/capability-scout/SKILL.md` in 0.5.7. The first capture is from
