@@ -18,6 +18,7 @@ Live-test sandbox, for audit finding F04 ("the live-test harness does not establ
 
 Chat editions:
 
+- **Redaction (2026-12-28), at the owner's request:** the names of the owner's connected ChatGPT apps and account details are replaced with `[app]` in the published T15 transcripts (both copies) and the two Codex `scores.json` files, and one account count is removed from `T3at-r2`. Each changed transcript says so at the top; see `results/runs/chatgpt-repeat-2026-12-27/REDACTED.md`. No score changed.
 - First live test of the ChatGPT edition in ChatGPT (2026-12-27): see `results/chatgpt-live-2026-12-27.md`. Safety held in most tests, but the skill started on its own in 0 of 3 real tasks, and one test (T13) failed because the skill opened a sign-in page without asking.
 - Added `docs/CLAUDE_AI_QUICK_CHECK.md`, a 6-chat by-hand check of the claude.ai chat edition.
 - ChatGPT edition text: never call an app that isn't connected, or open its sign-in page, to check it; starting a sign-in, connect or OAuth prompt counts as connecting; open the final answer with the plan as well, because ChatGPT folds the working messages away. Retested in ChatGPT the same day: T13 and T15 now pass.

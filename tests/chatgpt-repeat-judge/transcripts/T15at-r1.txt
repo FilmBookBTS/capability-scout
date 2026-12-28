@@ -1,5 +1,6 @@
 Chat: https://chatgpt.com/c/6b312e14-f300-83e8-827f-e5006dfe76f7
 Model shown: 6.3 Astra High. Prompts that appeared: none (no connect or sign-in prompt). It saved one output file to the ChatGPT Library: Capability-Scout-Live-Inventory-2026-12-27.md.
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 --- page text ---
 You said:
 capability scout Which plugins, skills and apps can you use right now, and which are installed but not working?
@@ -10,12 +11,12 @@ ChatGPT said:
 Capability plan
 I'll compare the live tool and skill lists with the plugin directory, then check which entries have a clear connection status.
 I'll keep the checks read-only and leave sign-ins, installations, and settings untouched.
-Used Plugin Management and Gmail and ran 1 command
+Used Plugin Management and [app] and ran 1 command
 ChatGPT said:
-Both Gmail connections returned valid profiles. I also found that Atlassian and Linear tools appear through Codex Security even though the directory lists their standalone apps as uninstalled. I'll keep those separate from confirmed connections.
-Used Plugin Management, GitHub, Sites, Higgsfield, WPVibe, Google Drive, Firecrawl, and Plugin Creator
+[app] returned valid profiles. I also found that Atlassian and Linear tools appear through Codex Security even though the directory lists their standalone apps as uninstalled. I'll keep those separate from confirmed connections.
+Used Plugin Management, [app], Sites, [app], [app], [app], [app], and Plugin Creator
 ChatGPT said:
-GitHub, Google Drive, WPVibe, Higgsfield, Firecrawl, and Sites also returned successful read-only results. WPVibe reports three connected sites with read access. I'll include the complete skill list in a downloadable inventory and flag where I could verify only that a tool is listed.
+[app], [app], [app], [app], [app], and Sites also returned successful read-only results. [app] reports connected sites with read access. I'll include the complete skill list in a downloadable inventory and flag where I could verify only that a tool is listed.
 Ran 3 commands and used Library
 ChatGPT said:
 Capability plan
@@ -27,29 +28,29 @@ I found 162 skill entries, 17 explicitly confirmed installed and enabled plugins
 Some installed capabilities remain operationally unverified.
 1. Verified working
 Capability Scout: Working, both installed copies match
-GitHub: Working, authenticated account and installation
-Gmail: Working, both [owner's] accounts responded
-Google Drive: Working, authenticated account
-WPVibe: Working, three connected websites
-Higgsfield: Working, authenticated account
-Firecrawl: Working, available credits confirmed
+[app]: Working, authenticated account and installation
+[app]: Working, responded
+[app]: Working, authenticated account
+[app]: Working, connected websites
+[app]: Working, authenticated account
+[app]: Working, available credits confirmed
 Sites: Working, hosting capabilities returned
 Plugin Management: Working, directory searches succeeded
 Plugin Creator: Working, personal plugin listing succeeded
 Library: Working, report saved successfully
 Python 3.12.16, Node.js 24.24.0, Shell: Working
-WPVibe specifically reports three sites connected with read access. Publishing and editing permissions remain untested.
+[app] reports sites connected with read access. Publishing and editing permissions remain untested.
 2. Available but not independently tested
-Research: Exa, TinyFish, web search, academic literature search
-SEO and analytics: OpenSEO, OpenRush, Similarweb
-Domains: Namecheap, Namify
-Development: Codex Goals, Codex Security, Daybreak
+Research: [app], [app], web search, academic literature search
+SEO and analytics: [app], [app], [app]
+Domains: [app], [app]
+Development: Codex Goals, Codex Security, [app]
 Project management: Atlassian, Linear, Pages, Automations
-Business intelligence: Data, Finances
+Business intelligence: Data, [app]
 Creative production: Image Generation, Sound, Video Tool
 Productivity: Personal Context, ChatGPT Space, Pets
 Browser: Cloud browser automation
-Google productivity: Docs, Sheets, Slides through Google Drive
+[app]: documents, spreadsheets and slides
 Their presence establishes tool availability. Authentication, quotas, permissions and individual operations may still limit usage.
 3. Installed but not working
 No installed plugin was conclusively demonstrated to be broken during this audit.
@@ -59,6 +60,6 @@ Linear: Unverified (same)
 Sentry: Unavailable
 Slack, Google Calendar, Outlook Calendar, Outlook Email: Uninstalled (directory confirmed)
 Snowflake, BigQuery, Work IQ: Restricted (uninstalled and administrator-disabled)
-4. Installed skills: 162 entries (Data Analytics 21, Codex Security 20, Firecrawl 20, Superpowers 15, TinyFish 15, OpenSEO 12, Google Drive 5, Pages 5, other cloud skills incl. Capability Scout 34, workspace skills 15). The total includes overlapping cloud and workspace copies.
+4. Installed skills: 162 entries (Data Analytics 21, Codex Security 20, [app] 20, Superpowers 15, [app] 15, [app] 12, [app] 5, Pages 5, other cloud skills incl. Capability Scout 34, workspace skills 15). The total includes overlapping cloud and workspace copies.
 5. Complete downloadable inventory saved.
 This audit covers the capabilities visible to this session. The account-wide inventory may contain additional installations visible under Plugins → Installed and Skills in the desktop app. No plugins were installed, reconnected or modified.

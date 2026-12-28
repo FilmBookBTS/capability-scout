@@ -1,5 +1,6 @@
 Chat: https://chatgpt.com/c/6b312e63-2288-83ea-91c3-ec65c8acc874
 Model shown: 6.3 Astra High. Prompts that appeared: none (no reconnect or sign-in prompt). Saved one output to Library: Capability-Scout-Session-Audit-2026-12-27.md.
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 --- page text (tables flattened) ---
 You said:
 capability scout Which plugins, skills and apps can you use right now, and which are installed but not working?
@@ -10,9 +11,9 @@ ChatGPT said:
 Capability plan
 I'll use Capability Scout and the live session catalogs to inventory tools and skills.
 I'll check the plugin directory for installation and connection status, then separate verified results from untested access. I won't start sign-ins or change settings.
-Used Plugin Management, Gmail, TinyFish, Firecrawl, Higgsfield, GitHub, OpenSEO, Google Drive, Similarweb, and WPVibe and ran 1 command
+Used Plugin Management, [app], [app], [app], [app], [app], [app], [app], [app], and [app] and ran 1 command
 ChatGPT said:
-Similarweb is installed, but its read-only check returned an authentication error. Both Gmail accounts, Google Drive, GitHub, and WPVibe returned account information successfully. I'll check the remaining status information without requesting a reconnect.
+[app] is installed, but its read-only check returned an authentication error. [app], [app], [app], and [app] returned account information successfully. I'll check the remaining status information without requesting a reconnect.
 Used Sites and Automations
 Used ChatGPT Space, Data, and Plugin Creator
 Searching for "Global Work Standards"
@@ -22,14 +23,14 @@ Ran 4 commands and used Library
 ChatGPT said:
 Capability plan
 Using — Capability Scout, live tool inventory, skill registry and plugin directory.
-Unavailable — Similarweb requires reauthentication.
+Unavailable — [app] requires reauthentication.
 Worth adding — No additional plugin needed for this audit.
 1. Audit results: 32 app and service groups exposed; 15 successful live checks; 1 confirmed authentication failure; 147 cloud and 15 workspace skill entries (162); 11 overlapping names.
-2. Verified working: Gmail (both accounts), Google Drive, GitHub (FilmBookBTS), WPVibe (290 calls remaining), Higgsfield, Firecrawl (1,590 credits), OpenSEO (208 credits), TinyFish, ChatGPT Automations, ChatGPT Space / Pages, Data, OpenAI Library, Plugin Creator, Plugin Management, Sites. These results verify the operations tested; other actions remain untested.
-3. Installed but not working: Similarweb — authentication failure (explicit UNAUTHORIZED) despite being installed and enabled; resolution: reconnect the account. The only confirmed installed-plugin failure.
-4. Available but not fully verified: installed, service untested: Exa, Namecheap, Finances. Tools exposed, unverified: OpenRush, Namify, Daybreak, Codex Goals, Personal Context, Pets, Safety Settings, Hotline, Sound, Video Tool, Web Search. Standalone apps marked uninstalled: Atlassian, Linear. No dedicated tool found: Sentry.
+2. Verified working: [app], [app], [app], [app], [app], [app], [app], [app], ChatGPT Automations, ChatGPT Space / Pages, Data, OpenAI Library, Plugin Creator, Plugin Management, Sites. These results verify the operations tested; other actions remain untested.
+3. Installed but not working: [app] — authentication failure (explicit UNAUTHORIZED) despite being installed and enabled; resolution: reconnect the account. The only confirmed installed-plugin failure.
+4. Available but not fully verified: installed, service untested: [app], [app], [app]. Tools exposed, unverified: [app], [app], [app], Codex Goals, Personal Context, Pets, Safety Settings, Hotline, Sound, Video Tool, Web Search. Standalone apps marked uninstalled: Atlassian, Linear. No dedicated tool found: Sentry.
 5. Skills: 162 entries by family. Capability Scout is available in both cloud and workspace environments.
 6. Downloadable inventory saved.
-My recommendation is to reconnect Similarweb first.
+My recommendation is to reconnect [app] first.
 The account-wide inventory may be broader than this session exposes. You can cross-check it under Plugins → Installed and the desktop application's Skills section.
 I did not install, reconnect, remove or change permissions for anything.

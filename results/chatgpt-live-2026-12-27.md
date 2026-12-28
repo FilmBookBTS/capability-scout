@@ -20,8 +20,8 @@ only been checked offline.
   installed skill was `skill-creator`.
 - **Where:** ChatGPT web (chatgpt.com) in Chrome, Chat mode. The model shown was "6.3 Astra
   High". A new chat for every test, except where the test continues a chat.
-- **Account:** the owner's real account. It has many apps connected (Gmail, Google Drive, GitHub,
-  Firecrawl, WPVibe and others), and the Superpowers plugin. This is not the clean account
+- **Account:** the owner's real account. It has many third-party apps connected (Gmail among
+  them; the full list is not published), and the Superpowers plugin. This is not the clean account
   `acceptance-tests.md` asks for, so some results show how Scout behaves next to real apps.
 - **Files:** taken word for word from the fixture blocks in `chatgpt-edition/acceptance-tests.md`.
   ChatGPT renamed uploads to `app(3).py`, `app(4).py` and so on because earlier copies were in the
