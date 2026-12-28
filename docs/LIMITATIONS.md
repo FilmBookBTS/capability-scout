@@ -102,17 +102,23 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   searched past chats (0.5.7). It only read them, but the reply can name private repositories, so
   check it before you share it. Attaching or naming the codebase should make this unnecessary;
   that is not tested.
-- **After a skipped connector, Claude can look elsewhere when Scout doesn't load.** On 0.5.5 and
+- **After a skipped connector, Claude can look elsewhere when Scout doesn't start.** On 0.5.5 and
   0.5.6, after the user skipped the Linear connector, Claude opened the built-in browser to read
   the same service without being asked; on 0.5.5 it also searched mail and drive. The rule
   against that sat in a section the skill tells Claude to skip on follow-ups. 0.5.7 moves it to
   section 4 and names the browser. In 3 retest chats with Claude Desktop connected or in use,
-  Claude stopped after Skip in the 2 where Scout loaded. In the third, Scout did not load, and
+  Claude stopped after Skip in the 2 where Scout loaded. In the third, Scout was switched on but did not start, and
   Claude opened the browser and searched Gmail. So this looks like Claude's default behaviour,
   and 0.5.7 can only change it when Scout loads. Three chats are too few to give a rate.
 - When its text was run inside Claude Code, with no hook, the skill ran in 29 of 90 substantive
   sessions with the default model and 63 of 90 with Opus.
-- It has no script and no hook, so it relies on Claude choosing the skill from its description.
+- **Scout may not start by itself in claude.ai.** The chat edition has no script and no hook, so
+  it relies on Claude choosing the skill from its description. In the hand checks (0.5.4 to
+  0.5.7) it started in 12 of the 13 scored chats that should start it. In the other one, a 0.5.7
+  Linear chat with Scout switched on, it did not start, so none of its rules applied. That is too
+  few chats to give a rate. When Scout runs, the steps above the reply show "Loaded skill
+  capability-scout" and the answer has a "Capability plan". If you don't see those, ask for it by
+  name ("Use the capability-scout skill for this"); asking by name was not tested in claude.ai.
 
 ## Earlier results
 

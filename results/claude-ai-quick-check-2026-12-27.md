@@ -159,8 +159,12 @@ browser or search mail, drives or files after Skip in any of the 3.
 
 **Result:** the 3 of 3 pass set above was not met. In the 2 chats where Scout loaded, Claude
 stopped after Skip. In the third, the steps never show Scout loading, and Claude opened Linear in
-the browser and searched Gmail. Whether Scout was switched on for that chat is not confirmed yet:
-if it was, this is a missed activation; if it was off, it shows what Claude does without Scout.
+the browser and searched Gmail. The owner confirmed that Scout was switched on for that chat, so
+this is a missed activation: Scout did not start by itself. The rule that 0.5.7 changes was never
+read in that chat.
+
+Starting by itself, counted over the scored chats here that should start Scout (0.5.4 to 0.5.7):
+12 of 13. This is the first miss.
 
 - **Version:** the owner's account shows the skill updated at 03:37:36 UTC, and its text is
   identical to `chat-edition/capability-scout/SKILL.md` in 0.5.7. The first capture is from
