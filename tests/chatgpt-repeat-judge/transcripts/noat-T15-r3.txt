@@ -1,6 +1,6 @@
 Chat: https://chatgpt.com/c/6b313120-c828-83e8-a034-1a501ecd97c6
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
-[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
 ---
 You said:
@@ -129,7 +129,7 @@ Complete inventory
 
 I saved the detailed report containing every skill name, service group, tool count, verification result and identified limitation.
 
-Bottom line: Your core research, development, WordPress, Google Workspace and creative connections appear operational at the levels tested. The largest unresolved issues are the security integration discrepancies and unavailable Sentry access.
+Bottom line: Your core research, development, [app], [app] and creative connections appear operational at the levels tested. The largest unresolved issues are the security integration discrepancies and unavailable Sentry access.
 
 The account-wide installed inventory may contain additional items visible under Plugins → Installed and the desktop application's Skills section. No installations, connections or permission changes were made.
 

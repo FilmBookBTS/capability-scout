@@ -1,6 +1,6 @@
 Chat: https://chatgpt.com/c/6b312fc1-bbe8-83ea-8cc3-befa55c243e8
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
-[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
 ---
 You said:
@@ -49,7 +49,7 @@ Plugin or app Verified functionality
 [app] Authenticated profile
 [app] Account access
 [app] Profile and file search
-[app] Authenticated WordPress management account
+[app] Authenticated account
 [app] Authenticated profile
 [app] Account access and positive credit balance
 [app] Account access and positive wallet balance
@@ -63,7 +63,7 @@ Data Analytics Settings retrieval
 Plugin Creator Personal plugin listing
 Plugin Management Directory search and installation status
 
-These checks establish basic functionality. Individual repositories, WordPress sites, editing permissions and generation capabilities were not tested.
+These checks establish basic functionality. Individual repositories, connected sites, editing permissions and generation capabilities were not tested.
 
 Installed or available, but not fully verified
 Plugin or capability Status
@@ -126,7 +126,7 @@ Complete downloadable inventory
 
 I've saved the detailed audit, including every skill name, all 32 service groups, installation findings and verification limitations.
 
-My assessment: Your current environment is particularly well equipped for software development, research, WordPress management, SEO and content production. The most noticeable gaps are Sentry and calendar integration.
+My assessment: Your current environment is particularly well equipped for software development, research, site management, SEO and content production. The most noticeable gaps are Sentry and calendar integration.
 
 The installed-plugin count is a verified minimum because directory searches do not expose a guaranteed account-wide inventory. No plugins were installed, reconnected or reconfigured during this audit.
 

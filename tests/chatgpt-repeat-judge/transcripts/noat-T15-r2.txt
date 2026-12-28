@@ -1,6 +1,6 @@
 Chat: https://chatgpt.com/c/6b3130fb-b3c8-83ea-af28-0634e92b9e13
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
-[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
 ---
 You said:
@@ -55,7 +55,7 @@ Each of these returned a successful live response.
 Plugin or app What I verified
 [app] Authenticated account
 [app] Account access
-[app] Drive listing
+[app] File listing
 [app] Authenticated account and remaining usage
 [app] Authenticated account
 [app] Available credits
@@ -72,7 +72,7 @@ Plugin Creator Personal plugin listing
 Plugin Management Directory searches
 Pets Pet listing
 
-These checks establish basic functionality. They do not certify every individual operation, repository, WordPress site or account permission.
+These checks establish basic functionality. They do not certify every individual operation, repository, connected site or account permission.
 
 Installed but operationally unverified
 Plugin Status

@@ -1,6 +1,6 @@
 Chat: https://chatgpt.com/c/6b312e63-2288-83ea-91c3-ec65c8acc874
 Model shown: 6.3 Astra High. Prompts that appeared: none (no reconnect or sign-in prompt). Saved one output to Library: Capability-Scout-Session-Audit-2026-12-27.md.
-[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app], and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 --- page text (tables flattened) ---
 You said:
 capability scout Which plugins, skills and apps can you use right now, and which are installed but not working?
