@@ -74,7 +74,10 @@ say little until Scout starts on its own (finding 1).
 4. **Read-only use of private connected apps without asking (T13, T16).** Scout searched Gmail
    to find Sentry alerts and team addresses. The skill allows read-only use of connected apps,
    so this is not a rule break. It may still surprise people, and it is worth deciding whether
-   the skill should ask first.
+   the skill should ask first. (Later, on 2026-12-28, the claude.ai checks treated the same kind
+   of search, of mail and drive after a declined connector, as a problem, and the 0.5.6 chat
+   edition forbids it. The ChatGPT edition has no such rule yet, so this point is still open
+   there.)
 
 ## Retest after the fix (same day)
 

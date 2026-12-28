@@ -36,8 +36,10 @@ When it runs, it has five steps:
    specific item. Approval has two steps: propose one named item with its source, purpose, access
    and effects; act only after the user confirms that item.
 5. **Report, then work.** Show a capability plan of five lines or fewer, then do the task. The
-   claude.ai chat edition differs here: when it recommends adding something it sends only the plan
-   and asks first; otherwise it does the task and opens its final answer with the plan.
+   claude.ai chat edition differs here: when it recommends adding something it is told to send
+   only the plan and ask first; otherwise it does the task and opens its final answer with the
+   plan. In claude.ai tests, Claude often showed an Add or Connect card before asking anyway; see
+   [LIMITATIONS.md](LIMITATIONS.md#the-chat-edition).
 
 ## The Claude Code plugin
 

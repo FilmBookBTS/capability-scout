@@ -277,7 +277,7 @@ def results():
         f"{label}: Sonnet {sum(p[0])} of {len(p[0])}, Opus {sum(p[1])} of {len(p[1])} "
         f"{'sessions where the skill ran' if col == 'activated' else 'false triggers'}"
         for label, _, col, p in groups)
-    desc = (f"Latest live held-out test (version {COHORT}), {n} sessions, one dot per session. {summary}. "
+    desc = (f"Live held-out test of version {COHORT}, {n} sessions, one dot per session. {summary}. "
             f"Source: rows with task set {TASK_SET} in results/ledger.csv.")
     return svg(W, H, "Capability Scout held-out test results", desc, "".join(st), "\n".join(b))
 

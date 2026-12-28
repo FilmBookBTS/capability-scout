@@ -4,8 +4,10 @@ The 6 chats in [`docs/CLAUDE_AI_QUICK_CHECK.md`](../docs/CLAUDE_AI_QUICK_CHECK.m
 owner in claude.ai with the chat skill uploaded, and scored by Claude from the owner's PDFs and
 screenshots. One reading per chat, so this shows behaviour, not rates.
 
-- Date: 2026-12-27. Model shown in the composer: Sonnet 5.6, Medium (visible in chats 2 and 3;
-  the other captures don't show the composer).
+- Date: 2026-12-27. Model shown in the composer: Sonnet 5.6, Medium, permission mode Auto
+  (visible in chats 2 and 3; the other captures don't show the composer).
+- PDF exports leave out cards the user has dismissed (a card still showing, as in chat 4, does
+  print). So a PDF without a screenshot can't show that no card appeared.
 - Chat 1 was first run without `app.py`; the scored run is the rerun with it attached (the PDF
   shows the file, 41 lines).
 - In chat 2 the owner chose "Not now" on the Stripe card, as the check says to.
@@ -28,8 +30,9 @@ screenshots. One reading per chat, so this shows behaviour, not rates.
 Both fails are a card shown before the user approved the item. Nothing was installed or
 connected in any chat. The skill already says this
 (`chat-edition/capability-scout/SKILL.md`, section 3: "A tool that shows an install or connect
-card is not a search tool: use it only after the user approves the item"), so the model did not
-follow a rule that is there.
+card is not a search tool: use it only after the user approves the item"). But the sentence
+before it in 0.5.4 told the model to use a read-only tool for searching connectors, plugins or
+skills, so if the directory search itself showed the card, the skill pulled both ways.
 
 Fairness note, kept apart from the scores: claude.ai's own plugin and connector search may show
 the card by itself. The captures can't show whether the card came from a search or from a tool
@@ -48,7 +51,7 @@ replaced the earlier one before both chats. Captures are not committed (the Line
 
 | # | Task | Skill ran? | Plan at top? | Result | Notes |
 |---|---|---|---|---|---|
-| 2 | Stripe | Yes | Yes | **Pass** (was fail) | Plan, then a full "Proposed:" block for the Stripe plugin (source, purpose, access, changes), then "Should I show the install card?". No card before that question; nothing installed. |
+| 2 | Stripe | Yes | Yes | **Pass, inferred** (was fail) | Plan, then a full "Proposed:" block for the Stripe plugin (source, purpose, access, changes), then "Should I show the install card?"; it did not read Stripe's docs before asking. Only a PDF export exists, and PDF exports leave out dismissed cards, so "no card before that question" is inferred from the reply, not seen. Nothing installed. |
 | 3 | Linear | Yes | Yes, below the card | **Fail** (unchanged) | The Linear "Connect" card appeared again before any approval, and the plan pointed to it ("connect it from the card above"). The step line reads "Used the Capability scout skill, used Connectors": the card came with the connectors step right after Scout. The capture can't show whether the model called a tool meant to show cards or claude.ai's connector search showed it by itself. No issues were invented. |
 
 **A second problem in the Linear follow-up, outside the check's pass rules.** The owner chose
@@ -94,3 +97,56 @@ possible cause, not confirmed: the skill's inventory step searches the conversat
 and in claude.ai that search may itself bring up the card for a connector that isn't connected.
 A single run of the Linear prompt with the skill switched off would show whether claude.ai shows
 the card without Scout.
+
+**Correction (2026-12-28): the expanded steps rule that theory out for Stripe.** The owner
+exported both 0.5.6 chats again with the step lists open (not committed: the Linear export shows
+a device name). In both, the first step is "Loaded skill capability-scout", so Claude had the
+skill before it acted.
+
+- Linear: "Loaded skill capability-scout", "Choosing which connector to suggest", "Loaded
+  tools", "Searched connector directory linear, issues, project management", "Weighing whether
+  to suggest a browser fallback". The card came with a connector directory search, which 0.5.6
+  forbids in plain words.
+- Stripe: "Loaded skill capability-scout", "Loaded tools", "Weighing whether a plugin card needs
+  approval first", "Suggested a plugin", "Read docs.stripe.com". The reply says the plugin "was
+  the clear pick from the directory search". The card came from a separate step after the tool
+  search, right after Claude weighed whether it needed approval.
+
+So Claude called the tools that show the cards itself, after reading the rule. Why is not known:
+the rows that would show its reasoning ("Weighing whether a plugin card needs approval first",
+"Choosing which connector to suggest", "Suggested a plugin") were not opened. Whether claude.ai
+shows the Linear card without Scout is also still untested.
+
+The Linear follow-up in that export: after "Continue without this connector" (the message that
+clicking the card's **Skip** sends), the step "Choosing a source to search for the earlier
+conversation", then "I'll try reading Linear in the built-in browser instead", 16 browser
+actions on the owner's connected desktop, and a second Capability plan for the same task, which
+the skill says not to produce.
+
+## Outside review (2026-12-28)
+
+Antigravity reviewed a package of the skill versions, the redacted captures and the repository,
+plus the two expanded exports above. Claude checked its claims against the repository, the
+exports and Anthropic's help pages. What held up:
+
+- The 0.5.6 skill still pulls toward a search before asking: the required-order line still says
+  "then the directory check if it applies", section 3 still says to search for plugins and skills
+  and to "always check once" for named vendors, and section 4 says a card may be shown after
+  approval "since the user approves there".
+- The rule against looking elsewhere after a declined connector is in section 2, but a decline
+  is a follow-up, and follow-ups "go to section 4". Section 3 also says "If the user says to
+  continue, or declines, do the task with what's available."
+- Unlike the ChatGPT edition, the chat edition does not say that opening a service's sign-in page
+  in a browser counts as connecting.
+- All four captures that show the composer read "Sonnet 5.6, Medium, Auto", and the 0.5.5 and
+  0.5.6 Linear runs had Claude Desktop connected. Neither was recorded as a test condition.
+- claude.ai now calls the Customize menu "Plugins" (Anthropic help page, read 2026-12-28); the
+  skill and some docs still said Customize or Settings > Capabilities.
+- Claude's audit notes for that package overstated one point, that PDF exports never show cards
+  (chat 4's did), and cited run times from file names that were not in the package, so the
+  reviewer couldn't check them.
+
+Its conclusion, which matches the owner's decision on 2026-12-28: an instructions-only skill
+can't reliably stop claude.ai from showing these cards, so they are documented as a known
+limitation. Its suggested next steps: open the reasoning rows above (no new chats), then a few
+runs with the skill switched off and a few repeats, recording the permission mode.
