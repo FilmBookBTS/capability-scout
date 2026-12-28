@@ -19,13 +19,23 @@ a small program Claude Code runs at fixed moments, for example each time you sen
 2. Find the folder `chat-edition/capability-scout`. It holds one file, `SKILL.md`.
 3. Make a ZIP file of that `capability-scout` folder (on a Mac: right-click the folder, then
    **Compress**; on Windows: right-click, then **Send to**, then **Compressed (zipped) folder**).
-4. In claude.ai, open **Settings**, then **Capabilities**, and add the ZIP file as a skill.
-5. Make sure the Capability Scout skill is switched on.
+4. In claude.ai, make sure **Code execution and file creation** is on (**Settings**, then
+   **Capabilities**; called **Create and edit files** in the newer Settings layout).
+5. Click **Plugins** in the sidebar, then **Add**, then **Upload plugin**, and choose the ZIP file.
+   If your sidebar still says **Customize**: **Customize**, **Skills**, the **+** button,
+   **+ Create skill**, then **Upload a skill**.
+6. Make sure the Capability Scout skill is switched on in your skills list.
 
-To turn it off, switch it off in the same place.
+To turn it off, switch it off in your skills list.
 
-These steps were not tested from the build machine, which has no claude.ai browser session. The
-menu names are as of November 2026 and may change.
+The skill was uploaded by hand through **Customize**, then **Skills**, in claude.ai on
+2026-12-27. The exact button names, and the **Plugins** steps, come from Anthropic's help page
+[Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) (read 2026-12-28); the **Plugins** steps were not followed by hand.
+Menu names change.
+
+In claude.ai an Add or Connect card can appear before Scout asks you, and after you skip a
+connector Claude may try the same service in the built-in browser. Both are known limitations;
+see [LIMITATIONS.md](LIMITATIONS.md#the-chat-edition).
 
 ## ChatGPT and Codex edition
 
@@ -104,7 +114,8 @@ The plugin writes no settings, permissions, plugin records or marketplace entrie
 
 ## Uninstall
 
-- Chat edition: delete the skill in **Settings**, **Capabilities**.
+- Chat edition: in your skills list, open Capability Scout, click **...** next to its switch,
+  then **Delete**.
 - ChatGPT / Codex edition: disable or remove `capability-scout` in **Plugins**. In Codex, run
   `codex plugin remove capability-scout@capability-scout`, then, to drop the marketplace too,
   `codex plugin marketplace remove capability-scout`.

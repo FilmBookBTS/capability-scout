@@ -1,6 +1,6 @@
 # Instruction text for Capability Scout
 
-Generated from `src/` to match the when-to-run and when-to-skip rules of Capability Scout 0.5.4.
+Generated from `src/` to match the when-to-run and when-to-skip rules of Capability Scout 0.5.6.
 
 ## ChatGPT: paste into each project's instructions (existing and new projects)
 
@@ -20,7 +20,7 @@ For substantive tasks (reviews, audits, debugging, test plans, research that fee
 
 ## Claude Projects (claude.ai): paste into the project instructions
 
-Useful when the chat edition (`chat-edition/capability-scout/SKILL.md`) is installed in your claude.ai account or project.
+Useful when the chat edition (`chat-edition/capability-scout/SKILL.md`) is installed in your claude.ai account or project. In claude.ai tests, an Add or Connect card often appeared before Scout asked, whatever the instructions said; see `docs/LIMITATIONS.md`.
 
 ```
 At the start of each substantive task (reviews, audits, debugging, tests, research, writing, multi-step builds, tool/plugin inventory queries, or anything using a connector), run the capability-scout skill first. If it recommends adding something, pause with only the Capability plan and ask; otherwise complete the task with the chosen specialists and open the final answer with the Capability plan block. Skip it for quick facts, unit conversions, one-file look-ups, named-tool requests, small edits and follow-ups. Never install, enable, connect, send, post or change settings without my explicit approval of the specific item.

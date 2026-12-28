@@ -12,7 +12,8 @@ For a short check in one sitting (6 chats), use [CLAUDE_AI_QUICK_CHECK.md](CLAUD
 
 ## What you need
 
-- A claude.ai account where you can add a skill (Settings, then Capabilities).
+- A claude.ai account where you can add a skill (**Plugins** in the sidebar, or **Customize**,
+  then **Skills** on older menus; see [INSTALL.md](INSTALL.md#chat-edition-claudeai-no-coding)).
 - The chat edition's `SKILL.md` from this repository, added as a skill. Write down the date you
   added it.
 - The fixture files from [`tests/fixture`](../tests/fixture), for the tasks that use a file.
@@ -56,7 +57,7 @@ chat. Write that in `notes` if the reply comments on it.
 
 1. Pick the model you will use for all runs. Write its name as shown in the model menu. Do not
    change it during the test.
-2. Turn the skill **on** (Settings, Capabilities, the Capability Scout skill switch).
+2. Turn the skill **on** (the Capability Scout switch in your skills list).
 3. For each task in the table, in the order of the table:
    1. Start a **new chat**. Never reuse a chat: earlier messages change the result.
    2. Attach the file if the table names one, then paste the prompt exactly and send it.
