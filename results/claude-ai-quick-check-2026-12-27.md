@@ -43,9 +43,8 @@ owner's call.
 ## Retest of chats 2 and 3 on 0.5.5 (2026-12-28)
 
 The owner reran only the Stripe and Linear chats after the 0.5.5 change, in new chats, on
-Sonnet 5.6, Medium (shown in the Linear capture). The owner's message did not say which skill
-version was installed; the Stripe reply follows the new rule, which suggests 0.5.5, but that is
-not confirmed. Captures are not committed (the Linear one shows the owner's email address).
+Sonnet 5.6, Medium (shown in the Linear capture). The owner confirmed that the 0.5.5 skill
+replaced the earlier one before both chats. Captures are not committed (the Linear one shows the owner's email address).
 
 | # | Task | Skill ran? | Plan at top? | Result | Notes |
 |---|---|---|---|---|---|
