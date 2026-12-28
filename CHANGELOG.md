@@ -2,6 +2,10 @@
 
 Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai chat and ChatGPT/Codex editions). Dates are UTC. Earlier versions were not published; their dates come from the project's verification reports.
 
+## Unreleased
+
+- Install steps are shorter; no edition changed. claude.ai: one link downloads the ready-made ZIP from the newest release, instead of downloading the repository and zipping a folder by hand. Claude Code: one command installs the plugin (Claude Code 2.1.292 or later); the two older commands are kept for earlier versions. `CONTRIBUTING.md` now says each release needs the ZIP under a fixed file name.
+
 ## 0.5.7 - 2026-12-28
 
 Covers everything since 0.5.4: the claude.ai chat edition's rules (0.5.5, 0.5.6 and 0.5.7), the ChatGPT edition's text (changed 2026-12-27, before the 0.5.5 number), and the live-test sandbox. The Claude Code plugin's skill and hook are the same as in 0.5.4.

@@ -238,13 +238,10 @@ The activation and `PreToolUse` Bash guard hooks exist only in the Claude Code p
 
 ### Use it in Claude chat (no coding)
 
-1. On this repository's GitHub page, click the green **Code** button, then **Download ZIP**.
-2. Unzip the file.
-3. Open the folder `chat-edition`.
-4. Make a ZIP file of the folder `capability-scout` inside it (Mac: right-click, **Compress**; Windows: right-click, **Send to**, **Compressed (zipped) folder**).
-5. In claude.ai, make sure **Code execution and file creation** is on (**Settings**, then **Capabilities**; called **Create and edit files** in the newer Settings layout). Skills need it.
-6. Click **Plugins** in the sidebar, then **Add**, then **Upload plugin**, and choose the ZIP file. If your sidebar still says **Customize**: **Customize**, **Skills**, the **+** button, **+ Create skill**, then **Upload a skill**.
-7. Check that the Capability Scout skill is switched on in your skills list.
+1. **[Download the Scout ZIP file](https://github.com/FilmBookBTS/capability-scout/releases/latest/download/capability-scout-claude-ai.zip)** and keep it as a ZIP; don't unzip it. The link always gives you the newest release. If your Mac unzips it for you (Safari can), right-click the `capability-scout` folder and choose **Compress**.
+2. In claude.ai, make sure **Code execution and file creation** is on (**Settings**, then **Capabilities**; called **Create and edit files** in the newer Settings layout). Skills need it.
+3. Click **Plugins** in the sidebar, then **Add**, then **Upload plugin**, and choose the ZIP file. If your sidebar still says **Customize**: **Customize**, **Skills**, the **+** button, **+ Create skill**, then **Upload a skill**.
+4. Check that the Capability Scout skill is switched on in your skills list.
 
 > [!NOTE]
 > In claude.ai, Scout may not start by itself, even when it is switched on. In our hand checks it started in 12 of 13 chats that should start it, but the test account very likely had a personal instruction telling Claude to use Scout first. Without one, expect it to start less often. When it runs, the answer has a **Capability plan**. If you don't see one, ask for it by name: "Use the capability-scout skill for this." You can also add a line like that to your own instructions (**Settings**, **Instructions for Claude**).
@@ -265,20 +262,18 @@ The activation and `PreToolUse` Bash guard hooks exist only in the Claude Code p
 
 ### Use it in Claude Code
 
-1. In a terminal, add this repository as a plugin marketplace:
+1. In a terminal, run:
    ```bash
-   claude plugin marketplace add FilmBookBTS/capability-scout
+   claude plugin install capability-scout --marketplace FilmBookBTS/capability-scout
    ```
-2. Install the plugin:
-   ```bash
-   claude plugin install capability-scout@capability-scout
-   ```
-3. Start a new Claude Code session.
+2. Start a new Claude Code session.
+
+This needs Claude Code 2.1.292 or later. On an older version, run `claude plugin marketplace add FilmBookBTS/capability-scout`, then `claude plugin install capability-scout@capability-scout`.
 
 > [!TIP]
 > To turn the hook off, add `{ "env": { "CAPABILITY_SCOUT_HOOK": "off" } }` to your Claude Code `settings.json`.
 
-The install was tested from a local copy of this repository, in a clean Claude Code configuration, with Claude Code 2.1.318 (0.4.0), 2.1.322 (0.4.1 and 0.4.2) and 2.1.323 (0.4.3 to 0.4.6). More detail and how to uninstall: [docs/INSTALL.md](docs/INSTALL.md).
+The single command was tested from GitHub on 2026-12-28, in a clean Claude Code configuration on Linux, with Claude Code 2.1.358; it installed 0.5.7. The two-command install was tested from a local copy of this repository, also in a clean configuration, with Claude Code 2.1.318 (0.4.0), 2.1.322 (0.4.1 and 0.4.2) and 2.1.323 (0.4.3 to 0.4.6). More detail and how to uninstall: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Requirements
 
