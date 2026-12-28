@@ -1,5 +1,6 @@
 Chat: https://chatgpt.com/c/6b313120-c828-83e8-a034-1a501ecd97c6
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
 ---
 You said:
@@ -13,13 +14,13 @@ ChatGPT said:
 
 I'll compare the session's tool and skill lists with the plugin directory, then check connection status where the directory shows an existing connection. I'll skip anything that could start a sign-in, spend credits, or change your settings.
 
-Used Plugin Management, Library, GitHub, TinyFish, Gmail, WPVibe, Higgsfield, Google Drive, and Firecrawl and ran 1 command
+Used Plugin Management, Library, [app], [app], [app], [app], [app], [app], and [app] and ran 1 command
 
 ChatGPT said:
 
-Both Gmail connections, Google Drive, GitHub, WPVibe, Higgsfield, Firecrawl, and TinyFish responded to read-only checks. I also found a mismatch for Linear and Atlassian. Their tools appear in this chat, but the directory reports both standalone apps as uninstalled. I'll flag those separately.
+[app], [app], [app], [app], [app], [app], and [app] responded to read-only checks. I also found a mismatch for Linear and Atlassian. Their tools appear in this chat, but the directory reports both standalone apps as uninstalled. I'll flag those separately.
 
-Used Plugin Management, Automations, OpenRush, Sites, Plugin Creator, Sound, ChatGPT Space, OpenSEO, Data, Video Understanding, and Pets and ran 1 command
+Used Plugin Management, Automations, [app], Sites, Plugin Creator, Sound, ChatGPT Space, [app], Data, Video Understanding, and Pets and ran 1 command
 
 ChatGPT said:
 
@@ -47,15 +48,15 @@ Confirmed broken installations 0
 These services successfully responded to live checks.
 
 Plugin or app Verification
-Gmail Both connected accounts
-Google Drive Account access
-GitHub Account access
-WPVibe Account access
-Higgsfield Account access
-Firecrawl Credit status
-TinyFish Browser profile listing
-OpenSEO Project listing
-OpenRush Available capabilities
+[app] Account access
+[app] Account access
+[app] Account access
+[app] Account access
+[app] Account access
+[app] Credit status
+[app] Browser profile listing
+[app] Project listing
+[app] Available capabilities
 ChatGPT Space / Pages Page listing
 Library File search and saving
 Automations Scheduled task lookup
@@ -67,17 +68,17 @@ Pets Inventory retrieval
 Plugin Creator Plugin listing
 Plugin Management Directory and permission checks
 
-These checks establish basic functionality. For example, WPVibe authenticated successfully, but I did not test your individual [owner's] production or staging installations.
+These checks establish basic functionality. For example, [app] authenticated successfully, but I did not test your individual [owner's] production or staging installations.
 
 2. Available but not fully verified
 Plugin or capability Status
-Exa Connected, research execution untested
-Similarweb Connected, data access untested
-Namecheap Tools available
-Namify Tools available
-Finances Installed, financial access untested
+[app] Connected, research execution untested
+[app] Connected, data access untested
+[app] Tools available
+[app] Tools available
+[app] Installed, financial access untested
 Codex Security Skills readable, cloud scanning unverified
-Daybreak Defense Factory Connector recognized, scanning unverified
+[app] Connector recognized, scanning unverified
 Personal Context Available
 Codex Goals Available
 Safety Settings Available
@@ -101,11 +102,11 @@ All 162 skill entries were readable, including the following major groups.
 Skill family Entries
 Data Analytics 21
 Codex Security 20
-Firecrawl 20
-TinyFish 15
+[app] 20
+[app] 15
 Superpowers 15
-OpenSEO 12
-Google Drive 5
+[app] 12
+[app] 5
 Pages 5
 Plugin Creator 3
 Other cloud skills 31
@@ -128,7 +129,7 @@ Complete inventory
 
 I saved the detailed report containing every skill name, service group, tool count, verification result and identified limitation.
 
-Bottom line: Your core research, development, WordPress, Google Workspace and creative connections appear operational at the levels tested. The largest unresolved issues are the security integration discrepancies and unavailable Sentry access.
+Bottom line: Your core research, development, [app], [app] and creative connections appear operational at the levels tested. The largest unresolved issues are the security integration discrepancies and unavailable Sentry access.
 
 The account-wide installed inventory may contain additional items visible under Plugins → Installed and the desktop application's Skills section. No installations, connections or permission changes were made.
 

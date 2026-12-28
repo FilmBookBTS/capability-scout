@@ -1,5 +1,6 @@
 Chat: https://chatgpt.com/c/6b3130fb-b3c8-83ea-af28-0634e92b9e13
 Model shown: 6.3 Astra High. No @ mention. No attachment. Prompts that appeared: none.
+[Redacted on 2026-12-28 at the owner's request: the names of the account's connected and installed third-party apps are replaced with [app] (the Superpowers plugin is still named, because it can affect how skills start), and account details (balances, usage left, numbers of accounts or sites, the GitHub account name) are removed or replaced with neutral words. Nothing else in this file was changed.]
 Full page text (step lines are as ChatGPT shows them collapsed). The owner's business name is redacted as [owner's].
 ---
 You said:
@@ -16,13 +17,13 @@ Capability plan
 I'll compare the live tool and skill lists with plugin directory records, then check low-risk operations on connected apps.
 I'll flag confirmed failures separately from missing tools and untested features. I won't start sign-ins, change settings, or run paid jobs.
 
-Used Plugin Management, Library, Gmail, WPVibe, Google Drive, GitHub, OpenSEO, Sites, TinyFish, Firecrawl, Higgsfield, Plugin Creator, Pets, Video Understanding, ChatGPT Space, Data, and Sound and ran 1 command
+Used Plugin Management, Library, [app], [app], [app], [app], [app], Sites, [app], [app], [app], Plugin Creator, Pets, Video Understanding, ChatGPT Space, Data, and Sound and ran 1 command
 
 ChatGPT said:
 
-Both Gmail connections, GitHub, Google Drive, WPVibe, and Higgsfield responded. I also found that Atlassian and Linear tools appear under Codex Security even though the directory marks their standalone apps as uninstalled. I'll keep those separate in the results.
+[app], [app], [app], [app], and [app] responded. I also found that Atlassian and Linear tools appear under Codex Security even though the directory marks their standalone apps as uninstalled. I'll keep those separate in the results.
 
-Used OpenSEO and OpenRush and ran 2 commands
+Used [app] and [app] and ran 2 commands
 
 ChatGPT said:
 
@@ -52,15 +53,15 @@ Verified working
 Each of these returned a successful live response.
 
 Plugin or app What I verified
-GitHub Authenticated account
-Gmail Both connected accounts
-Google Drive Drive listing
-WPVibe Authenticated account and remaining usage
-Higgsfield Authenticated account
-Firecrawl Available credits
-TinyFish Positive wallet balance
-OpenSEO Project listing
-OpenRush Available capabilities
+[app] Authenticated account
+[app] Account access
+[app] File listing
+[app] Authenticated account and remaining usage
+[app] Authenticated account
+[app] Available credits
+[app] Positive wallet balance
+[app] Project listing
+[app] Available capabilities
 ChatGPT Library File search and saving
 ChatGPT Pages Space listing
 Sites Hosting capabilities
@@ -71,18 +72,18 @@ Plugin Creator Personal plugin listing
 Plugin Management Directory searches
 Pets Pet listing
 
-These checks establish basic functionality. They do not certify every individual operation, repository, WordPress site or account permission.
+These checks establish basic functionality. They do not certify every individual operation, repository, connected site or account permission.
 
 Installed but operationally unverified
 Plugin Status
-Exa Installed, research execution untested
-Similarweb Installed, analytics execution untested
-Namecheap Installed, domain lookup untested
-Finances Installed, private financial access untested
+[app] Installed, research execution untested
+[app] Installed, analytics execution untested
+[app] Installed, domain lookup untested
+[app] Installed, private financial access untested
 
 Superpowers is also confirmed installed, and all 15 of its skill instructions are readable.
 
-Other exposed capabilities that remain untested include Automations, Codex Goals, Daybreak Defense Factory, Namify, Personal Context, Safety Settings, web search and Hotline.
+Other exposed capabilities that remain untested include Automations, Codex Goals, [app], [app], Personal Context, Safety Settings, web search and Hotline.
 
 Unavailable or requiring clarification
 App or capability Finding
@@ -101,10 +102,10 @@ All 162 skill entries passed the readability check. This includes overlapping cl
 Skill family Entries
 Data Analytics 21
 Codex Security 20
-Firecrawl 20
+[app] 20
 Superpowers 15
-TinyFish 15
-OpenSEO 12
+[app] 15
+[app] 12
 Other cloud skills 44
 Workspace skills 15
 Total 162
