@@ -99,8 +99,9 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   opened the built-in browser to read the same service without being asked; on 0.5.5 it also
   searched mail and drive. A likely cause, not confirmed: skipping the card sends the message
   "Continue without this connector"; the skill treats "continue" as approval to go on with what
-  already works; and the 0.5.6 rule against looking elsewhere sits in a section the skill tells
-  Claude to skip on follow-ups ("Don't reassess; go to section 4").
+  already works; and the 0.5.6 rule against looking elsewhere sat in a section the skill tells
+  Claude to skip on follow-ups ("Don't reassess; go to section 4"). 0.5.7 moves the rule to
+  section 4 and names the browser; it has not been retested in claude.ai yet.
 - When its text was run inside Claude Code, with no hook, the skill ran in 29 of 90 substantive
   sessions with the default model and 63 of 90 with Opus.
 - It has no script and no hook, so it relies on Claude choosing the skill from its description.

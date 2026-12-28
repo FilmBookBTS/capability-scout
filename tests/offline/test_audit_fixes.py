@@ -373,8 +373,21 @@ try:
     # 0.5.6, from the 0.5.5 retest (Linear card from the connector search; mail and drive searched after a decline).
     check("don't search the connector directory before the user approves the connector" in chat,
           "chat edition: no connector directory search before approval")
-    check("don't look for the same data in other private sources" in chat,
+    check("don't look for the same data in other private sources" in chat.lower(),
           "chat edition: no other private sources after a decline or sign-in wall")
+    # 0.5.7, from the 0.5.6 retest (Linear opened in the built-in browser after Skip). Follow-ups are sent to
+    # section 4, so the decline rule has to be there.
+    sec4 = chat[chat.index("## 4. Approval boundary"):chat.index("## 5. Deliver the plan and results")]
+    check("**After a decline.**" in sec4 and "Continue without this connector" in sec4,
+          "chat edition: decline rule sits in section 4, where follow-ups go")
+    check("Don't open the service in a browser" in sec4, "chat edition: no browser route to a declined service")
+    check("don't look for the same data in other private sources" in sec4.lower(),
+          "chat edition: private-source rule sits in section 4")
+    check("opening a service in a browser when it needs a sign-in, counts as connecting" in sec4,
+          "chat edition: browser sign-in counts as connecting")
+    check(chat.count('follow "After a decline" in section 4') == 2,
+          "chat edition: sections 2 and 3 point to the decline rule")
+    check("do the task with what's available" not in chat, "chat edition: a decline no longer means any available route")
 finally:
     os.environ.pop("CLAUDE_PLUGIN_DATA", None)
     shutil.rmtree(root, ignore_errors=True)
