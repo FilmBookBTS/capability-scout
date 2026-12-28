@@ -1,6 +1,6 @@
 # Instruction text for Capability Scout
 
-Generated from `src/` to match the when-to-run and when-to-skip rules of Capability Scout 0.5.5.
+Generated from `src/` to match the when-to-run and when-to-skip rules of Capability Scout 0.5.6.
 
 ## ChatGPT: paste into each project's instructions (existing and new projects)
 

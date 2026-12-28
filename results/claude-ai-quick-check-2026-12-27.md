@@ -69,3 +69,6 @@ Proposed fixes, not made:
 2. After a decline or a sign-in wall: add to the fallback rule, "Don't search other private
    sources (mail, drives, chats, a signed-in browser) for the same data unless the user asks for
    that source by name."
+
+Both fixes were made in 0.5.6 (fix 1 as the first option: no connector directory search before
+approval; the check's fail rule is unchanged). 0.5.6 is not yet retested.
