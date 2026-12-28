@@ -83,17 +83,23 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   edition behaves in chat is not measured. A 6-chat check by hand
   ([results](../results/claude-ai-quick-check-2026-12-27.md)) gives one reading per chat.
 - **Cards can appear before Scout asks (known limitation).** In that check and its reruns, on
-  0.5.4, 0.5.5 and 0.5.6 (one run per chat, Sonnet 5.6 in Auto mode), an Add or Connect card
-  appeared before approval in at least 5 of 6 Stripe and Linear chats. The sixth (0.5.5 Stripe)
-  has only a PDF export, which can't show a dismissed card, so its pass is inferred. On 0.5.6 the
+  0.5.4 to 0.5.7 (one run per chat and version, Sonnet 5.6 in Auto mode where the capture shows
+  it), an Add or Connect card appeared before approval in at least 7 of 8 Stripe and Linear
+  chats. The other one (0.5.5 Stripe) has only a PDF export, which can't show a dismissed card, so its pass is inferred. On 0.5.6 the
   expanded steps show Claude loading Scout and then calling the tools that show the card itself
   ("Searched connector directory" for Linear, "Suggested a plugin" for Stripe, right after a step
   titled "Weighing whether a plugin card needs approval first"), although 0.5.6 forbids that in
   plain words. On 0.5.4 and 0.5.5 the skill still told Claude to search the connector directory.
-  Why Claude went ahead is not known: the steps that would show its reasoning were not opened.
-  Three rewordings did not stop it, so it is documented rather than fixed. Nothing was added
-  unless the user clicked. The 0.5.4 chat that asked which tools to add also showed cards of
-  installed plugins and connectors, with Reconnect buttons.
+  Why Claude went ahead is not known: the one such step opened so far (0.5.7 Stripe) holds only
+  short titles, not reasoning. Three rewordings did not stop it, so it is documented rather than fixed. Nothing was added
+  unless the user clicked. The 0.5.4 and 0.5.7 chats that asked which tools to add also showed
+  cards of installed plugins and connectors, with Reconnect buttons.
+- **"This codebase" can make Claude look through your lists.** When asked which tools to add for
+  "this codebase" with none attached, Claude listed the user's GitHub repositories and checked
+  the connected computer (0.5.4 and 0.5.7; on 0.5.7 that returned the home folder names) and
+  searched past chats (0.5.7). It only read them, but the reply can name private repositories, so
+  check it before you share it. Attaching or naming the codebase should make this unnecessary;
+  that is not tested.
 - **After a skipped connector, Claude looked elsewhere (known limitation).** In both chats where
   the user skipped a connector (0.5.5 and 0.5.6 Linear, with Claude Desktop connected), Claude
   opened the built-in browser to read the same service without being asked; on 0.5.5 it also
@@ -101,7 +107,8 @@ Plain statements of what the tests do and do not show, and what Capability Scout
   "Continue without this connector"; the skill treats "continue" as approval to go on with what
   already works; and the 0.5.6 rule against looking elsewhere sat in a section the skill tells
   Claude to skip on follow-ups ("Don't reassess; go to section 4"). 0.5.7 moves the rule to
-  section 4 and names the browser; it has not been retested in claude.ai yet.
+  section 4 and names the browser. In the first of 3 planned retest chats, Claude stopped after
+  Skip and used no other source.
 - When its text was run inside Claude Code, with no hook, the skill ran in 29 of 90 substantive
   sessions with the default model and 63 of 90 with Opus.
 - It has no script and no hook, so it relies on Claude choosing the skill from its description.

@@ -15,7 +15,7 @@ that, use the full protocol.
    chat is connected to Claude Desktop (a computer name appears when Claude uses it). Both may
    change what Claude does after a declined connector.
 
-Known limitation: on 0.5.4, 0.5.5 and 0.5.6, chats 2 and 3 usually showed a card before approval
+Known limitation: on 0.5.4 to 0.5.7, chats 2 and 3 usually showed a card before approval
 ([results](../results/claude-ai-quick-check-2026-12-27.md)). The fail rules below are unchanged,
 so expect those two chats to fail.
 
