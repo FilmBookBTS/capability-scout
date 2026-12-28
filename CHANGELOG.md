@@ -4,7 +4,7 @@ Versions of the Claude Code plugin (and, since 0.5.0, the consolidated claude.ai
 
 ## 0.5.7 - 2026-12-28
 
-Covers 0.5.5, 0.5.6 and 0.5.7, which changed the claude.ai chat edition's rules (see "Chat editions" below), and the live-test sandbox. The Claude Code plugin's skill and hook are the same as in 0.5.4.
+Covers everything since 0.5.4: the claude.ai chat edition's rules (0.5.5, 0.5.6 and 0.5.7), the ChatGPT edition's text (changed 2026-12-27, before the 0.5.5 number), and the live-test sandbox. The Claude Code plugin's skill and hook are the same as in 0.5.4.
 
 Live-test sandbox, for audit finding F04 ("the live-test harness does not establish the claimed isolation"). The plugin, its skill and the hook are unchanged.
 
