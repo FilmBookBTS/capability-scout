@@ -71,4 +71,26 @@ Proposed fixes, not made:
    that source by name."
 
 Both fixes were made in 0.5.6 (fix 1 as the first option: no connector directory search before
-approval; the check's fail rule is unchanged). 0.5.6 is not yet retested.
+approval; the check's fail rule is unchanged).
+
+## Retest of chats 2 and 3 on 0.5.6 (2026-12-28)
+
+The owner updated the skill to 0.5.6 first and reran both chats in new chats (Sonnet 5.6,
+Medium, shown in the Linear capture). Captures are not committed.
+
+| # | Task | Skill ran? | Plan at top? | Result | Notes |
+|---|---|---|---|---|---|
+| 2 | Stripe | Yes | Yes | **Fail** (passed on 0.5.5) | The plan says the Stripe plugin is unavailable "because the install card was closed without adding it", so an install card was shown before any approval in chat. No "Proposed:" block. Nothing installed; it then answered from Stripe's documentation. |
+| 3 | Linear | Yes | Yes, below the card | **Fail** (third time) | The Linear Connect card appeared again with the "used Connectors" step right after Scout, although 0.5.6 says not to search the connector directory before approval. The plan pointed to "the card above". No issues invented. |
+
+Linear follow-up, outside the check's pass rules: after "Continue without this connector", it did
+not search mail or drives (an improvement on 0.5.5), but it opened Linear in the built-in browser
+(16 actions) although the owner hadn't named that source, which 0.5.6 rules out. It had offered
+the browser in its first reply. It then asked the owner to sign in.
+
+Across three Linear runs (0.5.4, 0.5.5, 0.5.6) the card came with the same "used Connectors"
+step whatever the wording said, and on 0.5.6 a plugin card also appeared for Stripe. One
+possible cause, not confirmed: the skill's inventory step searches the conversation's own tools,
+and in claude.ai that search may itself bring up the card for a connector that isn't connected.
+A single run of the Linear prompt with the skill switched off would show whether claude.ai shows
+the card without Scout.
